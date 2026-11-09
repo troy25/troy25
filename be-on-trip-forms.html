@@ -1,0 +1,287 @@
+<title>Be On Trip Forms</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky form index on the left, one working form at a time on the right. Peacock and marigold, same as the site. */
+:root{
+  --bg:#F2F5F3; --panel:#FFFFFF; --ink:#11211F; --muted:#56635F; --line:#D5DEDA; --soft:#E6EFEC;
+  --peacock:#0C6660; --peacock-ink:#FFFFFF; --marigold:#E39B12; --marigold-soft:#FCEFD3; --bad:#B3261E; --bad-soft:#FBE6E4; --good:#1F7A3A; --good-soft:#E4F2E7;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Hind","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1716; --panel:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --line:#27403B; --soft:#1B2D2A;
+  --peacock:#4FC1B5; --peacock-ink:#07201D; --marigold:#F2B23A; --marigold-soft:#3A2D12; --bad:#F2B8B5; --bad-soft:#3A1A18; --good:#6CCB86; --good-soft:#16301E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1716; --panel:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --line:#27403B; --soft:#1B2D2A;
+  --peacock:#4FC1B5; --peacock-ink:#07201D; --marigold:#F2B23A; --marigold-soft:#3A2D12; --bad:#F2B8B5; --bad-soft:#3A1A18; --good:#6CCB86; --good-soft:#16301E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+header.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+header.top p{color:var(--muted);max-width:44em;margin-top:8px}
+.dev{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.dev input{width:20px;height:20px;accent-color:var(--peacock)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+nav.idx{position:sticky;top:12px;display:grid;gap:16px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}
+nav.idx h3{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+nav.idx a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav.idx a:hover{background:var(--soft)}
+nav.idx a[aria-current="page"]{background:var(--peacock);color:var(--peacock-ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.meta div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.meta b{display:block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.purpose{color:var(--muted);margin-top:8px;max-width:46em}
+form{display:grid;gap:18px;margin-top:22px}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>legend,fieldset.field legend{font-weight:600;font-size:15px;padding:0}
+fieldset.field{border:0;margin:0;padding:0;min-width:0}
+.req{color:var(--bad);margin-left:2px}
+.help{font-size:13px;color:var(--muted)}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:100px;resize:vertical}
+input[type=file]{font:inherit;font-size:14px;color:var(--muted);background:var(--bg);border:1.5px dashed var(--line);border-radius:10px;padding:10px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--peacock)}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+.opt input{width:18px;height:18px;accent-color:var(--peacock);margin:0}
+.opt:has(input:checked){border-color:var(--peacock);background:var(--soft)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--peacock);flex-shrink:0}
+.sec{font-family:var(--display);font-size:18px;font-weight:600;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+.note{background:var(--marigold-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:12px 26px;cursor:pointer;background:var(--peacock);color:var(--peacock-ink);min-height:46px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.done{border-radius:14px;background:var(--good-soft);padding:22px;display:grid;gap:10px;margin-top:22px}
+.done h3{color:var(--good)}
+.done .ref{font-family:var(--mono);font-size:13px}
+.summary{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.summary li{display:flex;gap:10px}
+.summary b{min-width:130px;font-weight:600;flex-shrink:0}
+.summary span{min-width:0;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+.tbl code{font-family:var(--mono);font-size:12px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.idx{position:static;max-height:none;overflow:visible}
+  nav.idx .grp div{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  nav.idx a{white-space:nowrap;border:1.5px solid var(--line)}
+  .meta,.row2{grid-template-columns:1fr}
+  .card{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="mono">Be On Trip · form library</p>
+      <h1>Every form we need</h1>
+      <p id="sub"></p>
+    </div>
+    <label class="dev"><input type="checkbox" id="devToggle"> Developer view</label>
+  </header>
+  <div class="layout">
+    <nav class="idx" id="idx" aria-label="Forms"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const RULES={
+  phone:[/^[6-9]\d{9}$/,"Enter a 10-digit Indian mobile number","Indian mobile, 10 digits"],
+  email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,"Enter a valid email address","Email format"],
+  pan:[/^[A-Z]{5}[0-9]{4}[A-Z]$/,"PAN looks like ABCDE1234F","PAN format AAAAA9999A"],
+  gstin:[/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/,"GSTIN has 15 characters, like 30ABCDE1234F1Z5","GSTIN, 15 characters"],
+  ifsc:[/^[A-Z]{4}0[A-Z0-9]{6}$/,"IFSC looks like HDFC0001234","IFSC format"],
+  acct:[/^\d{9,18}$/,"Account number is 9 to 18 digits","9 to 18 digits"],
+  pin:[/^\d{6}$/,"PIN code is 6 digits","6-digit PIN"],
+  bref:[/^BOT-\d{6}$/,"Booking reference looks like BOT-482130","Booking reference BOT-999999"],
+  hc:[/^HC-\d{5}$/,"Hotel confirmation number looks like HC-48213","Hotel confirmation HC-99999"]
+};
+const f=(n,l,t,o={})=>Object.assign({n,l,t},o);
+const CITY=["Goa","Bengaluru","Jaipur","Rishikesh","Other"];
+const BTYPE=[["hotel","Hotel or resort"],["villa","Villa, farmhouse or homestay"],["cab","Cab operator"],["tour","Tour operator"],["activity","Activity provider"]];
+const ISSUES=["Room not as described","A promised facility is missing","The hotel refused me","Hotel has no room","Cab did not arrive","Activity cancelled","Charged wrongly","Something else"];
+const FORMS=[
+/* ---------- travellers ---------- */
+{id:"prebook",g:"Travellers",t:"Pre-booking request",who:"Traveller",to:"Sales sheet, then a WhatsApp reply",sla:"24 hours",purpose:"The demand test. A traveller says what they would book. No payment. We reply with a real secret deal.",
+ fields:[f("name","Your name","text",{req:1}),f("phone","WhatsApp number","tel",{req:1,rule:"phone"}),f("city","City","select",{req:1,opts:CITY}),f("checkin","Check-in date","date",{req:1,future:1}),f("nights","Nights","select",{req:1,opts:["1","2","3","4","5 or more"]}),f("guests","Guests","select",{req:1,opts:["1 adult","2 adults","2 adults and 1 child","Family of 4","Group of 5 or more"]}),f("budget","Budget per night (₹)","number",{req:1,min:1000,max:30000,help:"Between ₹1,000 and ₹30,000"}),f("needs","Must have","checks",{opts:["Couple-friendly","Local ID accepted","Pool","Breakfast","Near the beach"]}),f("ok","I agree to be contacted on WhatsApp about this request. Nothing is charged now.","consent",{req:1})]},
+{id:"waitlist",g:"Travellers",t:"Early access list",who:"Traveller or business",to:"Waitlist in the CRM",sla:"Instant message",purpose:"A first signal of interest from anyone, before they commit to a booking or a listing.",
+ fields:[f("name","Name","text",{req:1}),f("phone","WhatsApp number","tel",{req:1,rule:"phone"}),f("who","I am a","select",{req:1,opts:["Traveller"].concat(BTYPE.map(b=>b[1]))}),f("city","City","select",{req:1,opts:CITY}),f("ok","I agree to be contacted about early access.","consent",{req:1})]},
+{id:"signin",g:"Travellers",t:"Sign in",who:"Traveller",to:"Phone sign-in, then a 6-digit code",sla:"Instant",purpose:"Secret prices show only after sign-in. We use the number for bookings and alerts the traveller picks.",
+ fields:[f("phone","Mobile number","tel",{req:1,rule:"phone"}),f("ok","I agree to the terms and privacy policy. My number is never shared with hotels before check-in.","consent",{req:1})]},
+{id:"problem",g:"Travellers",t:"Report a problem",who:"Traveller",to:"Support queue. Urgent goes to the on-call phone",sla:"15 min urgent, 24 h otherwise",purpose:"Anything wrong with a stay, a ride or an activity. A photo is required when the room or facility was not as promised.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("issue","What is wrong?","select",{req:1,opts:ISSUES}),f("now","Is it happening right now?","radio",{req:1,opts:["Yes, I am at the place now","No"]}),f("text","Tell us what you see","textarea",{req:1}),f("photo","Photo","file",{accept:"image/*",multi:1,reqIf:["issue",["Room not as described","A promised facility is missing"]],help:"Required for room or facility problems"}),f("phone","Number to call back","tel",{req:1,rule:"phone"})]},
+{id:"claim",g:"Travellers",t:"Check-in guarantee claim",who:"Traveller",to:"Operations. We call the hotel",sla:"15 minutes",purpose:"The hotel refused or had no room. The guest gets a full refund plus ₹500 once the claim is checked.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("hc","Hotel confirmation number","text",{req:1,rule:"hc",ph:"HC-48213"}),f("what","What happened?","radio",{req:1,opts:["The hotel refused me","The hotel had no room","The hotel offered a different, worse room"]}),f("when","When did it happen?","datetime-local",{req:1,notFuture:1}),f("proof","Proof","file",{req:1,accept:"image/*,application/pdf",multi:1,help:"A photo, a screenshot of the chat, or a note from the hotel"}),f("phone","Number to call back","tel",{req:1,rule:"phone"}),f("ok","We may call the hotel to check what happened.","consent",{req:1})]},
+{id:"cancel",g:"Travellers",t:"Cancel a booking",who:"Traveller",to:"Booking system, then a refund if allowed",sla:"Instant decision",purpose:"Free within 24 hours of booking, only when check-in is more than 3 days away. The form says so before the guest sends it.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("why","Reason","select",{req:1,opts:["Change of plans","Found a better price","Trip cancelled","Wrong dates","Other"]}),f("rule","Free cancellation applies only if you booked less than 24 hours ago and check-in is more than 3 days away. You can cancel free twice every 90 days. Last-minute deals can't be cancelled once the hotel name is shown.","note"),f("ok","I understand the cancellation rules.","consent",{req:1})]},
+{id:"privacy",g:"Travellers",t:"Data request",who:"Traveller",to:"Privacy desk, then the grievance officer",sla:"Within the legal limit",purpose:"The DPDP Act: see, correct or delete personal data, or withdraw consent.",
+ fields:[f("kind","What do you want?","radio",{req:1,opts:["Get a copy of my data","Correct my data","Delete my data","Withdraw my consent"]}),f("phone","Mobile number on your account","tel",{req:1,rule:"phone",help:"We send a code to this number to check it is you"}),f("text","Details","textarea"),f("ok","I understand deleting my data may close my account and remove my trips.","consent",{req:1})]},
+{id:"grievance",g:"Travellers",t:"Complaint to the grievance officer",who:"Traveller",to:"Grievance officer",sla:"Reply in 48 hours",purpose:"The formal route required of marketplaces. It runs next to normal support, never instead of it.",
+ fields:[f("name","Name","text",{req:1}),f("phone","Mobile number","tel",{req:1,rule:"phone"}),f("email","Email","email",{rule:"email"}),f("ref","Booking reference (if any)","text",{rule:"bref",ph:"BOT-482130"}),f("cat","About","select",{req:1,opts:["A booking","A refund","A price or discount","Misleading information","My data","Another traveller or business","Other"]}),f("text","What happened and what would fix it","textarea",{req:1}),f("file","Attach evidence","file",{multi:1,accept:"image/*,application/pdf"})]},
+{id:"watch",g:"Travellers",t:"Deal Watch",who:"Traveller",to:"Alert job. Sends a WhatsApp when a price drops",sla:"When a matching deal appears",purpose:"Save a search. We message the traveller when a deal under their price appears.",
+ fields:[f("phone","WhatsApp number","tel",{req:1,rule:"phone"}),f("city","City","select",{req:1,opts:CITY}),f("from","From","date",{req:1,future:1}),f("to","To","date",{req:1,future:1,after:"from"}),f("max","Maximum per night (₹)","number",{req:1,min:1000,max:30000}),f("ok","Message me on WhatsApp about matching deals. I can stop any time.","consent",{req:1})]},
+/* ---------- businesses ---------- */
+{id:"loi",g:"Businesses",t:"Partner interest",who:"Hotel, host, operator",to:"Sales team",sla:"2 working days",purpose:"A first expression of interest. A hotel that ticks the last box is asked for a non-binding letter of intent.",
+ fields:[f("biz","Business name","text",{req:1}),f("type","Business type","select",{req:1,opts:BTYPE}),f("person","Contact person","text",{req:1}),f("role","Their role","text"),f("phone","Mobile number","tel",{req:1,rule:"phone"}),f("email","Email","email",{rule:"email"}),f("city","City","select",{req:1,opts:CITY}),f("units","Rooms, cars or seats to offer","number",{req:1,min:1,max:2000}),f("empty","How much usually goes unsold?","select",{req:1,opts:["Under 10%","10 to 25%","25 to 50%","More than 50%"]}),f("sells","Where do you sell now?","checks",{opts:["MakeMyTrip","Booking.com","Agoda","Own website","Walk-ins and phone only"]}),f("loi","I am willing to sign a non-binding letter of intent.","consent"),f("ok","Contact me about listing on Be On Trip.","consent",{req:1})]},
+{id:"kyc",g:"Businesses",t:"Business sign-up and KYC",who:"Business owner",to:"KYC queue. A person checks every document",sla:"48 hours",purpose:"No listing goes live without it. Bank details are checked with a ₹1 test transfer. Demo only: do not enter real numbers.",
+ fields:[f("type","Business type","select",{req:1,opts:BTYPE}),f("legal","Legal business name","text",{req:1}),f("trade","Trading name","text"),f("pan","Business PAN","text",{req:1,rule:"pan",ph:"ABCDE1234F"}),f("gst","GSTIN","text",{rule:"gstin",ph:"30ABCDE1234F1Z5",reqIf:["type",["hotel","tour"]],help:"Required for hotels and tour operators"}),
+  f("s1","Address","section"),f("addr","Street address","text",{req:1}),f("city","City","select",{req:1,opts:CITY}),f("pin","PIN code","text",{req:1,rule:"pin"}),f("phone","Contact mobile","tel",{req:1,rule:"phone"}),
+  f("s2","Licences","section"),f("reg","Tourism registration number","text",{showIf:["type",["hotel","villa","tour"]],req:1}),f("permit","Commercial permit number","text",{showIf:["type",["cab"]],req:1}),f("drivers","Number of drivers","number",{showIf:["type",["cab"]],req:1,min:1,max:500}),f("lic","Safety licence number","text",{showIf:["type",["activity"]],req:1}),f("insexp","Insurance valid until","date",{showIf:["type",["cab","tour","activity"]],req:1,future:1}),
+  f("s3","Bank account","section"),f("holder","Account holder name","text",{req:1}),f("acct","Account number","text",{req:1,rule:"acct"}),f("ifsc","IFSC","text",{req:1,rule:"ifsc",ph:"HDFC0001234"}),
+  f("s4","Documents","section"),f("dpan","PAN card","file",{req:1,accept:"image/*,application/pdf"}),f("dbank","Cancelled cheque","file",{req:1,accept:"image/*,application/pdf"}),f("dlic","Licence or permit","file",{req:1,accept:"image/*,application/pdf"}),f("dvid","Video of the property (15 seconds)","file",{showIf:["type",["villa"]],req:1,accept:"video/*"}),
+  f("ok1","I accept the partner terms. I will not ask guests to book direct to avoid commission.","consent",{req:1}),f("ok2","I understand a booked guest can't be refused. A refusal means a penalty plus the guest's ₹500, and removal after two strikes.","consent",{req:1})]},
+{id:"listing",g:"Businesses",t:"Create a listing",who:"Business",to:"Photo review, then live",sla:"Reviewed in 24 hours",purpose:"One form, five kinds of listing. The fields below the type change with it. The floor price is the lowest price the business will accept.",
+ fields:[f("type","What are you listing?","select",{req:1,opts:BTYPE}),f("title","Internal name","text",{req:1,help:"Never shown to travellers on secret deals"}),f("city","City","select",{req:1,opts:CITY}),f("area","Area or route","text",{req:1}),
+  f("room","Room or property type","text",{showIf:["type",["hotel","villa"]],req:1,ph:"Deluxe double, 28 m²"}),f("guests","Sleeps up to","number",{showIf:["type",["hotel","villa"]],req:1,min:1,max:30}),f("amen","Facilities","checks",{showIf:["type",["hotel","villa"]],opts:["Pool","Breakfast","Free Wi-Fi","Parking","Kitchen","Pets allowed"]}),f("couple","Unmarried couples accepted","radio",{showIf:["type",["hotel","villa"]],req:1,opts:["Yes, in writing","No"]}),f("lid","Local ID accepted","radio",{showIf:["type",["hotel","villa"]],req:1,opts:["Yes","No"]}),f("photos","Room photos","file",{showIf:["type",["hotel","villa"]],req:1,multi:1,accept:"image/*",help:"Interior only for secret deals: no logos, signs or views that show where it is"}),
+  f("from","From","text",{showIf:["type",["cab"]],req:1}),f("to","To","text",{showIf:["type",["cab"]],req:1}),f("seats","Seats","number",{showIf:["type",["cab"]],req:1,min:1,max:50}),f("dep","Departure","datetime-local",{showIf:["type",["cab","tour","activity"]],req:1,future:1}),f("itin","Itinerary or what is included","textarea",{showIf:["type",["tour","activity"]],req:1}),f("left","Seats or spots left","number",{showIf:["type",["tour","activity"]],req:1,min:1,max:200}),f("age","Minimum age","number",{showIf:["type",["activity"]],min:0,max:99}),
+  f("units","Units available","number",{showIf:["type",["hotel","villa","cab"]],req:1,min:1,max:500}),f("base","Normal price (₹)","number",{req:1,min:100,max:500000}),f("floor","Lowest price you will accept (₹)","number",{req:1,min:100,max:500000,notAbove:"base"}),f("secret","Sell as a secret deal when unsold","radio",{showIf:["type",["hotel","villa"]],req:1,opts:["Yes","No, show my name"]})]},
+{id:"rules",g:"Businesses",t:"Fill-my-empty rules",who:"Business",to:"Pricing engine. Applies every day",sla:"Takes effect at midnight",purpose:"Tell us once how to price what is still unsold. Never below the floor price.",
+ fields:[f("listing","Listing","select",{req:1,opts:["Deluxe double, Candolim","Pool villa, Assagao","Sedan, Goa to Pune"]}),f("d3","If still unsold 3 days before","select",{req:1,opts:["No change","5% off","10% off","15% off","20% off"]}),f("d0","If still unsold on the day","select",{req:1,opts:["No change","20% off","30% off","40% off"]}),f("secret","On the day, sell it as a secret deal","radio",{req:1,opts:["Yes","No"]}),f("base","Normal price (₹)","number",{req:1,min:100,max:500000}),f("floor","Never below (₹)","number",{req:1,min:100,max:500000,notAbove:"base"}),f("ok","I understand the discounts apply automatically.","consent",{req:1})]},
+{id:"confirm",g:"Businesses",t:"Confirm a booking",who:"Hotel or host",to:"Booking system. Releases the guest's reveal",sla:"Hotel answers in 15 minutes",purpose:"The hotel confirms or declines a booking. The guest sees the hotel name only after a confirmation number is stored.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("ans","Can you host this guest?","radio",{req:1,opts:["Yes, confirmed","No, I cannot"]}),f("hc","Your confirmation number","text",{showIf:["ans",["Yes, confirmed"]],req:1,rule:"hc",ph:"HC-48213"}),f("why","Why not?","select",{showIf:["ans",["No, I cannot"]],req:1,opts:["Rooms are full","Room not available on these dates","Overbooked","Other"],help:"A refusal after confirming counts as a strike"})]},
+{id:"appeal",g:"Businesses",t:"Appeal a penalty",who:"Business",to:"Operations lead",sla:"3 working days",purpose:"A business that was penalised can explain and add proof.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("why","What happened?","textarea",{req:1}),f("file","Evidence","file",{multi:1,accept:"image/*,application/pdf"}),f("ok","What I wrote is true.","consent",{req:1})]},
+/* ---------- team ---------- */
+{id:"ticket",g:"Team",t:"Support ticket",who:"Support agent",to:"CRM Support & bugs",sla:"P1 in 4 h, P2 in 24 h, P3 in 72 h",purpose:"Same fields as the CRM ticket tracker, so a ticket made here appears there.",
+ fields:[f("title","Title","text",{req:1}),f("type","Type","select",{req:1,opts:["Bug","Booking problem","Hotel refused guest","No room at check-in","Payment or refund","Property not as described","Fake listing","Listing or KYC","Payout","Safety","Data request","Feature request"]}),f("pri","Priority","radio",{req:1,opts:["P1","P2","P3"]}),f("src","Came from","select",{req:1,opts:["WhatsApp","Phone","Email","Website form","Business portal","Internal"]}),f("ref","Booking reference","text",{rule:"bref"}),f("who","Who is affected","text"),f("assign","Assigned to","select",{opts:["Unassigned","Support 1","Support 2","Ops lead","Developer","Founder"]}),f("text","Description","textarea",{req:1})]},
+{id:"hotelcheck",g:"Team",t:"Hotel confirmation check",who:"Operations",to:"Booking record, audit log",sla:"Before the guest sees the name",purpose:"Written proof that the hotel confirmed the room, kept with the booking.",
+ fields:[f("ref","Booking reference","text",{req:1,rule:"bref",ph:"BOT-482130"}),f("how","How did you reach the hotel?","radio",{req:1,opts:["WhatsApp","Phone call","Email"]}),f("hc","Hotel confirmation number","text",{req:1,rule:"hc",ph:"HC-48213"}),f("room","Room type matches","radio",{req:1,opts:["Yes","No"]}),f("price","Rate matches","radio",{req:1,opts:["Yes","No"]}),f("time","Time contacted","time",{req:1}),f("note","Notes","textarea")]},
+{id:"kycreview",g:"Team",t:"KYC review",who:"Operations",to:"Listing status. Decision is logged",sla:"48 hours",purpose:"A reviewer ticks every check. Approval needs all of them.",
+ fields:[f("lid","Business ID","text",{req:1,ph:"BIZ-1042"}),f("chk","Checks done","checks",{req:1,opts:["PAN matches the business name","GSTIN is active","Bank account verified with a ₹1 transfer","Licence or permit is valid","Photos reviewed: no logos or text","Video check done"]}),f("dec","Decision","radio",{req:1,opts:["Approve","Ask for more","Reject"]}),f("why","Reason","textarea",{reqIf:["dec",["Ask for more","Reject"]]})]},
+{id:"calllog",g:"Team",t:"Hotel sales call",who:"Sales or operations",to:"Sales sheet",sla:"Same day",purpose:"Log every hotel pitch, so the target of 10 signed Goa hotels can be tracked.",
+ fields:[f("hotel","Hotel name","text",{req:1}),f("who","Person spoken to","text",{req:1}),f("city","City","select",{req:1,opts:CITY}),f("out","Outcome","radio",{req:1,opts:["Interested","Letter of intent signed","Call back","Not interested"]}),f("rooms","Rooms they could offer","number",{min:0,max:2000}),f("obj","Worries raised","checks",{opts:["Public price protection","Commission level","Hiding the name","Technology","Payment timing"]}),f("next","Next step on","date",{future:1}),f("note","Notes","textarea")]}
+];
+const GROUPS=["Travellers","Businesses","Team"];
+const showIfOk=(fd,form)=>!fd.showIf||fd.showIf[1].includes(get(form,fd.showIf[0]));
+const idOf=(fm,fd)=>fm.id+"-"+fd.n;
+function get(form,n){
+  const els=form.querySelectorAll('[name="'+n+'"]');
+  if(!els.length)return"";
+  const el=els[0];
+  if(el.type==="radio"){const c=form.querySelector('[name="'+n+'"]:checked');return c?c.value:""}
+  if(el.type==="checkbox"&&els.length>1)return[...els].filter(e=>e.checked).map(e=>e.value);
+  if(el.type==="checkbox")return el.checked?"yes":"";
+  if(el.type==="file")return el.files&&el.files.length?el.files.length+" file(s)":"";
+  return el.value.trim();
+}
+function fieldHTML(fm,fd){
+  const id=idOf(fm,fd),req=fd.req?'<span class="req" aria-hidden="true">*</span>':"";
+  const help=fd.help?`<span class="help" id="${id}-h">${fd.help}</span>`:"";
+  const wrap=(inner)=>`<div class="field" data-n="${fd.n}">${inner}${help}<span class="err" id="${id}-e" role="alert" hidden></span></div>`;
+  if(fd.t==="section")return `<div class="sec" data-n="${fd.n}">${fd.l}</div>`;
+  if(fd.t==="note")return `<div class="note" data-n="${fd.n}">${fd.l}</div>`;
+  if(fd.t==="consent")return `<div class="field" data-n="${fd.n}"><label class="consent" for="${id}"><input type="checkbox" id="${id}" name="${fd.n}"><span>${fd.l}${req}</span></label><span class="err" id="${id}-e" role="alert" hidden></span></div>`;
+  if(fd.t==="select")return wrap(`<label for="${id}">${fd.l}${req}</label><select id="${id}" name="${fd.n}"><option value="">Choose…</option>${fd.opts.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join("")}</select>`);
+  if(fd.t==="textarea")return wrap(`<label for="${id}">${fd.l}${req}</label><textarea id="${id}" name="${fd.n}"></textarea>`);
+  if(fd.t==="radio"||fd.t==="checks"){const ty=fd.t==="radio"?"radio":"checkbox";return `<fieldset class="field" data-n="${fd.n}"><legend>${fd.l}${req}</legend><div class="opts">${fd.opts.map((o,i)=>`<label class="opt"><input type="${ty}" name="${fd.n}" value="${o}" id="${id}-${i}">${o}</label>`).join("")}</div>${help}<span class="err" id="${id}-e" role="alert" hidden></span></fieldset>`}
+  if(fd.t==="file")return wrap(`<label for="${id}">${fd.l}${req}</label><input type="file" id="${id}" name="${fd.n}" ${fd.multi?"multiple":""} ${fd.accept?`accept="${fd.accept}"`:""}>`);
+  const extra=(fd.min!=null?` min="${fd.min}"`:"")+(fd.max!=null?` max="${fd.max}"`:"")+(fd.ph?` placeholder="${fd.ph}"`:"");
+  const ty=fd.t==="text"?"text":fd.t;
+  return wrap(`<label for="${id}">${fd.l}${req}</label><input type="${ty}" id="${id}" name="${fd.n}"${extra}${fd.rule==="phone"?' inputmode="tel" autocomplete="tel"':""}${fd.t==="number"?' inputmode="numeric"':""}>`);
+}
+function devTable(fm){
+  const rows=fm.fields.filter(x=>x.t!=="section"&&x.t!=="note").map(fd=>{
+    const rule=[];
+    if(fd.rule)rule.push(RULES[fd.rule][2]);
+    if(fd.min!=null)rule.push("min "+fd.min);if(fd.max!=null)rule.push("max "+fd.max);
+    if(fd.future)rule.push("not in the past");if(fd.notFuture)rule.push("not in the future");
+    if(fd.notAbove)rule.push("not above "+fd.notAbove);if(fd.after)rule.push("after "+fd.after);
+    if(fd.accept)rule.push("accepts "+fd.accept);
+    const need=fd.req?"yes":fd.reqIf?`if ${fd.reqIf[0]} is ${fd.reqIf[1].join(" or ")}`:"no";
+    const show=fd.showIf?`${fd.showIf[0]} is ${fd.showIf[1].join(" or ")}`:"always";
+    return `<tr><td><code>${fd.n}</code></td><td>${fd.t}</td><td>${need}</td><td>${show}</td><td>${rule.join(", ")||"—"}</td></tr>`;
+  }).join("");
+  return `<div class="tbl dev-tbl" hidden><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Shown when</th><th>Rules</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderForm(fm){
+  $("main").innerHTML=`<article class="card" aria-labelledby="ft">
+    <p class="mono">${fm.g} · form ${FORMS.indexOf(fm)+1} of ${FORMS.length}</p>
+    <h2 id="ft" style="margin-top:6px">${fm.t}</h2>
+    <p class="purpose">${fm.purpose}</p>
+    <div class="meta"><div><b>Filled by</b>${fm.who}</div><div><b>Goes to</b>${fm.to}</div><div><b>Answer within</b>${fm.sla}</div></div>
+    <form id="theform" novalidate>${fm.fields.map(fd=>fieldHTML(fm,fd)).join("")}
+      <div class="btns"><button class="btn" type="submit">${fm.id==="signin"?"Send code":fm.id==="confirm"?"Send answer":"Submit"}</button><button class="btn alt" type="reset">Clear</button></div>
+      <p class="help">Demo form. Nothing is sent or saved.</p>
+    </form>
+    <div id="result"></div>
+    ${devTable(fm)}
+  </article>`;
+  const form=$("theform");
+  const sync=()=>{
+    fm.fields.forEach(fd=>{
+      const el=form.querySelector('[data-n="'+fd.n+'"]');if(!el)return;
+      const show=showIfOk(fd,form);el.hidden=!show;
+    });
+  };
+  form.addEventListener("input",sync);form.addEventListener("change",sync);form.addEventListener("reset",()=>setTimeout(()=>{sync();clearErrors(form);$("result").innerHTML=""},0));
+  form.addEventListener("submit",e=>{e.preventDefault();submit(fm,form)});
+  sync();updateDev();
+}
+function clearErrors(form){form.querySelectorAll(".field.bad").forEach(x=>x.classList.remove("bad"));form.querySelectorAll(".err").forEach(x=>{x.hidden=true;x.textContent=""})}
+function setErr(fm,fd,form,msg){
+  const box=form.querySelector('[data-n="'+fd.n+'"]');if(!box)return;
+  box.classList.add("bad");const er=box.querySelector(".err");er.textContent=msg;er.hidden=false;
+}
+function submit(fm,form){
+  clearErrors(form);let first=null;const today=new Date();today.setHours(0,0,0,0);
+  const fail=(fd,msg)=>{setErr(fm,fd,form,msg);if(!first)first=fd};
+  fm.fields.forEach(fd=>{
+    if(fd.t==="section"||fd.t==="note"||!showIfOk(fd,form))return;
+    let v=get(form,fd.n);
+    const needed=fd.req||(fd.reqIf&&fd.reqIf[1].includes(get(form,fd.reqIf[0])));
+    const empty=Array.isArray(v)?v.length===0:v==="";
+    if(needed&&empty)return fail(fd,fd.t==="consent"?"Tick this box to continue.":"This field is required.");
+    if(empty)return;
+    if(fd.rule){
+      let s=String(v).toUpperCase();
+      if(fd.rule==="phone")s=String(v).replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
+      if(fd.rule==="email")s=String(v);
+      if(!RULES[fd.rule][0].test(s))return fail(fd,RULES[fd.rule][1]);
+    }
+    if(fd.t==="number"){const n=Number(v);if(Number.isNaN(n))return fail(fd,"Enter a number.");if(fd.min!=null&&n<fd.min)return fail(fd,"The smallest allowed is "+fd.min+".");if(fd.max!=null&&n>fd.max)return fail(fd,"The largest allowed is "+fd.max+".")}
+    if(fd.t==="date"&&fd.future&&new Date(v+"T00:00")<today)return fail(fd,"Choose today or a later date.");
+    if(fd.t==="datetime-local"&&fd.future&&new Date(v)<new Date())return fail(fd,"Choose a time in the future.");
+    if(fd.t==="datetime-local"&&fd.notFuture&&new Date(v)>new Date())return fail(fd,"This time can't be in the future.");
+    if(fd.after){const a=get(form,fd.after);if(a&&v<a)return fail(fd,"This must be on or after the first date.")}
+    if(fd.notAbove){const b=Number(get(form,fd.notAbove));if(b&&Number(v)>b)return fail(fd,"The lowest price can't be higher than the normal price.")}
+  });
+  if(first){const el=form.querySelector('[data-n="'+first.n+'"] input,[data-n="'+first.n+'"] select,[data-n="'+first.n+'"] textarea');if(el)el.focus();return}
+  const ref="REQ-"+Math.floor(100000+Math.random()*899999);
+  const rows=fm.fields.filter(fd=>fd.t!=="section"&&fd.t!=="note"&&showIfOk(fd,form)).map(fd=>{let v=get(form,fd.n);if(Array.isArray(v))v=v.join(", ");if(fd.t==="consent")v=v?"Accepted":"No";if(fd.rule==="acct"&&v)v="•••• "+String(v).slice(-4);const lab=fd.l.length>40?fd.l.slice(0,37)+"…":fd.l;return v===""?"":`<li><b>${lab}</b><span>${String(v).replace(/</g,"&lt;")}</span></li>`}).join("");
+  $("result").innerHTML=`<div class="done" role="status"><h3>Received (demo)</h3><p class="ref">${ref}</p><p>Goes to: ${fm.to}. Answer within: ${fm.sla}. Nothing was sent or saved.</p><ul class="summary">${rows}</ul><div class="btns"><button class="btn alt" type="button" id="again">Fill another</button></div></div>`;
+  $("again").onclick=()=>{form.reset();$("result").innerHTML="";window.scrollTo({top:0})};
+  $("result").scrollIntoView({block:"nearest"});
+}
+function updateDev(){document.querySelectorAll(".dev-tbl").forEach(t=>{t.hidden=!$("devToggle").checked})}
+$("devToggle").addEventListener("change",updateDev);
+function nav(cur){
+  $("idx").innerHTML=GROUPS.map(g=>`<div class="grp"><h3>${g}</h3><div>${FORMS.filter(x=>x.g===g).map(x=>`<a href="#${x.id}" ${x.id===cur?'aria-current="page"':""}>${x.t}</a>`).join("")}</div></div>`).join("");
+}
+function route(){
+  const id=(location.hash||"").slice(1),fm=FORMS.find(x=>x.id===id)||FORMS[0];
+  nav(fm.id);renderForm(fm);document.title="Be On Trip Forms";
+}
+$("sub").textContent=FORMS.length+" forms for travellers, businesses and the team. Each one works: try the errors, then submit. Switch on Developer view to see the field rules.";
+addEventListener("hashchange",()=>{route();window.scrollTo({top:0})});
+route();
+</script>
