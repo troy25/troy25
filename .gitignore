@@ -1,0 +1,8 @@
+﻿~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.pem
+*.key

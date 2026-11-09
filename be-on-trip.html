@@ -1,0 +1,1137 @@
+<title>Be On Trip</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sealed-deal hero, hotel search, stays, cabs, packages, activities, promises, steps, WhatsApp, business portal, waitlist, footer */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#11211F; --muted:#56635F; --line:#D5DEDA;
+  --peacock:#0C6660; --peacock-soft:#DCEDEA; --marigold:#E39B12; --marigold-soft:#FCEFD3; --good:#1F7A3A; --sea:#BFE0EA; --err:#B3261E;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Hind", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0D1716; --surface:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --line:#27403B;
+  --peacock:#4FC1B5; --peacock-soft:#173A36; --marigold:#F2B23A; --marigold-soft:#3A2D12; --good:#5BC27A; --sea:#1C3A47; --err:#F2B8B5; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0D1716; --surface:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --line:#27403B;
+  --peacock:#4FC1B5; --peacock-soft:#173A36; --marigold:#F2B23A; --marigold-soft:#3A2D12; --good:#5BC27A; --sea:#1C3A47; --err:#F2B8B5; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--peacock)}
+.muted{color:var(--muted)}
+section{padding-block:64px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer;background:var(--peacock);color:var(--surface);text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--marigold);color:#1B1405}
+.btn:hover{filter:brightness(1.07)}
+
+/* header */
+header{padding-block:18px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo .dot{width:12px;height:12px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 4px var(--marigold-soft)}
+.logo em{font-style:normal;color:var(--peacock)}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-weight:500}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.demo-flag{font-family:var(--mono);font-size:11px;background:var(--marigold-soft);color:var(--ink);padding:4px 10px;border-radius:999px}
+
+/* hero */
+.hero{padding-block:56px 40px}
+.hero-top{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,72px);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{color:var(--peacock)}
+.hindi{font-size:20px;color:var(--muted);margin-top:14px}
+.hero p.lead{font-size:19px;margin-top:18px;max-width:34em}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.sealed{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;box-shadow:0 18px 40px -24px rgba(12,102,96,.45)}
+.sealed .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.blurname{font-family:var(--display);font-size:26px;font-weight:700;margin-top:10px;filter:blur(7px);user-select:none;transition:filter .5s}
+.sealed.open .blurname{filter:none}
+.stars{color:var(--marigold);letter-spacing:2px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:18px;font-size:15px}
+.facts div{min-width:0}
+.facts b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.price{display:flex;align-items:baseline;gap:10px;margin-top:20px;flex-wrap:wrap}
+.price .now{font-family:var(--display);font-size:34px;font-weight:800}
+.price s{color:var(--muted)}
+.save{font-family:var(--mono);font-size:12px;background:var(--peacock-soft);color:var(--peacock);padding:3px 8px;border-radius:6px}
+.stamp{position:absolute;top:-14px;right:18px;background:var(--marigold);color:#1B1405;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:6px;transform:rotate(3deg)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--peacock-soft);color:var(--peacock)}
+.tag.gold{background:var(--marigold-soft);color:var(--ink)}
+
+/* search demo */
+.searchbar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:12px;align-items:end;margin-top:24px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field select,.field input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
+.deal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.deal .area{font-family:var(--display);font-weight:700;font-size:19px}
+.deal .meta{font-size:14px;color:var(--muted)}
+.deal .bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.deal .now{font-family:var(--display);font-weight:800;font-size:24px}
+.deal small{display:block;color:var(--muted);font-size:12px}
+.empty{color:var(--muted);padding:20px 0}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* guarantees */
+.guar{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.g{padding:20px;border-top:3px solid var(--peacock);background:var(--surface);border-radius:0 0 12px 12px}
+.g:first-child{border-top-color:var(--marigold)}
+.g p{margin-top:8px;font-size:15px;color:var(--muted)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:28px;counter-reset:s}
+.step{counter-increment:s;position:relative;padding-top:44px}
+.step::before{content:counter(s);position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:14px}
+.step p{font-size:15px;color:var(--muted);margin-top:6px}
+
+/* whatsapp */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;max-width:420px;width:100%;justify-self:center}
+.bubble{padding:10px 14px;border-radius:14px;font-size:15px;max-width:85%}
+.me{align-self:flex-end;background:var(--peacock);color:var(--surface);border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bot b{font-family:var(--mono);font-size:13px}
+ul.ticks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+ul.ticks li{padding-left:28px;position:relative}
+ul.ticks li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:8px;border-left:2.5px solid var(--good);border-bottom:2.5px solid var(--good);transform:rotate(-45deg)}
+
+/* partners */
+.partners{background:var(--ink);color:var(--bg)}
+.partners .muted{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.partners .label{color:var(--marigold)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}
+.pgrid .big{font-family:var(--display);font-size:40px;font-weight:800;color:var(--marigold)}
+
+/* waitlist */
+.wl{background:var(--marigold-soft);border-radius:20px;padding:36px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.wl form{display:grid;gap:12px}
+.wl input,.wl select{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);color:var(--ink);width:100%}
+.ok{color:var(--good);font-weight:600}
+footer{padding-block:32px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(8,18,17,.55);display:grid;place-items:center;z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:18px;padding:26px;max-width:440px;width:100%;display:grid;gap:14px}
+.modal .row{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.modal .total{font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+.upi{display:flex;gap:8px;flex-wrap:wrap}
+.upi span{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.reveal{font-family:var(--display);font-size:26px;font-weight:800;color:var(--peacock)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* stays */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.band{margin:-18px -18px 4px;padding:30px 18px 14px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,var(--peacock-soft),var(--marigold-soft));font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.band.secret{background:linear-gradient(135deg,var(--ink),var(--peacock));color:var(--bg)}
+.hostgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.hostnums{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* marketplace */
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.cats a{text-decoration:none;font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.cats a:hover{border-color:var(--peacock)}
+.band.cab{background:linear-gradient(135deg,var(--peacock-soft),var(--surface))}
+.band.pkg{background:linear-gradient(135deg,var(--marigold-soft),var(--surface))}
+.band.act{background:linear-gradient(135deg,var(--peacock-soft),var(--marigold-soft))}
+.left{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--marigold-soft);padding:3px 8px;border-radius:6px}
+nav a.biz{color:var(--peacock);font-weight:600}
+.btypes{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:28px}
+.btype{border:1px solid color-mix(in srgb,var(--bg) 22%,var(--ink));border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.btype p{font-size:14px}
+.btype .pct{font-family:var(--display);font-weight:800;font-size:22px;color:var(--marigold);margin-top:auto}
+.partners .steps{grid-template-columns:repeat(7,1fr)}
+.partners .step::before{background:var(--marigold);color:#1B1405}
+.partners .step p{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.bizgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px}
+.panel{border:1px solid color-mix(in srgb,var(--bg) 22%,var(--ink));border-radius:16px;padding:22px}
+.rule{font-family:var(--mono);font-size:13px;line-height:1.7;margin-top:12px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--bg) 10%,var(--ink))}
+.tablebox{overflow-x:auto;margin-top:12px}
+.comm{width:100%;border-collapse:collapse;font-size:15px}
+.comm th,.comm td{text-align:left;padding:8px 6px;border-bottom:1px solid color-mix(in srgb,var(--bg) 22%,var(--ink))}
+.comm th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--marigold)}
+.grow{margin-top:16px;padding:16px;border-radius:12px;background:var(--marigold);color:#1B1405}
+.grow p{font-size:15px}
+footer .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;width:100%}
+footer h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 10px;font-weight:500}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* search tools: filters, sort, map, member prices */
+.btn.sm{padding:8px 16px;font-size:15px}
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.member-badge{font-family:var(--mono);font-size:11px;background:var(--peacock);color:var(--surface);padding:4px 10px;border-radius:999px}
+.range{display:flex;align-items:center;gap:10px;min-height:46px}
+.range input{accent-color:var(--peacock);width:100%;padding:0;border:0;background:none}
+.range output{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fchip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--peacock);color:var(--surface);border-color:var(--peacock)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.sortf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.sortf select{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);color:var(--ink);font-weight:500}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink);padding:7px 18px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.member{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 18px;border-radius:14px;background:var(--marigold-soft);font-size:15px}
+.locked{font-family:var(--display);font-weight:800;font-size:24px;filter:blur(6px);user-select:none}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px;color:var(--muted)}
+.scores b{color:var(--ink);font-weight:600}
+.linkbtn{background:none;border:0;padding:0;color:var(--peacock);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline}
+.breakdown{font-size:13px;display:grid;gap:2px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg);min-width:200px}
+.breakdown div{display:flex;justify-content:space-between;gap:12px}
+.breakdown div:last-child{font-weight:700;border-top:1px solid var(--line);padding-top:3px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
+.mapcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mapcard .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.mapcard svg{width:100%;height:auto;display:block;margin-top:8px;border-radius:10px}
+.m-land{fill:var(--peacock-soft)}
+.m-sea{fill:var(--sea)}
+.m-river{fill:none;stroke:var(--sea);stroke-width:16;stroke-linecap:round}
+.m-road{fill:none;stroke:var(--surface);stroke-width:4;stroke-linecap:round}
+.m-wall{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.m-area{fill:var(--peacock);fill-opacity:.16;stroke:var(--peacock);stroke-width:1.5;stroke-dasharray:4 3}
+.m-dot{fill:var(--peacock)}
+.m-tag{fill:var(--ink)}
+.m-price{fill:var(--bg);font-family:var(--display);font-weight:700;font-size:13px}
+.m-label{fill:var(--ink);font-size:12px;font-weight:600}
+.m-note{fill:var(--muted);font-size:11px;font-style:italic}
+.pin{cursor:pointer}
+.pin:focus{outline:none}
+.pin:focus-visible .m-area,.pin:hover .m-area{stroke:var(--marigold);stroke-width:3;fill-opacity:.28}
+.otp{display:grid;gap:10px}
+.otp label{font-size:14px;font-weight:600;color:var(--muted)}
+.otp input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%;font-size:18px;letter-spacing:.04em}
+.err{color:var(--err);font-size:14px;font-weight:600}
+
+/* finder: product tabs, dates, guests */
+.finder{position:relative;margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:0 16px 16px;box-shadow:0 24px 48px -32px rgba(12,102,96,.55)}
+.ptabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -16px 14px;padding:0 10px;scrollbar-width:none}
+.ptab{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--muted);font-weight:600;padding:14px 12px 11px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.ptab svg{width:20px;height:20px;flex-shrink:0}
+.ptab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--marigold)}
+.fgrid{display:grid;grid-template-columns:1.1fr 1.5fr 1.1fr auto;gap:10px}
+.fbox{display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer;min-width:0;min-height:62px}
+.fbox>span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fbox b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbox select{border:0;background:none;padding:0;font-size:17px;font-weight:600;color:var(--ink);width:100%;cursor:pointer}
+.fbox:focus-within,.fbox[aria-expanded="true"]{border-color:var(--peacock)}
+.finder .go{border-radius:14px;padding:0 30px;font-size:18px}
+.fnote{font-size:13px;color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--marigold);display:inline-block}
+.pop{position:absolute;z-index:15;top:calc(100% - 4px);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 48px -20px rgba(8,18,17,.45)}
+#cal{left:16px;right:16px;max-width:700px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calhead button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:16px}
+.calhead button:disabled{opacity:.3;cursor:default}
+.months{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.mon h4{margin:0 0 6px;font-family:var(--display);font-size:16px;text-align:center}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;text-align:center}
+.dow{font-size:11px;color:var(--muted);font-family:var(--mono);padding:4px 0}
+.day{position:relative;border:0;background:none;color:var(--ink);height:40px;font-weight:500;cursor:pointer;border-radius:10px}
+.day:disabled{color:var(--line);cursor:default}
+.day.inr{background:var(--peacock-soft);border-radius:0}
+.day.sel{background:var(--peacock);color:var(--surface);border-radius:10px}
+.day.lm::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--marigold)}
+.calfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
+#gp{right:16px;width:min(320px,calc(100% - 32px))}
+.stepper{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stepper small{display:block;color:var(--muted);font-size:13px}
+.ctl{display:flex;align-items:center;gap:12px}
+.ctl button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.ctl button:disabled{opacity:.3;cursor:default}
+.ctl output{min-width:18px;text-align:center;font-weight:700}
+/* trust row */
+.trust{padding-block:0 8px}
+.trow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ti{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.ti svg{flex-shrink:0;width:30px;height:30px}
+.ti b{display:block;font-size:15px;color:var(--ink)}
+/* explore: destinations and rows */
+.dest{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.dtile{padding:0;text-align:left;background:var(--surface);border-radius:16px;overflow:hidden;cursor:pointer;color:var(--ink);border:1px solid var(--line);font:inherit}
+.dtile svg{display:block;width:100%;height:auto}
+.dtile div{padding:10px 14px 14px}
+.dtile b{font-family:var(--display);font-size:20px;display:block}
+.dtile span{font-size:14px;color:var(--muted)}
+.dtile:hover{border-color:var(--peacock)}
+.rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:36px}
+.rowhead a{font-weight:600;color:var(--peacock);white-space:nowrap}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 8px}
+.mini{scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px;font:inherit}
+.mini:hover{border-color:var(--peacock)}
+.mini .t{font-family:var(--display);font-weight:700;font-size:17px}
+.mini .m{font-size:13px;color:var(--muted)}
+.mini .p{font-family:var(--display);font-weight:800;font-size:20px;margin-top:auto;padding-top:6px}
+.mini .p s{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+/* results page */
+.sticky-bar{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 0;border-bottom:1px solid var(--line)}
+.sticky-bar .searchbar{margin-top:0;padding:10px 12px}
+.res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:28px}
+.res-head .toolbar{margin-top:0}
+.res-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;margin-top:16px;align-items:start}
+.fside{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;position:sticky;top:120px}
+.fside .fhead{display:flex;justify-content:space-between;align-items:baseline}
+.fside h3{font-size:17px}
+.fside h4{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px;font-weight:500}
+.fside .fchip{display:flex;width:100%;align-items:center;gap:10px;border:0;border-radius:8px;background:none;padding:7px 6px;text-align:left;font-weight:500;font-size:15px;color:var(--ink)}
+.fside .fchip::before{content:"";width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);flex-shrink:0;background:var(--surface)}
+.fside .fchip[aria-pressed="true"]{background:none;color:var(--ink);font-weight:600}
+.fside .fchip[aria-pressed="true"]::before{background:var(--peacock);border-color:var(--peacock);box-shadow:inset 0 0 0 3px var(--surface)}
+.fside .fchip:hover{background:var(--bg)}
+.ftoggle{display:none}
+.results.list{grid-template-columns:1fr;margin-top:0}
+.deal.wide{display:grid;grid-template-columns:170px minmax(0,1fr) 220px;gap:18px;padding:12px}
+.seal{border-radius:10px;background:linear-gradient(150deg,#0E2A28,#0C6660);color:#F2F5F3;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:150px;position:relative;overflow:hidden}
+.seal .stars{position:relative;z-index:1}
+.seal svg{width:34px;height:34px;position:relative;z-index:1}
+.seal .mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:1}
+.seal::after{content:"";position:absolute;right:-34px;bottom:-34px;width:120px;height:120px;border-radius:50%;border:16px solid rgba(227,155,18,.38)}
+.deal.wide .mid{display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:4px}
+.deal.wide .side{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right;gap:10px;border-left:1px dashed var(--line);padding-left:16px}
+.deal.wide .side small{display:block}
+.deal.wide .side .breakdown{text-align:left}
+/* photos */
+.stamp{z-index:2}
+.heroimg{margin:-24px -24px 16px;height:200px;border-radius:18px 18px 0 0;overflow:hidden;position:relative}
+.heroimg img{width:100%;height:100%;object-fit:cover;display:block}
+.heroimg span,.photo-tag{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#F2F5F3;background:rgba(14,42,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px}
+.photo-tag svg{width:14px;height:14px}
+.seal.photo{padding:0;background:#0E2A28;min-height:170px}
+.seal.photo::after{display:none}
+.seal.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.seal.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,42,40,0) 45%,rgba(14,42,40,.75));z-index:1}
+.seal.photo .photo-tag{top:10px;bottom:auto;left:10px;z-index:2}
+.seal.photo .stars{position:absolute;left:12px;bottom:10px;z-index:2}
+.mini .mthumb{margin:-14px -14px 8px;width:calc(100% + 28px);height:130px;object-fit:cover;display:block;border-radius:13px 13px 0 0}
+.sthumb{margin:-18px -18px 4px;position:relative;height:190px;border-radius:14px 14px 0 0;overflow:hidden;background:var(--peacock-soft)}
+.sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sthumb.secret img{filter:blur(7px) saturate(.9);transform:scale(1.08)}
+.sthumb .photo-tag{top:12px;bottom:auto}
+.sthumb .unlock{position:absolute;inset:auto 12px 12px auto;font-size:12px;font-weight:600;color:#1B1405;background:var(--marigold);padding:5px 10px;border-radius:999px}
+.vband{padding-block:48px 8px}
+.vbox{position:relative;border-radius:24px;overflow:hidden;min-height:360px;display:flex;align-items:flex-end;background:#0E2A28}
+.vbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+.vbox::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,42,40,.92) 0%,rgba(14,42,40,.55) 45%,rgba(14,42,40,0) 75%);z-index:1}
+.vtext{position:relative;z-index:2;padding:36px;max-width:520px;color:#F2F5F3;display:grid;gap:12px}
+.vtext .label{color:#F2B23A}
+.vtext p{color:#D7E6E2}
+.vtext .btn{justify-self:start}
+
+/* phone bottom bar */
+.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+
+@media (max-width:900px){
+  .btypes{grid-template-columns:1fr 1fr}
+  .partners .steps{grid-template-columns:1fr 1fr}
+  .bizgrid{grid-template-columns:1fr}
+  footer .fgrid{grid-template-columns:1fr 1fr}
+  .hostgrid{grid-template-columns:1fr}
+  .hero-top,.split,.wl{grid-template-columns:1fr}
+  .searchbar{grid-template-columns:1fr 1fr}
+  .searchbar .btn{grid-column:1/-1}
+  .guar{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .pgrid{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .hero .wrap{display:flex;flex-direction:column}
+  .hero-top{display:contents}
+  .finder{order:2;margin-top:24px}
+  .hero .sealed{order:3;margin-top:36px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .fgrid .where{grid-column:1/-1}
+  .finder .go{grid-column:1/-1;min-height:52px}
+  .months{grid-template-columns:1fr}
+  .months .mon:nth-child(2){display:none}
+  .trow,.dest{grid-template-columns:1fr 1fr}
+  .sticky-bar{position:static}
+  .res-layout{grid-template-columns:1fr}
+  .fside{display:none;position:static}
+  .fside.open{display:block}
+  .ftoggle{display:inline-flex}
+  .deal.wide{grid-template-columns:1fr}
+  .seal{min-height:0;flex-direction:row;align-items:center}
+  .seal.photo{min-height:190px}
+  .vbox::before{background:linear-gradient(0deg,rgba(14,42,40,.94) 0%,rgba(14,42,40,.6) 50%,rgba(14,42,40,.1) 100%)}
+  .vtext{padding:24px}
+  .deal.wide .side{border-left:0;border-top:1px dashed var(--line);padding:12px 0 0;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left}
+}
+@media (max-width:720px){
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom,0px))}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;min-height:48px;justify-content:center}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar .on{color:var(--peacock)}
+  body{padding-bottom:76px}
+}
+@media (max-width:520px){
+  .fgrid{grid-template-columns:1fr}
+  .trow{grid-template-columns:1fr}
+  nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:16px;white-space:nowrap;padding-bottom:4px}
+  .guar,.steps,.btypes,.partners .steps{grid-template-columns:1fr}
+  .wl{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="dot" aria-hidden="true"></span>Be On <em>Trip</em></div>
+    <nav aria-label="Main">
+      <a href="#deals">Hotels</a><a href="#stays">Stays</a><a href="#cabs">Cabs</a><a href="#packages">Packages</a><a href="#activities">Activities</a><a class="biz" href="#business">List your business</a>
+    </nav>
+    <div class="acct"><span class="demo-flag">Demo · sample prices</span><span class="acct" id="acct"></span></div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+   <div class="hero-top">
+    <div>
+      <p class="label">Hotels · Stays · Cabs · Packages · Activities · India</p>
+      <h1>Every empty room, seat and car. <span>Booked, up to 45% off.</span></h1>
+      <p class="hindi" lang="hi">खाली कमरा, खाली सीट, खाली गाड़ी: अब आधे दाम में।</p>
+      <p class="lead">Hotels, villas, cab drivers and tour operators sell us what's still unsold, and you get it for less. On <b>secret hotels</b> you see the stars, area and reviews, and the name is revealed after you pay.</p>
+    </div>
+    <div class="sealed" id="heroCard">
+      <span class="stamp">Sealed deal</span>
+      <div class="heroimg"><img src="img/room-deluxe.jpg" alt="Deluxe double room at the sealed hotel (sample photo)" width="735" height="490"><span>Room photo · name sealed</span></div>
+      <div class="top"><span class="label">Goa · Candolim</span><span class="stars" aria-label="4 star">★★★★</span></div>
+      <div class="blurname" id="heroName" aria-label="Hotel name hidden until booking">Casa Laterite Candolim</div>
+      <div class="tags"><span class="tag">Couple-friendly ✓</span><span class="tag">Local ID OK</span><span class="tag gold">Pool</span></div>
+      <div class="facts">
+        <div><b>Beach</b>400 m walk</div>
+        <div><b>Guest rating</b>4.3–4.5 / 5 · 1,000+ reviews</div>
+        <div><b>Room</b>Deluxe double, breakfast</div>
+        <div><b>Check-in</b>Sat 14 Nov, 1 night</div>
+      </div>
+      <div class="price"><span class="now">₹3,150</span><s>₹5,400</s><span class="save">You save 42%</span></div>
+      <p class="note">All-in price incl. 5% GST. No fees added at checkout.</p>
+      <button class="btn gold" style="margin-top:14px" id="peek" type="button">Show me how the reveal works</button>
+    </div>
+   </div>
+
+    <form class="finder" id="finder" autocomplete="off">
+      <div class="ptabs" role="tablist" aria-label="What are you booking?">
+        <button class="ptab" type="button" role="tab" aria-selected="true" data-t="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>Secret hotels</button>
+        <button class="ptab" type="button" role="tab" aria-selected="false" data-t="stays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Villas &amp; stays</button>
+        <button class="ptab" type="button" role="tab" aria-selected="false" data-t="cabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></svg>Cabs</button>
+        <button class="ptab" type="button" role="tab" aria-selected="false" data-t="packages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg>Packages</button>
+        <button class="ptab" type="button" role="tab" aria-selected="false" data-t="activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c3-4 6-4 10 0s7 4 10 0"/><path d="M2 18c3-4 6-4 10 0s7 4 10 0"/><circle cx="12" cy="5" r="2"/></svg>Activities</button>
+      </div>
+      <div class="fgrid">
+        <label class="fbox where"><span>Where to?</span>
+          <select id="fCity"><option value="all">Anywhere in India</option><option>Goa</option><option>Bengaluru</option><option>Jaipur</option><option>Rishikesh</option></select></label>
+        <button class="fbox" type="button" id="fDates" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal"><span>Dates</span><b id="fDatesTxt"></b></button>
+        <button class="fbox" type="button" id="fGuests" aria-haspopup="dialog" aria-expanded="false" aria-controls="gp"><span>Guests</span><b id="fGuestsTxt"></b></button>
+        <button class="btn go" type="submit">Search</button>
+      </div>
+      <p class="fnote"><span class="ldot" aria-hidden="true"></span>Dates with a dot have last-minute secret deals: the closer to check-in, the bigger the discount.</p>
+
+      <div class="pop" id="cal" role="dialog" aria-label="Choose your dates" hidden>
+        <div class="calhead"><button type="button" id="calPrev" aria-label="Previous month">‹</button><b id="calHint">Choose check-in</b><button type="button" id="calNext" aria-label="Next month">›</button></div>
+        <div class="months" id="months"></div>
+        <div class="calfoot"><span id="calSum"></span><button class="btn sm" type="button" id="calDone">Done</button></div>
+      </div>
+      <div class="pop" id="gp" role="dialog" aria-label="Guests and rooms" hidden>
+        <div class="stepper"><div><b>Adults</b><small>Age 13+</small></div><div class="ctl"><button type="button" data-g="adults" data-d="-1" aria-label="Fewer adults">−</button><output id="gAdults">2</output><button type="button" data-g="adults" data-d="1" aria-label="More adults">+</button></div></div>
+        <div class="stepper"><div><b>Children</b><small>Age 0–12</small></div><div class="ctl"><button type="button" data-g="kids" data-d="-1" aria-label="Fewer children">−</button><output id="gKids">0</output><button type="button" data-g="kids" data-d="1" aria-label="More children">+</button></div></div>
+        <div class="stepper"><div><b>Rooms</b></div><div class="ctl"><button type="button" data-g="rooms" data-d="-1" aria-label="Fewer rooms">−</button><output id="gRooms">1</output><button type="button" data-g="rooms" data-d="1" aria-label="More rooms">+</button></div></div>
+        <div class="calfoot"><span>Couples: look for the couple-friendly tag.</span><button class="btn sm" type="button" id="gpDone">Done</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="trust" aria-label="Why book with us">
+  <div class="wrap trow">
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M11 16l3.5 3.5L21 13" stroke="var(--peacock)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Check-in guaranteed</b>Refused at the hotel? Full refund + ₹500</p></div>
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="4" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2"/><path d="M11 13h10M11 19h6" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/></svg><p><b>All-in prices</b>GST included, no fees at checkout</p></div>
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="8" width="24" height="16" rx="4" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M4 13h24" stroke="var(--peacock)" stroke-width="2"/><circle cx="22" cy="19" r="2" fill="var(--marigold)"/></svg><p><b>Pay by UPI</b>Or ₹499 now, the rest at the hotel</p></div>
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 25l1.6-5A10 10 0 1 1 12 24z" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2" stroke-linejoin="round"/><path d="M12 14h8M12 18h5" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg><p><b>24×7 on WhatsApp</b>Help in Hindi and English</p></div>
+  </div>
+</section>
+
+<section id="explore" style="padding-top:40px">
+  <div class="wrap">
+    <p class="label">Where to next</p>
+    <h2>Popular with last-minute travellers</h2>
+    <div class="dest" id="dest"></div>
+    <div class="rowhead"><h3>Tonight's secret deals</h3><a href="#deals">See all deals</a></div>
+    <div class="hscroll" id="rowDeals"></div>
+    <div class="rowhead"><h3>Cars going back empty, up to 45% off</h3><a href="#cabs">See all cabs</a></div>
+    <div class="hscroll" id="rowCabs"></div>
+  </div>
+</section>
+
+<section class="vband" aria-labelledby="vbandT">
+  <div class="wrap">
+    <div class="vbox">
+      <img src="img/villa-garden.jpg" alt="Villa with a private pool in a green garden (sample photo)" loading="lazy" width="736" height="552">
+      <div class="vtext">
+        <p class="label">Secret Villa Deals</p>
+        <h2 id="vbandT">Empty villa dates, up to a third off</h2>
+        <p>Whole homes with private pools for groups and families. Book this week's unsold dates for less. Photos unlock and the name is revealed after payment.</p>
+        <a class="btn gold" href="#stays">See villas and stays</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="deals" style="padding-top:24px">
+  <div class="sticky-bar"><div class="wrap">
+    <form class="searchbar" id="search" aria-label="Change your search">
+      <div class="field"><label for="city">City</label>
+        <select id="city"><option value="all">All cities</option><option>Goa</option><option>Bengaluru</option><option>Jaipur</option><option>Rishikesh</option></select></div>
+      <div class="field"><label for="checkin">Check-in</label><input id="checkin" type="date" value="2026-11-14"></div>
+      <div class="field"><label for="guests">Guests</label>
+        <select id="guests"><option value="1">1 adult (solo)</option><option value="2" selected>2 adults / couple</option><option value="3">Family (2+1)</option></select></div>
+      <div class="field"><label for="budget">Max per night</label>
+        <div class="range"><input id="budget" type="range" min="1500" max="4500" step="100" value="4500"><output id="budgetOut" for="budget">₹4,500</output></div></div>
+      <button class="btn" type="submit">Update</button>
+    </form>
+  </div></div>
+  <div class="wrap">
+    <div class="res-head">
+      <div><p class="label">Secret hotels</p><h2>Secret hotel deals</h2><p class="muted" id="count" style="font-size:15px;margin-top:6px"></p></div>
+      <div class="toolbar">
+        <button class="btn alt sm ftoggle" type="button" id="ftoggle" aria-expanded="false" aria-controls="fside">Filters</button>
+        <label class="sortf" for="sort">Sort
+          <select id="sort"><option value="rec">Recommended</option><option value="price">Lowest price</option><option value="save">Biggest saving</option><option value="rating">Best rated</option></select></label>
+        <div class="seg" role="group" aria-label="Show results as"><button type="button" data-v="list" aria-pressed="true">List</button><button type="button" data-v="map" aria-pressed="false">Map</button></div>
+      </div>
+    </div>
+    <p class="note" id="ruleNote"></p>
+    <div class="member" id="memberBar"><p><b>Secret prices are for members.</b> Sign in with your phone number to see them. It's free.</p><button class="btn gold sm" type="button" data-signin>Sign in</button></div>
+    <div class="res-layout">
+      <aside class="fside" id="fside" aria-label="Filters">
+        <div class="fhead"><h3>Filter by</h3><button class="linkbtn" type="button" id="fclear">Clear all</button></div>
+        <h4>Popular</h4>
+        <button class="fchip" type="button" data-k="couple" aria-pressed="false">Couple-friendly</button>
+        <button class="fchip" type="button" data-k="localId" aria-pressed="false">Local ID OK</button>
+        <button class="fchip" type="button" data-k="pool" aria-pressed="false">Pool</button>
+        <button class="fchip" type="button" data-k="breakfast" aria-pressed="false">Breakfast included</button>
+        <h4>Location</h4>
+        <button class="fchip" type="button" data-k="beach" aria-pressed="false">Within 500 m of beach</button>
+        <h4>Booking</h4>
+        <button class="fchip" type="button" data-k="flex" aria-pressed="false">Free cancellation</button>
+        <button class="fchip" type="button" data-k="payLater" aria-pressed="false">Pay ₹499 now</button>
+      </aside>
+      <div>
+        <div class="results list" id="results" aria-live="polite"></div>
+        <div class="maps" id="maps" hidden></div>
+      </div>
+    </div>
+    <p class="note">Sample deals and sample photos for this demo. Secret hotels show interior photos only. Live prices will come from our hotel partners and supplier feeds. Ratings are shown as a range and map circles show the area, so the hotel can't be identified before you pay.</p>
+  </div>
+</section>
+
+<section id="stays" style="padding-top:24px">
+  <div class="wrap">
+    <p class="label">New · Villas, farmhouses &amp; homestays</p>
+    <h2>Whole homes for groups and families</h2>
+    <p class="muted" style="margin-top:10px">Book verified villas, farmhouses and homestays with the name and photos shown. Look for <b>Secret Villa Deals</b>: last-minute empty dates at a lower price, with the name revealed after payment.</p>
+    <div class="chips" role="group" aria-label="Filter stays">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-f="Villa" aria-pressed="false">Villas</button>
+      <button class="chip" type="button" data-f="Farmhouse" aria-pressed="false">Farmhouses</button>
+      <button class="chip" type="button" data-f="Homestay" aria-pressed="false">Homestays</button>
+    </div>
+    <div class="results" id="stayResults" aria-live="polite"></div>
+    <p class="note">Sample properties for this demo. Prices are per night, taxes included. Whole-home stays carry a refundable deposit.</p>
+  </div>
+</section>
+
+<section id="cabs" style="padding-top:24px">
+  <div class="wrap">
+    <p class="label">Cabs · Airport transfers &amp; one-way drops</p>
+    <h2>Ride in a car that was going back empty</h2>
+    <p class="muted" style="margin-top:10px;max-width:42em">After a one-way trip, most cabs drive home with nobody in them. Book that return trip at 30–50% off. Every driver is verified and every car has a commercial permit.</p>
+    <div class="results" id="cabResults" aria-live="polite"></div>
+    <p class="note">Sample trips for this demo. Prices are per car, tolls and taxes included.</p>
+  </div>
+</section>
+
+<section id="packages" style="padding-top:24px">
+  <div class="wrap">
+    <p class="label">Tour packages · Last seats</p>
+    <h2>Join a group trip that has a few seats left</h2>
+    <p class="muted" style="margin-top:10px;max-width:42em">Tour operators run fixed-date trips with hotels, transport and sightseeing included. When a few seats are still unsold close to departure, they list them here at a lower price.</p>
+    <div class="results" id="pkgResults" aria-live="polite"></div>
+    <p class="note">Sample packages for this demo. Prices are per person, taxes included. Run by verified local tour operators.</p>
+  </div>
+</section>
+
+<section id="activities" style="padding-top:24px">
+  <div class="wrap">
+    <p class="label">Activities · Today &amp; tomorrow</p>
+    <h2>Grab an empty slot at a flash price</h2>
+    <p class="muted" style="margin-top:10px;max-width:42em">Scuba dives, rafting, balloon rides and classes with spots still open today or tomorrow. Operators are checked for safety licences and insurance.</p>
+    <div class="results" id="actResults" aria-live="polite"></div>
+    <p class="note">Sample activities for this demo. Prices are per person, taxes included.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label">Our promises</p>
+    <h2>The hotel name is a secret. Nothing else is.</h2>
+    <div class="guar">
+      <div class="g"><h3>Check-in guaranteed</h3><p>If the hotel turns you away, for couples, local ID or anything else, you get a full refund plus ₹500.</p></div>
+      <div class="g"><h3>Fixed if it isn't as promised</h3><p>Room not as described or a promised facility missing? Tell us and we move you to another hotel from the same shortlist, or refund.</p></div>
+      <div class="g"><h3>Verified couple-friendly</h3><p>Every hotel with this tag has confirmed it in writing that it accepts unmarried couples and same-city ID.</p></div>
+      <div class="g"><h3>All-in pricing</h3><p>GST is included from the first search. You won't see "convenience fees" at checkout.</p></div>
+      <div class="g"><h3>Fair cancellation</h3><p>Booked 3 or more days ahead? Cancel free within 24 hours, up to twice every 90 days. Last-minute deals are final once the name is shown.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <p class="label">How it works</p>
+    <h2>Book in under two minutes</h2>
+    <div class="steps">
+      <div class="step"><h3>Search</h3><p>City, dates, guests and budget.</p></div>
+      <div class="step"><h3>Compare</h3><p>Stars, area within 300 m, reviews, facilities.</p></div>
+      <div class="step"><h3>Pay</h3><p>UPI, card or EMI. Booking 3+ days ahead? Pay ₹499 now and the rest at the hotel.</p></div>
+      <div class="step"><h3>Reveal</h3><p>Hotel name, address and confirmation on WhatsApp and email.</p></div>
+      <div class="step"><h3>Stay</h3><p>Something not as promised? We fix it. GST invoice available.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="whatsapp" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <p class="label">WhatsApp booking</p>
+      <h2>Text us what you want. In Hindi or English.</h2>
+      <p class="muted" style="margin-top:14px">Send a city, a date and a budget. You'll get three secret deals back. Reply with a number and pay by UPI in the same chat.</p>
+      <ul class="ticks">
+        <li>Hindi and English, more languages coming</li>
+        <li>UPI payment link inside the chat</li>
+        <li>Reveal, invoice and directions sent to the same chat</li>
+      </ul>
+    </div>
+    <div class="chat" aria-label="Example WhatsApp conversation">
+      <div class="bubble me">Jaipur, Sat, couple, under 3000</div>
+      <div class="bubble bot">3 secret deals for Sat 14 Nov:<br><b>1.</b> 4★ near Hawa Mahal · 4.4 · ₹2,890<br><b>2.</b> 3★ C-Scheme · 4.1 · ₹1,940<br><b>3.</b> 4★ Bani Park, pool · 4.2 · ₹2,640<br>All couple-friendly ✓</div>
+      <div class="bubble me">1</div>
+      <div class="bubble bot">₹2,890 incl. GST. Pay by UPI here 👉 [payment link]<br>The hotel name arrives right after payment.</div>
+    </div>
+  </div>
+</section>
+
+<section id="business" class="partners">
+  <div class="wrap">
+    <p class="label">Be On Trip for Business</p>
+    <h2>Something still empty tonight? We'll help you fill it.</h2>
+    <p class="muted" style="margin-top:14px;max-width:44em">Hotels, villa owners, cab operators, tour operators and activity providers list what's left unsold. You set the lowest price you'll accept, and we sell it to travellers on the website, the app and WhatsApp. No visit needed: everything is done online.</p>
+
+    <div class="btypes" id="hotels">
+      <div class="btype"><h3>Hotels &amp; resorts</h3><p class="muted">Tonight's and this weekend's empty rooms, sold as secret deals so your public price is protected.</p><div class="pct">12–18%</div></div>
+      <div class="btype" id="hosts"><h3>Villas, farmhouses &amp; homestays</h3><p class="muted">Empty calendar dates. A 15-minute video check replaces a site visit. Calendar syncs with other sites.</p><div class="pct">12–15%</div></div>
+      <div class="btype"><h3>Cab operators</h3><p class="muted">Empty return trips and airport runs. Commercial permit and driver ID check needed.</p><div class="pct">10–15%</div></div>
+      <div class="btype"><h3>Tour operators</h3><p class="muted">Unsold seats on fixed-date group trips, close to departure. Tourism registration needed.</p><div class="pct">8–12%</div></div>
+      <div class="btype"><h3>Activity providers</h3><p class="muted">Open slots today and tomorrow. Safety licence and insurance needed.</p><div class="pct">15–20%</div></div>
+    </div>
+
+    <h3 style="margin-top:44px">How to join</h3>
+    <div class="steps">
+      <div class="step"><h3>Sign up</h3><p>Pick your business type. About 10 minutes.</p></div>
+      <div class="step"><h3>Verify</h3><p>PAN, GST, bank account and your licence or permit.</p></div>
+      <div class="step"><h3>List</h3><p>Photos, prices, calendar and how many are available.</p></div>
+      <div class="step"><h3>Set fill rules</h3><p>Automatic discounts for anything still unsold.</p></div>
+      <div class="step"><h3>Get bookings</h3><p>Instant alerts on WhatsApp and in the portal.</p></div>
+      <div class="step"><h3>Get paid weekly</h3><p>Commission and taxes shown on every statement.</p></div>
+      <div class="step"><h3>Grow</h3><p>See how many empty slots you filled and the extra income.</p></div>
+    </div>
+
+    <div class="bizgrid">
+      <div class="panel">
+        <h3>"Fill my empty" rules</h3>
+        <p class="muted" style="margin-top:8px">Tell us once how to price what's left. We apply it automatically, every day.</p>
+        <div class="rule">IF still unsold 3 days before → 15% off<br>IF still unsold on the day → 30% off, sold as a secret deal<br>NEVER below ₹[your lowest price]</div>
+      </div>
+      <div class="panel">
+        <h3>Commission and plans</h3>
+        <div class="tablebox">
+          <table class="comm">
+            <thead><tr><th scope="col">Category</th><th scope="col">Commission</th><th scope="col">Payout</th></tr></thead>
+            <tbody>
+              <tr><td>Hotels</td><td>12–18%</td><td>Weekly</td></tr>
+              <tr><td>Villas &amp; homestays</td><td>12–15%</td><td>Weekly</td></tr>
+              <tr><td>Cabs</td><td>10–15%</td><td>Weekly</td></tr>
+              <tr><td>Tour packages</td><td>8–12%</td><td>Weekly</td></tr>
+              <tr><td>Activities</td><td>15–20%</td><td>Weekly</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grow"><h3>Grow plan · from ₹999 a month</h3><p style="margin-top:6px">Lower commission, top placement in your city, and weekly reports on empty slots filled. The free plan has no monthly fee: you only pay commission on bookings.</p></div>
+      </div>
+    </div>
+    <div style="margin-top:28px"><a class="btn gold" href="#waitlist">List your business</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="wl">
+      <div>
+        <p class="label">Launching in Goa, Bengaluru & Jaipur</p>
+        <h2 style="margin-top:8px">Get early access</h2>
+        <p class="muted" style="margin-top:12px">Travellers: the first 1,000 members get a free year of membership, with extra discounts and priority support. Businesses: the first 100 partners pay no commission for 3 months.</p>
+      </div>
+      <form id="waitlist">
+        <label class="label" for="wlname">Name</label>
+        <input id="wlname" required placeholder="Your name">
+        <label class="label" for="wlphone">WhatsApp number</label>
+        <input id="wlphone" required inputmode="tel" placeholder="+91 98xxx xxxxx">
+        <label class="label" for="wltype">I am a</label>
+        <select id="wltype"><option>Traveller</option><optgroup label="Business"><option>Hotel or resort</option><option>Villa, farmhouse or homestay owner</option><option>Cab operator or driver</option><option>Tour operator or travel agent</option><option>Activity provider</option></optgroup></select>
+        <label class="label" for="wlcity">Which city?</label>
+        <select id="wlcity"><option>Goa</option><option>Bengaluru</option><option>Jaipur</option><option>Other</option></select>
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p id="wlmsg" class="ok" hidden></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><h4>Book</h4><ul><li><a href="#deals">Hotel deals</a></li><li><a href="#stays">Villas &amp; stays</a></li><li><a href="#cabs">Cabs</a></li><li><a href="#packages">Tour packages</a></li><li><a href="#activities">Activities</a></li><li><a href="#whatsapp">Book on WhatsApp</a></li></ul></div>
+      <div><h4>Business</h4><ul><li><a href="#business">List your business</a></li><li><a href="#business">Hotel partners</a></li><li><a href="#business">Villa &amp; homestay hosts</a></li><li><a href="#business">Cab operators</a></li><li><a href="#business">Tour &amp; activity operators</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#how">How it works</a></li><li><a href="#">Our promises</a></li><li><a href="#">FAQ</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Blog</a></li></ul></div>
+      <div><h4>Policies</h4><ul><li><a href="#">Terms of use</a></li><li><a href="#">Hidden-deal terms</a></li><li><a href="#">Cancellation &amp; refunds</a></li><li><a href="#">Check-in guarantee</a></li><li><a href="#">Pricing policy</a></li><li><a href="#">Privacy (DPDP Act)</a></li><li><a href="#">Cookies</a></li><li><a href="#">Stay rules &amp; deposit</a></li><li><a href="#">Partner &amp; host terms</a></li><li><a href="#">Grievance officer</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Be On Trip · Concept demo, not taking real bookings</span><span>GSTIN and grievance officer details to be added</span></div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="App">
+  <a href="#top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="#deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Search</a>
+  <button type="button" data-toast="Your trips and hotel reveals will show here after you book."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3"/></svg>Trips</button>
+  <button type="button" data-toast="Deal Watch: we'll message you on WhatsApp when a saved deal drops in price."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Deal Watch</button>
+  <button type="button" id="tabAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</button>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// Hotel deals. x,y place the area circle on a simple city map (0-100); the circle shows the area, never the exact spot.
+const deals=[
+ {city:"Goa",area:"Candolim, 400 m to beach",short:"Candolim",x:30,y:70,stars:4,rating:4.3,reviews:1280,now:3150,was:5400,pool:true,breakfast:true,couple:true,localId:true,beach:400,flex:true,sc:{Cleanliness:4.4,Location:4.6,Staff:4.2,Value:4.5},tags:["Couple-friendly","Pool","Breakfast"],name:"Casa Laterite Candolim"},
+ {city:"Goa",area:"Anjuna, near flea market",short:"Anjuna",x:46,y:30,stars:3,rating:4.0,reviews:640,now:1890,was:2900,pool:false,breakfast:false,couple:true,localId:true,beach:700,flex:false,sc:{Cleanliness:3.9,Location:4.4,Staff:4.1,Value:4.3},tags:["Couple-friendly","Local ID OK"],name:"Anjuna Palm Courtyard"},
+ {city:"Bengaluru",area:"Indiranagar, 100 Ft Road",short:"Indiranagar",x:60,y:38,stars:4,rating:4.4,reviews:2110,now:3480,was:6200,pool:false,breakfast:true,couple:false,localId:false,beach:null,flex:true,sc:{Cleanliness:4.5,Location:4.6,Staff:4.3,Value:4.1},tags:["Work desk","GST invoice","Breakfast"],name:"The Jacaranda Indiranagar"},
+ {city:"Bengaluru",area:"Koramangala 5th Block",short:"Koramangala",x:38,y:70,stars:3,rating:4.1,reviews:930,now:2190,was:3500,pool:false,breakfast:false,couple:true,localId:false,beach:null,flex:false,sc:{Cleanliness:4.0,Location:4.4,Staff:4.0,Value:4.2},tags:["Couple-friendly","Work desk"],name:"Koramangala Bay Rooms"},
+ {city:"Jaipur",area:"Old City, 600 m to Hawa Mahal",short:"Old City",x:46,y:32,stars:4,rating:4.4,reviews:1540,now:2890,was:4900,pool:true,breakfast:true,couple:true,localId:false,beach:null,flex:true,sc:{Cleanliness:4.3,Location:4.8,Staff:4.5,Value:4.4},tags:["Couple-friendly","Rooftop"],name:"Haveli Neelkanth"},
+ {city:"Jaipur",area:"C-Scheme",short:"C-Scheme",x:34,y:76,stars:3,rating:4.1,reviews:720,now:1940,was:3100,pool:false,breakfast:true,couple:true,localId:true,beach:null,flex:true,sc:{Cleanliness:4.1,Location:4.2,Staff:4.0,Value:4.3},tags:["Couple-friendly","Local ID OK"],name:"C-Scheme Lotus Stay"},
+ {city:"Rishikesh",area:"Tapovan, 5 min to Laxman Jhula",short:"Tapovan",x:52,y:42,stars:3,rating:4.5,reviews:860,now:1750,was:2800,pool:false,breakfast:true,couple:true,localId:true,beach:null,flex:false,sc:{Cleanliness:4.4,Location:4.7,Staff:4.6,Value:4.5},tags:["River view","Yoga deck"],name:"Ganga Terrace Tapovan"}
+];
+// Sample room photos (interiors only, so the hotel can't be recognised)
+[["room-deluxe.jpg","50% 50%"],["breakfast.jpg","50% 62%"],["room-city.jpg","50% 50%"],["room-deluxe.jpg","88% 50%"],["room-city.jpg","15% 50%"],["breakfast.jpg","50% 28%"],["room-deluxe.jpg","12% 50%"]]
+  .forEach(([f,p],i)=>{deals[i].img="img/"+f;deals[i].pos=p});
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+const $=id=>document.getElementById(id);
+// Exact ratings and review counts would let people find the hotel on Google, so show bands.
+function band(r){const b=[[4.6,"4.6–5.0"],[4.3,"4.3–4.5"],[4.0,"4.0–4.2"],[3.7,"3.7–3.9"]].find(([lo])=>r>=lo);return b?b[1]:"under 3.7"}
+function revBand(n){return n>=1000?"1,000+":n>=500?"500+":n>=100?"100+":"under 100"}
+function word(r){return r>=4.5?"Excellent":r>=4.0?"Very good":r>=3.5?"Good":"Fair"}
+
+// Member sign-in (demo): secret prices show only after a phone sign-in. The phone number is never stored.
+let member=false;
+try{member=sessionStorage.getItem("bot_member")==="1"}catch(e){}
+function setMember(v){member=v;try{v?sessionStorage.setItem("bot_member","1"):sessionStorage.removeItem("bot_member")}catch(e){}updateMember();render();renderExplore()}
+function updateMember(){
+  $("acct").innerHTML=member?`<span class="member-badge">Member · secret prices on</span><button class="linkbtn" type="button" id="signout">Sign out</button>`:`<button class="btn alt sm" type="button" data-signin>Sign in</button>`;
+  $("memberBar").hidden=member;
+}
+let afterSignin=null;
+function openSignin(then){
+  afterSignin=then||null;
+  $("modal").innerHTML=`
+   <p class="label">Members get secret prices</p>
+   <h3 id="mTitle">Sign in with your phone</h3>
+   <form class="otp" id="otp1">
+    <label for="ph">Mobile number</label>
+    <input id="ph" inputmode="tel" autocomplete="tel" placeholder="98xxx xxxxx">
+    <p class="err" id="otpErr" hidden></p>
+    <div class="btns"><button class="btn gold" type="submit">Send code (demo)</button><button class="btn alt" type="button" id="close">Cancel</button></div>
+    <p class="muted" style="font-size:13px">Demo only: no SMS is sent and your number isn't saved.</p>
+   </form>`;
+  $("overlay").hidden=false;$("ph").focus();$("close").onclick=closeM;
+  $("otp1").onsubmit=e=>{
+    e.preventDefault();
+    const n=$("ph").value.replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
+    if(!/^[6-9]\d{9}$/.test(n)){$("otpErr").textContent="Enter a 10-digit Indian mobile number.";$("otpErr").hidden=false;return}
+    $("modal").innerHTML=`
+     <p class="label">Code sent to ••••• ${n.slice(-5)} (demo)</p>
+     <h3 id="mTitle">Enter the 6-digit code</h3>
+     <form class="otp" id="otp2">
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <p class="err" id="otpErr" hidden></p>
+      <div class="btns"><button class="btn gold" type="submit">Verify and see prices</button><button class="btn alt" type="button" id="close">Cancel</button></div>
+      <p class="muted" style="font-size:13px">Demo: any 6 digits work.</p>
+     </form>`;
+    $("code").focus();$("close").onclick=closeM;
+    $("otp2").onsubmit=e2=>{
+      e2.preventDefault();
+      if(!/^\d{6}$/.test($("code").value.trim())){$("otpErr").textContent="The code is 6 digits.";$("otpErr").hidden=false;return}
+      closeM();setMember(true);
+      if(afterSignin){const f=afterSignin;afterSignin=null;f()}
+    };
+  };
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-signin]"))openSignin();
+  if(e.target.id==="signout")setMember(false);
+});
+
+// Filters, sort, list or map
+const on=new Set();let view="list";
+function hoursAhead(){const v=$("checkin").value;return v?(new Date(v+"T14:00")-Date.now())/36e5:0}
+function matches(d,k){if(k==="beach")return d.beach!=null&&d.beach<=500;if(k==="flex"||k==="payLater")return d.canFlex;return !!d[k]}
+function current_list(){
+  const c=$("city").value,b=+$("budget").value,g=+$("guests").value,early=hoursAhead()>72;
+  const list=deals.map((d,i)=>({...d,i,now:g===3?Math.round(d.now*1.25):d.now,was:g===3?Math.round(d.was*1.25):d.was,canFlex:early&&d.flex}))
+    .filter(d=>(c==="all"||d.city===c)&&d.now<=b&&[...on].every(k=>matches(d,k)));
+  const s=$("sort").value;
+  if(s==="price")list.sort((a,b)=>a.now-b.now);
+  if(s==="save")list.sort((a,b)=>(b.was-b.now)/b.was-(a.was-a.now)/a.was);
+  if(s==="rating")list.sort((a,b)=>b.rating-a.rating);
+  return list;
+}
+function priceBlock(d){
+  if(!member)return `<div><span class="locked" aria-hidden="true">₹0,000</span><small>Member price · sign in to see it</small></div>`;
+  const room=Math.round(d.now/1.05),gst=d.now-room;
+  return `<div><span class="now">${inr(d.now)}</span> <s class="muted">${inr(d.was)}</s> <span class="save">${Math.round((1-d.now/d.was)*100)}% off</span>
+   <small>All-in per night: GST included, no fees at checkout · <button class="linkbtn" type="button" data-bd="${d.i}" aria-expanded="false">Price breakdown</button></small>
+   <div class="breakdown" id="bd${d.i}" hidden><div><span>Room, 1 night</span><span>${inr(room)}</span></div><div><span>GST (5%)</span><span>${inr(gst)}</span></div><div><span>Booking fee</span><span>₹0</span></div><div><span>You pay</span><span>${inr(d.now)}</span></div></div></div>`;
+}
+const lockSvg=`<svg viewBox="0 0 24 24" fill="none" stroke="#E39B12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="#E39B12"/></svg>`;
+function card(d){
+  return `
+   <article class="deal wide">
+    <div class="seal photo"><img src="${d.img}" alt="Room at this secret hotel in ${d.short} (sample photo)" loading="lazy" style="object-position:${d.pos}"><span class="photo-tag">${lockSvg}Name sealed</span><span class="stars" aria-label="${d.stars} star">${"★".repeat(d.stars)}</span></div>
+    <div class="mid">
+     <div class="area">${d.area}</div>
+     <div class="meta">Guest rating ${band(d.rating)} / 5 · ${revBand(d.reviews)} reviews</div>
+     <div class="scores">${Object.entries(d.sc).map(([k,v])=>`<span>${k} <b>${word(v)}</b></span>`).join("")}</div>
+     <div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join("")}${d.canFlex?`<span class="tag gold">Free cancel 24 h</span><span class="tag gold">Pay ₹499 now</span>`:""}</div>
+    </div>
+    <div class="side">${priceBlock(d)}
+     <button class="btn" type="button" data-i="${d.i}" data-p="${d.now}">${member?"Book &amp; reveal":"Sign in to see price"}</button></div>
+   </article>`;
+}
+// Home page rows and destination tiles
+const cityArt={
+ Goa:`<rect width="320" height="150" fill="#BFE0EA"/><circle cx="240" cy="52" r="24" fill="#E39B12"/><path d="M0 98c40-14 80 14 120 0s80-14 120 0 60 10 80 4v48H0z" fill="#0C6660" opacity=".35"/><path d="M0 116c40-12 80 12 120 0s80-12 120 0 60 8 80 4v30H0z" fill="#F3E3BF"/><path d="M58 116c4-30 10-48 22-62M80 54c-14-6-26-2-34 6M80 54c12-8 26-6 34 2M80 54c-6-12-18-16-28-14" fill="none" stroke="#0E2A28" stroke-width="4" stroke-linecap="round"/>`,
+ Bengaluru:`<rect width="320" height="150" fill="#DCEDEA"/><circle cx="70" cy="44" r="18" fill="#E39B12"/><path d="M150 150V70h26v80M186 150V46h30v104M226 150V84h22v66" fill="#0C6660" opacity=".75"/><circle cx="64" cy="104" r="34" fill="#0C6660"/><circle cx="104" cy="112" r="26" fill="#0C6660" opacity=".8"/><path d="M64 150v-30M104 150v-20" stroke="#0E2A28" stroke-width="5"/><circle cx="276" cy="110" r="28" fill="#0C6660" opacity=".85"/>`,
+ Jaipur:`<rect width="320" height="150" fill="#FCE3D3"/><circle cx="262" cy="40" r="20" fill="#E39B12"/><path d="M40 150V70h240v80z" fill="#D9825B"/><path d="M60 150v-40a20 20 0 0 1 40 0v40M120 150v-40a20 20 0 0 1 40 0v40M180 150v-40a20 20 0 0 1 40 0v40M240 150v-40a10 10 0 0 1 20 0v40" fill="#FCE3D3"/><path d="M40 70h240M40 84h240" stroke="#A85A3A" stroke-width="3"/><path d="M60 70V56h200v14" fill="#D9825B"/>`,
+ Rishikesh:`<rect width="320" height="150" fill="#DCEDEA"/><path d="M0 92l70-56 50 34 60-50 70 52 70-30v108H0z" fill="#0C6660" opacity=".55"/><path d="M0 104l60-30 60 30 70-40 60 40 70-24v70H0z" fill="#0C6660"/><path d="M110 150c20-24 60-30 100-40 40-10 80-6 110 0v40z" fill="#BFE0EA"/><path d="M40 92h120" stroke="#E39B12" stroke-width="3"/><path d="M50 92l20-16M150 92l-20-16" stroke="#E39B12" stroke-width="2"/>`
+};
+function renderExplore(){
+  $("dest").innerHTML=["Goa","Bengaluru","Jaipur","Rishikesh"].map(city=>{
+    const ds=deals.filter(d=>d.city===city),low=Math.min(...ds.map(d=>d.now));
+    return `<button class="dtile" type="button" data-city="${city}"><svg viewBox="0 0 320 150" aria-hidden="true">${cityArt[city]}</svg><div><b>${city}</b><span>${ds.length} secret ${ds.length===1?"deal":"deals"} · ${member?"from "+inr(low):"member prices"}</span></div></button>`;
+  }).join("");
+  $("rowDeals").innerHTML=deals.map((d,i)=>`<button class="mini" type="button" data-i="${i}" data-p="${d.now}"><img class="mthumb" src="${d.img}" alt="" loading="lazy" style="object-position:${d.pos}"><span class="label">${d.city} · ${"★".repeat(d.stars)}</span><span class="t">${d.area}</span><span class="m">${band(d.rating)} / 5 · name sealed</span><span class="p">${member?`${inr(d.now)} <s>${inr(d.was)}</s>`:`<span class="locked" style="font-size:20px">₹0,000</span>`}</span></button>`).join("");
+  $("rowCabs").innerHTML=offers.map((o,i)=>({o,i})).filter(x=>x.o.cat==="cab").map(({o,i})=>`<button class="mini" type="button" data-o="${i}"><span class="label">${o.band}</span><span class="t">${o.title}</span><span class="m">${o.meta}</span><span class="p">${inr(o.now)}${o.was?` <s>${inr(o.was)}</s>`:""}</span></button>`).join("");
+}
+function mapBg(city){
+  const land=`<rect class="m-land" width="320" height="240"/>`;
+  if(city==="Goa")return land+`<path class="m-sea" d="M0 0H64C52 60 74 118 60 168C50 204 66 224 62 240H0Z"/><path class="m-road" d="M150 0C140 80 128 150 116 240"/><path class="m-road" d="M116 150C180 140 250 150 320 132"/><text class="m-note" x="12" y="120" transform="rotate(-90 22 120)">Arabian Sea</text>`;
+  if(city==="Bengaluru")return land+`<ellipse class="m-sea" cx="262" cy="190" rx="40" ry="24"/><path class="m-road" d="M0 120H320"/><path class="m-road" d="M160 0V240"/><path class="m-road" d="M20 230L300 20"/>`;
+  if(city==="Jaipur")return land+`<rect class="m-wall" x="90" y="14" width="150" height="122" rx="8"/><text class="m-note" x="98" y="30">Walled city</text><path class="m-road" d="M0 150H320"/><path class="m-road" d="M60 240V150"/>`;
+  return land+`<path class="m-river" d="M40 0C70 70 230 90 200 160C185 200 120 210 110 240"/><text class="m-note" x="66" y="24">Ganga</text><path class="m-road" d="M0 60C110 90 220 40 320 70"/>`;
+}
+function pin(d){
+  const cx=Math.round(d.x*3.2),cy=Math.round(d.y*2.4),tag=member?inr(d.now):"Sign in";
+  return `<g class="pin" tabindex="0" role="button" data-i="${d.i}" data-p="${d.now}" aria-label="${d.stars} star in ${d.short}, ${member?inr(d.now)+" per night":"sign in to see the price"}">
+   <circle class="m-area" cx="${cx}" cy="${cy}" r="28"/><circle class="m-dot" cx="${cx}" cy="${cy}" r="4"/>
+   <rect class="m-tag" x="${cx+32}" y="${cy-12}" width="72" height="24" rx="12"/><text class="m-price" x="${cx+68}" y="${cy+5}" text-anchor="middle">${tag}</text>
+   <text class="m-label" x="${cx}" y="${cy+44}" text-anchor="middle">${d.stars}★ · ${d.short}</text></g>`;
+}
+function render(){
+  $("budgetOut").textContent=inr(+$("budget").value);
+  const h=hoursAhead(),list=current_list();
+  $("ruleNote").textContent=h>72?`Check-in is ${Math.floor(h/24)} days away, so deals marked "Free cancel 24 h" can be cancelled free within 24 hours of booking, or booked with ₹499 now and the rest at the hotel.`:h>0?"Check-in is within 3 days, so these are last-minute deals: no free cancellation once the hotel name is shown.":"Pick a check-in date from today onwards.";
+  $("count").textContent=`${list.length} secret ${list.length===1?"deal":"deals"}${$("city").value==="all"?" across India":" in "+$("city").value} · names revealed after payment`;
+  $("ftoggle").textContent=on.size?`Filters (${on.size})`:"Filters";
+  const empty=`<p class="empty">No secret deals match. Remove a filter, raise the budget or try another city.</p>`;
+  $("results").hidden=view!=="list";$("maps").hidden=view!=="map";
+  if(view==="list"){$("results").innerHTML=list.length?list.map(card).join(""):empty;return}
+  const cities=[...new Set(list.map(d=>d.city))];
+  $("maps").innerHTML=cities.length?cities.map(city=>`
+   <div class="mapcard"><div class="row"><span class="label">${city}</span><span class="muted" style="font-size:13px">Circles show the area, not the hotel</span></div>
+    <svg viewBox="0 0 320 240" role="group" aria-label="Map of secret deals in ${city}">${mapBg(city)}${list.filter(d=>d.city===city).map(pin).join("")}</svg></div>`).join(""):empty;
+}
+$("checkin").min=new Date().toISOString().slice(0,10);
+$("search").addEventListener("submit",e=>{e.preventDefault();render()});
+["city","guests","checkin","sort"].forEach(id=>$(id).addEventListener("change",render));
+$("budget").addEventListener("input",render);
+document.querySelectorAll(".fchip").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));render();
+}));
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  view=b.dataset.v;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
+}));
+updateMember();render();
+
+let current=null;
+function book(i,price){const go=()=>openPay(deals[i],price);member?go():openSignin(go)}
+function openPay(d,price){
+  current={d,price};
+  const room=Math.round(price/1.05),gst=price-room;
+  $("modal").innerHTML=`
+   <p class="label">Demo checkout · no money is taken</p>
+   <h3 id="mTitle">${d.stars}★ · ${d.area}</h3>
+   <div class="row"><span>Room, 1 night</span><span>${inr(room)}</span></div>
+   <div class="row"><span>GST (5%)</span><span>${inr(gst)}</span></div>
+   <div class="row"><span>Booking fee</span><span>₹0</span></div>
+   <div class="row total"><span>Total, all-in</span><span>${inr(price)}</span></div>
+   <div class="upi"><span>UPI</span><span>Card</span><span>EMI</span><span>₹499 now, rest at hotel (3+ days ahead)</span></div>
+   <p class="muted" style="font-size:14px">The ₹499 is kept if you don't show up. Cancellation: free within 24 hours of booking if check-in is more than 3 days away (up to 2 free cancellations every 90 days). Last-minute deals can't be cancelled once the hotel name is shown. The check-in guarantee always applies.</p>
+   <div class="btns"><button class="btn gold" id="pay" type="button">Pay ${inr(price)} (demo)</button><button class="btn alt" id="close" type="button">Cancel</button></div>`;
+  $("overlay").hidden=false;$("pay").focus();
+  $("pay").onclick=reveal;$("close").onclick=closeM;
+}
+function reveal(){
+  const {d,price}=current;
+  $("modal").innerHTML=`
+   <p class="label">Booking confirmed · BOT-${Math.floor(100000+Math.random()*899999)}</p>
+   <p class="muted">Your hotel is</p>
+   <div class="reveal" id="mTitle">${d.name}</div>
+   <p class="muted">${d.area}, ${d.city} · ${d.stars}★ · paid ${inr(price)}. Sample hotel for this demo.</p>
+   <p>Confirmation and directions sent to WhatsApp and email. If anything isn't as promised, tell us and we'll fix it or move you.</p>
+   <div class="btns"><button class="btn alt" id="swap" type="button">Report a problem</button><button class="btn" id="close" type="button">Done</button></div>`;
+  $("close").focus();$("close").onclick=closeM;
+  $("swap").onclick=()=>{
+    $("swap").replaceWith(Object.assign(document.createElement("p"),{className:"muted",textContent:"Support would ask what's wrong and for a photo, then move you within the same shortlist or refund."}));
+  };
+}
+function closeM(){$("overlay").hidden=true}
+$("results").addEventListener("click",e=>{
+  const bd=e.target.closest("[data-bd]");
+  if(bd){const box=$("bd"+bd.dataset.bd);box.hidden=!box.hidden;bd.setAttribute("aria-expanded",!box.hidden);return}
+  const b=e.target.closest("button[data-i]");if(b)book(+b.dataset.i,+b.dataset.p);
+});
+$("maps").addEventListener("click",e=>{const p=e.target.closest(".pin");if(p)book(+p.dataset.i,+p.dataset.p)});
+$("maps").addEventListener("keydown",e=>{const p=e.target.closest(".pin");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();book(+p.dataset.i,+p.dataset.p)}});
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeM()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+$("peek").addEventListener("click",()=>{const c=$("heroCard");c.classList.toggle("open");$("peek").textContent=c.classList.contains("open")?"Hide the name again":"Show me how the reveal works"});
+const stays=[
+ {type:"Villa",city:"Goa",name:"Casa Mango",area:"Assagao, North Goa",desc:"3 bedrooms · private pool · sleeps 8",rating:4.7,reviews:212,night:12500,was:0,secret:false,deposit:10000,tags:["Private pool","Cook on request","Pets OK"]},
+ {type:"Villa",city:"Goa",name:"Villa Laterite Blue",area:"North Goa, near Calangute",desc:"4 bedrooms · pool · sleeps 10",rating:4.6,reviews:98,night:14900,was:22000,secret:true,deposit:10000,tags:["Pool","Groups","Last-minute"]},
+ {type:"Farmhouse",city:"Bengaluru",name:"Neelgiri Farmhouse",area:"Nandi Hills, 60 km from Bengaluru",desc:"2 bedrooms · lawn · sleeps 6",rating:4.5,reviews:144,night:8200,was:0,secret:false,deposit:5000,tags:["Bonfire","Lawn","Workcation"]},
+ {type:"Homestay",city:"Jaipur",name:"Sharma Haveli Homestay",area:"Old City, Jaipur",desc:"Private room · breakfast · sleeps 2",rating:4.8,reviews:356,night:2600,was:0,secret:false,deposit:0,tags:["Hosted by family","Breakfast","Couple-friendly"]},
+ {type:"Homestay",city:"Rishikesh",name:"Ganga View Cottage",area:"Tapovan, Rishikesh",desc:"1-bedroom cottage · sleeps 3",rating:4.6,reviews:121,night:4800,was:0,secret:false,deposit:3000,tags:["River view","Workcation"]}
+];
+["villa-pool-goa.jpg","villa-goa-white.jpg","farmhouse-pool.jpg",null,"cottage-hill.jpg"].forEach((f,i)=>{if(f)stays[i].img="img/"+f});
+let stayFilter="all";
+function renderStays(){
+  $("stayResults").innerHTML=stays.map((s,i)=>({s,i})).filter(o=>stayFilter==="all"||o.s.type===stayFilter).map(({s,i})=>`
+   <article class="deal">
+    ${s.img?`<div class="sthumb${s.secret?" secret":""}"><img src="${s.img}" alt="${s.secret?"Blurred photo of a secret villa":s.name+", "+s.area} (sample photo)" loading="lazy"><span class="photo-tag">${s.secret?"Secret Villa Deal · ":""}${s.type} · ${s.city}</span>${s.secret?`<span class="unlock">Photos unlock after payment</span>`:""}</div>`:`<div class="band${s.secret?" secret":""}">${s.secret?"Secret Villa Deal · ":""}${s.type} · ${s.city}</div>`}
+    <div class="row"><span class="area">${s.secret?"Name revealed after payment":s.name}</span><span class="stars" aria-label="Guest rating ${s.secret?band(s.rating):s.rating}">★ ${s.secret?band(s.rating):s.rating}</span></div>
+    <div class="meta">${s.area} · ${s.desc} · ${s.secret?revBand(s.reviews):s.reviews} reviews</div>
+    <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <div class="bottom"><div><span class="now">${inr(s.night)}</span>${s.was?` <s class="muted">${inr(s.was)}</s>`:""}<small>per night, taxes included</small></div>
+    <button class="btn" type="button" data-s="${i}">${s.secret?"Book &amp; reveal":"Book stay"}</button></div>
+   </article>`).join("");
+}
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  stayFilter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c?"true":"false"));renderStays();
+}));
+function openStay(s){
+  const nights=2,stay=s.night*nights,total=stay+s.deposit;
+  $("modal").innerHTML=`
+   <p class="label">Demo checkout · no money is taken</p>
+   <h3 id="mTitle">${s.secret?s.type+" · "+s.area:s.name}</h3>
+   <div class="row"><span>${inr(s.night)} × ${nights} nights</span><span>${inr(stay)}</span></div>
+   ${s.deposit?`<div class="row"><span>Refundable deposit</span><span>${inr(s.deposit)}</span></div>`:""}
+   <div class="row total"><span>Pay today</span><span>${inr(total)}</span></div>
+   <p class="muted" style="font-size:14px">Taxes included.${s.deposit?" Deposit refunded within 48 hours after check-out if there's no damage.":""}</p>
+   <div class="btns"><button class="btn gold" id="pay" type="button">Pay ${inr(total)} (demo)</button><button class="btn alt" id="close" type="button">Cancel</button></div>`;
+  $("overlay").hidden=false;$("pay").focus();
+  $("close").onclick=closeM;
+  $("pay").onclick=()=>{
+    $("modal").innerHTML=`
+     <p class="label">Booking confirmed · BOT-${Math.floor(100000+Math.random()*899999)}</p>
+     ${s.secret?`<p class="muted">Your villa is</p><div class="reveal" id="mTitle">${s.name}</div>`:`<div class="reveal" id="mTitle">${s.name}</div>`}
+     <p class="muted">${s.area} · ${s.desc}. Sample property for this demo.</p>
+     <p>The host has your arrival time. Address, host contact and house rules are on WhatsApp and email.</p>
+     <div class="btns"><button class="btn" id="close" type="button">Done</button></div>`;
+    $("close").focus();$("close").onclick=closeM;
+  };
+}
+$("stayResults").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)openStay(stays[+b.dataset.s])});
+renderStays();
+const offers=[
+ {cat:"cab",band:"Empty return · One-way",title:"Goa → Pune",meta:"Sedan, 4 seats · Fri 13 Nov, leaves 7:00 am · about 9 h",now:3900,was:6500,unit:"per car",left:"1 car",tags:["Driver verified","Tolls included","AC"],qty:"1 car"},
+ {cat:"cab",band:"Empty return · One-way",title:"Jaipur → Delhi",meta:"SUV, 6 seats · Sun 15 Nov, leaves 2:00 pm · about 5 h",now:4200,was:7000,unit:"per car",left:"1 car",tags:["Driver verified","Tolls included","Family-friendly"],qty:"1 car"},
+ {cat:"cab",band:"Airport transfer",title:"Goa airport (Mopa) → Candolim",meta:"Sedan · any time, 24×7 · about 75 min",now:1650,was:0,unit:"per car",left:"",tags:["Flight tracking","Free 60 min wait"],qty:"1 car"},
+ {cat:"cab",band:"Airport transfer",title:"Bengaluru airport → Koramangala",meta:"Sedan · any time, 24×7 · about 70 min",now:899,was:0,unit:"per car",left:"",tags:["Flight tracking","GST invoice"],qty:"1 car"},
+ {cat:"pkg",band:"Group departure · 4N / 5D",title:"Manali snow trip",meta:"Departs Delhi Fri 20 Nov · Volvo bus, 3★ hotel, breakfast and dinner, sightseeing",now:11999,was:17500,unit:"per person",left:"3 seats left",tags:["Hotel + transport","Trip leader"],qty:"1 person"},
+ {cat:"pkg",band:"Group departure · 5N / 6D",title:"Jaipur and Udaipur heritage tour",meta:"Departs Jaipur Sat 28 Nov · 4★ hotels, AC coach, guided city tours",now:21900,was:31000,unit:"per person",left:"2 seats left",tags:["Hotels + transport","Guide included"],qty:"1 person"},
+ {cat:"pkg",band:"Fixed dates · 3N / 4D",title:"Kerala backwaters for couples",meta:"Starts Kochi Fri 4 Dec · houseboat night, Munnar hotel, private car",now:14500,was:19800,unit:"per person",left:"4 seats left",tags:["Couple-friendly","Houseboat"],qty:"1 person"},
+ {cat:"act",band:"Today · 2:00 pm",title:"Scuba try-dive, Grande Island",meta:"Goa · boat, gear, instructor and lunch · no experience needed",now:2999,was:4500,unit:"per person",left:"4 spots left",tags:["Certified instructor","Insured"],qty:"1 person"},
+ {cat:"act",band:"Tomorrow · 10:00 am",title:"River rafting, 16 km",meta:"Rishikesh · grade 3 rapids · pick-up from Tapovan",now:799,was:1400,unit:"per person",left:"6 spots left",tags:["Safety kit","Insured"],qty:"1 person"},
+ {cat:"act",band:"Tomorrow · 6:30 am",title:"Hot-air balloon ride",meta:"Jaipur · about 1 hour flight over Amber valley",now:9999,was:14000,unit:"per person",left:"2 spots left",tags:["Licensed pilot","Hotel pick-up"],qty:"1 person"},
+ {cat:"act",band:"Today · 5:00 pm",title:"Rajasthani cooking class",meta:"Jaipur Old City · 3 hours, cook and eat 5 dishes with a local family",now:1499,was:2200,unit:"per person",left:"5 spots left",tags:["Vegetarian","Small group"],qty:"1 person"}
+];
+const catTarget={cab:"cabResults",pkg:"pkgResults",act:"actResults"};
+const catBtn={cab:"Book ride",pkg:"Book seat",act:"Book slot"};
+function renderOffers(){
+  Object.keys(catTarget).forEach(cat=>{
+    $(catTarget[cat]).innerHTML=offers.map((o,i)=>({o,i})).filter(x=>x.o.cat===cat).map(({o,i})=>`
+     <article class="deal">
+      <div class="band ${cat}">${o.band}</div>
+      <div class="row"><span class="area">${o.title}</span>${o.left?`<span class="left">${o.left}</span>`:""}</div>
+      <div class="meta">${o.meta}</div>
+      <div class="tags">${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="bottom"><div><span class="now">${inr(o.now)}</span>${o.was?` <s class="muted">${inr(o.was)}</s> <span class="save">${Math.round((1-o.now/o.was)*100)}% off</span>`:""}<small>${o.unit}, taxes included</small></div>
+      <button class="btn" type="button" data-o="${i}">${catBtn[cat]}</button></div>
+     </article>`).join("");
+  });
+}
+function openOffer(o){
+  const what={cab:"Ride",pkg:"Package",act:"Activity"}[o.cat];
+  $("modal").innerHTML=`
+   <p class="label">Demo checkout · no money is taken</p>
+   <h3 id="mTitle">${o.title}</h3>
+   <p class="muted" style="font-size:14px">${o.band} · ${o.meta}</p>
+   <div class="row"><span>${what}, ${o.qty}</span><span>${inr(o.now)}</span></div>
+   ${o.was?`<div class="row"><span>You save</span><span>${inr(o.was-o.now)}</span></div>`:""}
+   <div class="row total"><span>Total, taxes included</span><span>${inr(o.now)}</span></div>
+   <div class="upi"><span>UPI</span><span>Card</span><span>EMI</span></div>
+   <div class="btns"><button class="btn gold" id="pay" type="button">Pay ${inr(o.now)} (demo)</button><button class="btn alt" id="close" type="button">Cancel</button></div>`;
+  $("overlay").hidden=false;$("pay").focus();
+  $("close").onclick=closeM;
+  $("pay").onclick=()=>{
+    const next={cab:"Driver name, car number and live tracking link arrive on WhatsApp 2 hours before pick-up.",pkg:"Your trip leader's contact, day-by-day plan and hotel list are on WhatsApp and email.",act:"Meeting point, what to bring and the operator's contact are on WhatsApp and email."}[o.cat];
+    $("modal").innerHTML=`
+     <p class="label">Booking confirmed · BOT-${Math.floor(100000+Math.random()*899999)}</p>
+     <div class="reveal" id="mTitle">${o.title}</div>
+     <p class="muted">${o.band} · paid ${inr(o.now)}. Sample listing for this demo, run by a verified local partner.</p>
+     <p>${next}</p>
+     <div class="btns"><button class="btn" id="close" type="button">Done</button></div>`;
+    $("close").focus();$("close").onclick=closeM;
+  };
+}
+Object.values(catTarget).forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(b)openOffer(offers[+b.dataset.o])}));
+renderOffers();
+$("waitlist").addEventListener("submit",e=>{e.preventDefault();const m=$("wlmsg");m.textContent=`Thanks ${$("wlname").value.split(" ")[0]}. You're on the list (demo, nothing was sent).`;m.hidden=false;e.target.reset()});
+
+// Finder: product tabs, date-range calendar, guest steppers
+let fTab="deals",picking="in";
+const today0=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+let ci=(()=>{const v=$("checkin").value,d=v?new Date(v+"T00:00"):null;return d&&d>=today0()?d:new Date(today0().getTime()+3*864e5)})();
+let co=new Date(ci.getTime()+864e5);
+let calStart=new Date(ci.getFullYear(),ci.getMonth(),1);
+const g={adults:2,kids:0,rooms:1},gMin={adults:1,kids:0,rooms:1},gMax={adults:8,kids:6,rooms:4};
+const nights=()=>co?Math.round((co-ci)/864e5):0;
+function syncFinder(){
+  const n=nights();
+  $("fDatesTxt").textContent=co?`${fmt(ci)} → ${fmt(co)} · ${n} ${n===1?"night":"nights"}`:`${fmt(ci)} → pick check-out`;
+  $("fGuestsTxt").textContent=`${g.adults} ${g.adults===1?"adult":"adults"}${g.kids?`, ${g.kids} ${g.kids===1?"child":"children"}`:""} · ${g.rooms} ${g.rooms===1?"room":"rooms"}`;
+  $("gAdults").textContent=g.adults;$("gKids").textContent=g.kids;$("gRooms").textContent=g.rooms;
+  document.querySelectorAll(".ctl button").forEach(b=>{const k=b.dataset.g,v=g[k]+(+b.dataset.d);b.disabled=v<gMin[k]||v>gMax[k]});
+}
+function renderCal(){
+  const t0=today0(),lmEnd=new Date(t0.getTime()+3*864e5);
+  $("calPrev").disabled=calStart<=new Date(t0.getFullYear(),t0.getMonth(),1);
+  $("months").innerHTML=[0,1].map(off=>{
+    const m=new Date(calStart.getFullYear(),calStart.getMonth()+off,1),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),lead=(m.getDay()+6)%7;
+    let cells=["Mo","Tu","We","Th","Fr","Sa","Su"].map(x=>`<span class="dow">${x}</span>`).join("")+"<span></span>".repeat(lead);
+    for(let d=1;d<=dim;d++){
+      const day=new Date(m.getFullYear(),m.getMonth(),d),past=day<t0,sel=+day===+ci||(co&&+day===+co),mid=co&&day>ci&&day<co,lm=!past&&day<lmEnd;
+      cells+=`<button type="button" class="day${sel?" sel":""}${mid?" inr":""}${lm?" lm":""}" data-day="${iso(day)}"${past?" disabled":""} aria-pressed="${!!sel}" aria-label="${fmt(day)}${lm?", last-minute deals":""}">${d}</button>`;
+    }
+    return `<div class="mon"><h4>${m.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</h4><div class="days">${cells}</div></div>`;
+  }).join("");
+  $("calHint").textContent=picking==="out"?"Now choose check-out":"Choose check-in";
+  $("calSum").textContent=co?`${fmt(ci)} → ${fmt(co)}, ${nights()} ${nights()===1?"night":"nights"}`:"Check-out must be after check-in";
+}
+function closePops(){
+  $("cal").hidden=true;$("gp").hidden=true;
+  $("fDates").setAttribute("aria-expanded","false");$("fGuests").setAttribute("aria-expanded","false");
+  if(!co)co=new Date(ci.getTime()+864e5);
+  syncFinder();
+}
+function applyFinder(){$("checkin").value=iso(ci);$("guests").value=g.kids>0?"3":g.adults===1?"1":"2";render()}
+$("fDates").addEventListener("click",e=>{e.stopPropagation();const open=$("cal").hidden;closePops();if(open){picking="in";calStart=new Date(ci.getFullYear(),ci.getMonth(),1);renderCal();$("cal").hidden=false;$("fDates").setAttribute("aria-expanded","true")}});
+$("fGuests").addEventListener("click",e=>{e.stopPropagation();const open=$("gp").hidden;closePops();if(open){$("gp").hidden=false;$("fGuests").setAttribute("aria-expanded","true")}});
+$("months").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-day]");if(!b)return;e.stopPropagation();
+  const day=new Date(b.dataset.day+"T00:00");
+  if(picking==="in"||day<=ci){ci=day;co=null;picking="out"}else{co=day;picking="in"}
+  renderCal();syncFinder();
+});
+$("calPrev").addEventListener("click",()=>{calStart=new Date(calStart.getFullYear(),calStart.getMonth()-1,1);renderCal()});
+$("calNext").addEventListener("click",()=>{calStart=new Date(calStart.getFullYear(),calStart.getMonth()+1,1);renderCal()});
+$("calDone").addEventListener("click",()=>{closePops();applyFinder();$("fDates").focus()});
+$("gp").addEventListener("click",e=>{const b=e.target.closest(".ctl button");if(!b)return;const k=b.dataset.g;g[k]=Math.min(gMax[k],Math.max(gMin[k],g[k]+(+b.dataset.d)));if(k==="rooms"&&g.rooms>g.adults)g.rooms=g.adults;syncFinder()});
+$("gpDone").addEventListener("click",()=>{closePops();applyFinder();$("fGuests").focus()});
+document.addEventListener("click",e=>{if((!$("cal").hidden||!$("gp").hidden)&&!e.target.closest(".pop"))closePops()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(!$("cal").hidden||!$("gp").hidden))closePops()});
+document.querySelectorAll(".ptab").forEach(t=>t.addEventListener("click",()=>{
+  fTab=t.dataset.t;document.querySelectorAll(".ptab").forEach(x=>x.setAttribute("aria-selected",x===t));
+}));
+$("finder").addEventListener("submit",e=>{
+  e.preventDefault();closePops();
+  if(fTab==="deals")$("city").value=$("fCity").value;
+  applyFinder();$(fTab).scrollIntoView({behavior:"smooth"});
+});
+$("checkin").value=iso(ci);syncFinder();
+
+// Home page tiles and rows
+$("dest").addEventListener("click",e=>{const t=e.target.closest("[data-city]");if(!t)return;$("city").value=t.dataset.city;$("fCity").value=t.dataset.city;render();$("deals").scrollIntoView({behavior:"smooth"})});
+$("rowDeals").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)book(+b.dataset.i,+b.dataset.p)});
+$("rowCabs").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)openOffer(offers[+b.dataset.o])});
+renderExplore();render();
+
+// Results sidebar on phones
+$("ftoggle").addEventListener("click",()=>{const s=$("fside"),o=!s.classList.contains("open");s.classList.toggle("open",o);$("ftoggle").setAttribute("aria-expanded",o)});
+$("fclear").addEventListener("click",()=>{on.clear();document.querySelectorAll(".fchip").forEach(b=>b.setAttribute("aria-pressed","false"));render()});
+
+// Phone bottom bar
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3500)}
+document.querySelector(".tabbar").addEventListener("click",e=>{
+  const a=e.target.closest("a,button");if(!a)return;
+  document.querySelectorAll(".tabbar a,.tabbar button").forEach(x=>x.classList.toggle("on",x===a));
+  if(a.dataset.toast)toast(a.dataset.toast);
+  if(a.id==="tabAcct")member?toast("You're signed in. Secret prices are on."):openSignin();
+});
+</script>

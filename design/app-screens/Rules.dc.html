@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Business app fill-my-empty rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0C6660}a:hover{color:#0E2A28}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F5F3; font-family: 'Hind', Arial, sans-serif; color: #0E2A28">
+<div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<a href="Partner.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #D5DEDA; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E2A28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+<div><h1 style="margin: 0; font-family: 'Bricolage Grotesque', Arial, sans-serif; font-weight: 800; font-size: 22px">Fill my empty nights</h1><p style="margin: 0; font-size: 13px; color: #4A5A56">Villa 1 · 3BHK with private pool</p></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="background: #FFFFFF; border: 1px solid #D5DEDA; border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; font-size: 12px; color: #4A5A56">Normal price / night<input type="text" value="₹10,000" style="border: none; padding: 0; font-family: inherit; font-size: 18px; font-weight: 700; color: #0E2A28; background: transparent; width: 100%"></label>
+<label style="background: #FFFFFF; border: 1px solid #D5DEDA; border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; font-size: 12px; color: #4A5A56">Never below (floor)<input type="text" value="₹6,500" style="border: none; padding: 0; font-family: inherit; font-size: 18px; font-weight: 700; color: #0E2A28; background: transparent; width: 100%"></label>
+</div>
+<p style="margin: 0; font-size: 14px; font-weight: 600">If a night is still empty…</p>
+<div style="background: #FFFFFF; border: 1px solid #D5DEDA; border-radius: 16px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #E6EFEC">
+<div style="flex: 1"><p style="margin: 0; font-size: 15px; font-weight: 600">7 days before</p><p style="margin: 0; font-size: 13px; color: #4A5A56">Open listing, "Deal" badge</p></div>
+<span style="font-size: 15px; font-weight: 600; color: #0C6660; background: #E6EFEC; padding: 6px 10px; border-radius: 10px">−10%</span>
+<span style="width: 72px; text-align: right; font-size: 16px; font-weight: 700">₹9,000</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #E6EFEC">
+<div style="flex: 1"><p style="margin: 0; font-size: 15px; font-weight: 600">3 days before</p><p style="margin: 0; font-size: 13px; color: #4A5A56">Open listing, "Deal" badge</p></div>
+<span style="font-size: 15px; font-weight: 600; color: #0C6660; background: #E6EFEC; padding: 6px 10px; border-radius: 10px">−15%</span>
+<span style="width: 72px; text-align: right; font-size: 16px; font-weight: 700">₹8,500</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #E6EFEC; background: #FDF1DA">
+<div style="flex: 1"><p style="margin: 0; font-size: 15px; font-weight: 600">1 day before</p><p style="margin: 0; font-size: 13px; color: #8A5A00">Secret deal: name hidden</p></div>
+<span style="font-size: 15px; font-weight: 600; color: #8A5A00; background: #FFFFFF; padding: 6px 10px; border-radius: 10px">−25%</span>
+<span style="width: 72px; text-align: right; font-size: 16px; font-weight: 700">₹7,500</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #FDF1DA">
+<div style="flex: 1"><p style="margin: 0; font-size: 15px; font-weight: 600">Same day</p><p style="margin: 0; font-size: 13px; color: #8A5A00">Secret deal + WhatsApp alert</p></div>
+<span style="font-size: 15px; font-weight: 600; color: #8A5A00; background: #FFFFFF; padding: 6px 10px; border-radius: 10px">Floor</span>
+<span style="width: 72px; text-align: right; font-size: 16px; font-weight: 700">₹6,500</span>
+</div>
+</div>
+<label style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1px solid #D5DEDA; border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 600">Hide my villa name on big discounts<input type="checkbox" checked="checked" style="width: 22px; height: 22px; accent-color: #0C6660; margin: 0"></label>
+<div style="background: #E6EFEC; border-radius: 14px; padding: 12px 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600">Last month with these rules</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: #4A5A56; line-height: 1.4">Villas like yours in Assagao filled 6 of 9 nights that would have stayed empty.</p>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #D5DEDA; padding: 12px 16px 20px">
+<button style="width: 100%; height: 50px; border-radius: 14px; border: none; background: #0C6660; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Save rules</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

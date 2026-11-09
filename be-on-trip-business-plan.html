@@ -1,0 +1,564 @@
+<title>Be On Trip Business Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single reading column with a contents strip; diagrams and charts break out to full content width */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#11211F; --muted:#56635F; --faint:#8A9893; --line:#D5DEDA;
+  --peacock:#0C6660; --peacock-soft:#DCEDEA; --marigold:#B87A06; --marigold-fill:#E39B12; --marigold-soft:#FCEFD3;
+  --good:#1F7A3A; --bad:#B4362B;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Hind","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1716; --surface:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --faint:#6E807A; --line:#27403B;
+  --peacock:#4FC1B5; --peacock-soft:#173A36; --marigold:#F2B23A; --marigold-fill:#F2B23A; --marigold-soft:#3A2D12;
+  --good:#5BC27A; --bad:#EE7B6F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1716; --surface:#15221F; --ink:#E9F0ED; --muted:#9AAAA5; --faint:#6E807A; --line:#27403B;
+  --peacock:#4FC1B5; --peacock-soft:#173A36; --marigold:#F2B23A; --marigold-fill:#F2B23A; --marigold-soft:#3A2D12;
+  --good:#5BC27A; --bad:#EE7B6F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.5vw,56px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--peacock)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+:focus-visible{outline:3px solid var(--marigold-fill);outline-offset:2px}
+a{color:var(--peacock)}
+
+header.top{padding-block:40px 28px;border-bottom:1px solid var(--line)}
+header.top .wrap{display:grid;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.toc a{font-size:13.5px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.toc a:hover{border-color:var(--peacock)}
+
+section.doc{padding-block:44px;border-bottom:1px solid var(--line)}
+section.doc > .wrap{display:grid;gap:18px}
+.sec-head{display:grid;gap:6px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:2px;min-width:0}
+.kpi .v{font-family:var(--display);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13.5px;color:var(--muted)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;min-width:0}
+ul.list{margin:0;padding-left:20px;display:grid;gap:4px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yes{color:var(--good);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;background:var(--peacock-soft);color:var(--peacock);white-space:nowrap}
+.pill.gold{background:var(--marigold-soft);color:var(--marigold)}
+.pill.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;min-width:0}
+.figure .cap{font-size:13.5px;color:var(--muted)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--body)}
+.d-box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.d-core{fill:var(--peacock-soft);stroke:var(--peacock);stroke-width:2}
+.d-title{fill:var(--ink);font-weight:600;font-size:15px}
+.d-sub{fill:var(--muted);font-size:12.5px}
+.d-arrow{stroke:var(--peacock);stroke-width:2;fill:none}
+.d-money{stroke:var(--marigold);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-lbl{fill:var(--muted);font-size:12px}
+.d-lbl-m{fill:var(--marigold);font-size:12px;font-weight:600}
+.d-head{fill:var(--peacock)}
+.d-head-m{fill:var(--marigold)}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.step{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start;position:relative;min-width:0}
+.step::before{content:counter(s);font-family:var(--mono);font-size:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.step p{font-size:14px;color:var(--muted)}
+.step.key{border-color:var(--peacock);background:var(--peacock-soft)}
+
+.callout{border-left:4px solid var(--marigold-fill);background:var(--marigold-soft);padding:14px 16px;border-radius:0 10px 10px 0;display:grid;gap:4px}
+.callout.teal{border-left-color:var(--peacock);background:var(--peacock-soft)}
+
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.phase .when{font-family:var(--mono);font-size:12px;color:var(--peacock)}
+.phase h4{margin:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.arch{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr;gap:10px;align-items:stretch}
+.arch .col{display:grid;gap:8px;align-content:start;min-width:0}
+.arch .col h4{margin:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+.chip b{display:block;font-weight:600}
+.chip span{color:var(--muted);font-size:13px}
+.chip.core{background:var(--peacock-soft);border-color:var(--peacock)}
+.chip.rule{border:2px solid var(--marigold-fill)}
+.arrow-col{display:grid;place-items:center;color:var(--peacock);font-size:22px}
+
+.wf{display:grid;gap:6px}
+.wf-row{display:grid;grid-template-columns:200px 1fr 80px;gap:12px;align-items:center;font-size:14px}
+.wf-track{position:relative;height:22px}
+.wf-bar{position:absolute;top:0;height:22px;border-radius:4px}
+.wf-bar.total{background:var(--peacock)}
+.wf-bar.minus{background:var(--bad);opacity:.8}
+.wf-bar.plus{background:var(--good);opacity:.85}
+.wf-row .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);font-variant-numeric:tabular-nums}
+.c-grid{stroke:var(--line);stroke-width:1}
+.c-axis{fill:var(--muted);font-size:12px}
+.c-line1{stroke:var(--peacock);stroke-width:2.5;fill:none}
+.c-line2{stroke:var(--marigold);stroke-width:2;fill:none;stroke-dasharray:7 5}
+.c-area{fill:var(--peacock);opacity:.12}
+.c-dot1{fill:var(--peacock);stroke:var(--surface);stroke-width:2}
+.c-dot2{fill:var(--marigold);stroke:var(--surface);stroke-width:2}
+.c-ann{fill:var(--ink);font-size:12.5px;font-weight:600}
+.c-hover{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3}
+
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.tl{padding:16px;display:grid;gap:6px;align-content:start;border-right:1px solid var(--line);min-width:0}
+.tl:last-child{border-right:0}
+.tl .when{font-family:var(--mono);font-size:12px;color:var(--peacock)}
+.tl p{font-size:14px;color:var(--muted)}
+.tl .bar{height:4px;border-radius:2px;background:var(--peacock)}
+.tl:nth-child(2) .bar{opacity:.75}.tl:nth-child(3) .bar{opacity:.5}.tl:nth-child(4) .bar{opacity:.3}
+
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.check{display:flex;gap:10px;font-size:14.5px;min-width:0}
+.check .box{flex:none;width:18px;height:18px;border:2px solid var(--peacock);border-radius:4px;margin-top:3px}
+
+footer{padding-block:28px 48px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:grid;gap:6px}
+
+@media (max-width:820px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .two,.phases,.checks{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .timeline{grid-template-columns:1fr 1fr}
+  .tl:nth-child(2){border-right:0}.tl:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .arch{grid-template-columns:1fr}
+  .arrow-col{transform:rotate(90deg);height:24px}
+  .wf-row{grid-template-columns:130px 1fr 64px}
+}
+@media (max-width:460px){
+  .steps,.timeline{grid-template-columns:1fr}
+  .tl{border-right:0;border-bottom:1px solid var(--line)}
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Business plan · India · v1</p>
+    <h1>Be On Trip</h1>
+    <p style="font-size:19px">Hidden-name hotel deals for Indian travellers. Hotels get to fill empty rooms without lowering their public price. Travellers pay less and see the hotel's name after they pay.</p>
+    <div class="meta"><span>Prepared <b>6 Nov 2026</b></span><span>Status <b>Planning draft</b></span><span>Currency <b>₹ INR</b></span></div>
+    <nav class="toc" aria-label="Contents">
+      <a href="#glance">At a glance</a><a href="#model">Business model</a><a href="#hotwire">Lessons from Hotwire</a><a href="#journey">Customer journey</a><a href="#rule">Hidden-name rule</a><a href="#supply">Hotels &amp; cabs</a><a href="#revenue">Income</a><a href="#economics">Per-booking profit</a><a href="#forecast">12-month forecast</a><a href="#tech">Technology</a><a href="#compliance">Compliance</a><a href="#roadmap">Roadmap</a><a href="#risks">Risks</a><a href="#verify">To verify</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 1 -->
+<section class="doc" id="glance"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">1 · At a glance</p><h2>The plan in four numbers</h2></div>
+  <div class="kpis">
+    <div class="kpi"><span class="v">₹3,840</span><span class="l">Average booking (₹2,400 × 1.6 nights, incl. GST)</span></div>
+    <div class="kpi"><span class="v">₹289</span><span class="l">Profit per booking once add-ons and membership start</span></div>
+    <div class="kpi"><span class="v">Month 11</span><span class="l">First profitable month (Lean plan)</span></div>
+    <div class="kpi"><span class="v">₹19.3L</span><span class="l">Most cash needed in year 1 (Lean plan)</span></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>For travellers</h3><ul class="list"><li>Up to 45% off 3★ and 4★ hotels</li><li>Check-in guaranteed or full refund + ₹500</li><li>Verified couple-friendly and local-ID-friendly</li><li>One free swap if they don't like the hotel</li><li>Book on WhatsApp, pay by UPI</li></ul></div>
+    <div class="panel"><h3>For hotels</h3><ul class="list"><li>Fill empty rooms on low-demand dates</li><li>Public price stays protected: name hidden until payment</li><li>10–15% commission, lower than the big booking sites</li><li>Weekly payouts with GST, TCS and TDS shown</li><li>Sign up online; no visit needed</li></ul></div>
+  </div>
+  <p class="muted small">Launch cities: Goa (leisure and couples), Bengaluru (business), Jaipur (tourism). Tagline: "Secret hotel deals, check-in guaranteed, couple-friendly, swap free."</p>
+</div></section>
+
+<!-- 2 -->
+<section class="doc" id="model"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">2 · Business model</p><h2>How rooms and money move</h2>
+  <p class="muted">Be On Trip buys rooms at a supplier's net rate, hides the hotel's name, sells at a marked-up price and keeps the difference. Rooms flow left to right; money flows right to left.</p></div>
+  <figure class="figure" style="margin:0">
+    <div class="scroll">
+    <svg viewBox="0 0 960 330" role="img" aria-label="Diagram: hotels supply rooms through suppliers and channel managers to Be On Trip, which sells to travellers; payment flows back" style="min-width:700px;width:100%">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-m"/></marker>
+      </defs>
+      <rect x="10" y="70" width="160" height="130" rx="12" class="d-box"/>
+      <text x="90" y="118" text-anchor="middle" class="d-title">Hotels</text>
+      <text x="90" y="140" text-anchor="middle" class="d-sub">Empty rooms on</text>
+      <text x="90" y="157" text-anchor="middle" class="d-sub">low-demand dates</text>
+
+      <rect x="260" y="40" width="180" height="85" rx="12" class="d-box"/>
+      <text x="350" y="74" text-anchor="middle" class="d-title">Wholesale suppliers</text>
+      <text x="350" y="96" text-anchor="middle" class="d-sub">TBO · RateHawk · Hotelbeds</text>
+      <rect x="260" y="145" width="180" height="85" rx="12" class="d-box"/>
+      <text x="350" y="179" text-anchor="middle" class="d-title">Channel managers</text>
+      <text x="350" y="201" text-anchor="middle" class="d-sub">STAAH · AxisRooms · eZee</text>
+
+      <rect x="530" y="55" width="190" height="160" rx="14" class="d-core"/>
+      <text x="625" y="96" text-anchor="middle" class="d-title" style="font-size:17px">Be On Trip</text>
+      <text x="625" y="122" text-anchor="middle" class="d-sub">Hides the hotel name</text>
+      <text x="625" y="142" text-anchor="middle" class="d-sub">Sets the price</text>
+      <text x="625" y="162" text-anchor="middle" class="d-sub">Takes payment</text>
+      <text x="625" y="182" text-anchor="middle" class="d-sub">Reveals after payment</text>
+
+      <rect x="800" y="70" width="150" height="130" rx="12" class="d-box"/>
+      <text x="875" y="118" text-anchor="middle" class="d-title">Travellers</text>
+      <text x="875" y="140" text-anchor="middle" class="d-sub">Website +</text>
+      <text x="875" y="157" text-anchor="middle" class="d-sub">WhatsApp</text>
+
+      <path d="M170 105 L258 82" class="d-arrow" marker-end="url(#ah)"/>
+      <path d="M170 165 L258 188" class="d-arrow" marker-end="url(#ah)"/>
+      <path d="M440 82 L528 100" class="d-arrow" marker-end="url(#ah)"/>
+      <path d="M440 188 L528 170" class="d-arrow" marker-end="url(#ah)"/>
+      <path d="M720 120 L798 120" class="d-arrow" marker-end="url(#ah)"/>
+      <text x="759" y="110" text-anchor="middle" class="d-lbl">deals</text>
+      <text x="214" y="30" text-anchor="middle" class="d-lbl">rooms &amp; net rates →</text>
+
+      <path d="M875 200 L875 280 L100 280 L100 202" class="d-money" marker-end="url(#am)"/>
+      <text x="875" y="300" text-anchor="middle" class="d-lbl-m">Traveller pays ₹3,840</text>
+      <text x="625" y="270" text-anchor="middle" class="d-lbl-m">Be On Trip keeps ₹475 margin</text>
+      <text x="350" y="270" text-anchor="middle" class="d-lbl-m">₹183 room GST to government</text>
+      <text x="100" y="300" text-anchor="middle" class="d-lbl-m">Hotel / supplier gets ₹3,182</text>
+    </svg>
+    </div>
+    <p class="cap">Example: one average booking. ₹3,182 + ₹183 + ₹475 = ₹3,840. Cabs follow the same pattern through cab partners (Section 6).</p>
+  </figure>
+</div></section>
+
+<!-- 3 -->
+<section class="doc" id="hotwire"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">3 · Lessons from Hotwire</p><h2>What the research on Hotwire tells us</h2>
+  <p class="muted">Taken from the two research notes (BUSINESS-MODEL.md and REPORT.md, 6 Nov 2026). Hotwire is owned by Expedia Group and sells hidden-name hotel and car deals. We use the ideas only, never their code, data, design or brand.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Finding</th><th>Confidence</th><th>What Be On Trip does with it</th></tr></thead>
+    <tbody>
+      <tr><td>The hotel name is hidden until payment, and the deal page names 3 hotels it is guaranteed to be one of</td><td><span class="pill">Observed</span></td><td>Add "One of these 3 hotels, guaranteed" to every deal card</td></tr>
+      <tr><td>Hidden deals use separate data requests from normal listings</td><td><span class="pill">Observed</span></td><td>Hide the name on the server, not just on screen (Section 5)</td></tr>
+      <tr><td>Income: margin on hidden rates, merchant model, protection add-ons, sponsored placements, cross-selling</td><td><span class="pill gold">Sourced / inferred</span></td><td>Same income mix, phased in (Section 7)</td></tr>
+      <tr><td>Hidden-name deals also exist for cars</td><td><span class="pill">Observed</span></td><td>Hidden-name airport transfers in Phase 2</td></tr>
+      <tr><td>Hotwire runs on Expedia's shared platform; the brand is mostly a design layer</td><td><span class="pill">Observed</span></td><td>Don't build everything. Use suppliers and a white-label system; compete on the offer</td></tr>
+      <tr><td>The crossed-out "was" price has been criticised</td><td><span class="pill gold">Sourced</span></td><td>Only show a "was" price we can prove, and say what it is compared with</td></tr>
+      <tr><td>Hidden-name bookings are usually non-refundable</td><td><span class="pill">Observed</span></td><td>Our free swap and check-in guarantee answer this trust gap</td></tr>
+      <tr><td>Hotwire's own revenue and commission rates</td><td><span class="pill grey">Unknown</span></td><td>Not disclosed. Don't quote figures for it in investor material</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Boundary</b><p>The research looked at Hotwire's public website. Hotwire's site rules forbid automated crawling. Be On Trip must not scrape Hotwire, reuse its requests, or try to find the hidden hotels behind its deals.</p></div>
+</div></section>
+
+<!-- 4 -->
+<section class="doc" id="journey"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">4 · Customer journey</p><h2>From search to stay in five steps</h2></div>
+  <div class="steps">
+    <div class="step"><h3>Search</h3><p>City, dates, guests, budget. On the website or by WhatsApp: "Goa, Sat, couple, under 3000".</p></div>
+    <div class="step"><h3>Compare</h3><p>Stars, area within 300 m, guest rating, facilities, couple-friendly tag, and the 3 possible hotels.</p></div>
+    <div class="step key"><h3>Pay</h3><p>UPI, card, EMI, or ₹499 now and the rest at the hotel. All-in price including GST.</p></div>
+    <div class="step key"><h3>Reveal</h3><p>Hotel name, address and confirmation sent to WhatsApp and email.</p></div>
+    <div class="step"><h3>Stay</h3><p>One free swap within 2 hours. Check-in guarantee. GST invoice on request.</p></div>
+  </div>
+  <p class="muted small">Highlighted steps are where the hidden-name rule applies: nothing about the hotel's identity leaves the server before payment succeeds.</p>
+</div></section>
+
+<!-- 5 -->
+<section class="doc" id="rule"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">5 · Hidden-name rule</p><h2>What is shown before and after payment</h2>
+  <p class="muted">This is the most important rule in the product. If a hotel's name can be found before payment, hotels stop giving us discounted rates.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Information</th><th>Before payment</th><th>After payment</th></tr></thead>
+    <tbody>
+      <tr><td>Star rating, guest rating, review count</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Area (within 300 m), distance to landmark</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Facilities, room type, meal plan</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Couple-friendly / local ID accepted</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Shortlist of 3 possible hotels</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Hotel name, exact address, map pin</td><td class="no">Never sent</td><td class="yes">Shown</td></tr>
+      <tr><td>Hotel's own photos (exterior, lobby, logo)</td><td class="no">Never sent</td><td class="yes">Shown</td></tr>
+      <tr><td>Hotel phone, website, supplier hotel ID</td><td class="no">Never sent</td><td class="yes">Phone only</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="panel"><h3>Rules for developers</h3><ul class="list">
+      <li>The server never sends the name, address or hotel ID before a booking is paid. Hiding it only on screen is not enough.</li>
+      <li>Deal links use random, signed IDs, not hotel or database IDs.</li>
+      <li>Use generic room photos before payment.</li>
+      <li>Show the exact map pin only after payment; before that, show an area circle.</li>
+      <li>Rate-limit searches and price checks to stop scraping.</li>
+    </ul></div>
+    <div class="panel"><h3>Rules for the business</h3><ul class="list">
+      <li>Get each supplier's written permission to sell its rates with the hotel name hidden.</li>
+      <li>Hotels choose dates, number of rooms and their lowest acceptable rate.</li>
+      <li>The "was" price must be a real, recent public price, and the page says where it came from.</li>
+      <li>Swaps go only to a hotel of equal or better stars in the same area.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="doc" id="supply"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">6 · Hotels &amp; cabs</p><h2>Adding partners without visiting them</h2>
+  <p class="muted">Every partner below is added online through an API or a sign-up form. Check each provider's current terms and approval process.</p></div>
+  <div class="phases">
+    <div class="phase"><span class="when">Launch · months 0–3</span><h3>Wholesale suppliers</h3>
+      <h4>Hotels</h4><p class="small">TBO and RateHawk APIs. Thousands of Indian hotels through one online agreement each.</p>
+      <h4>Cabs</h4><p class="small">Savaari or Gozo partner APIs. Uber/Ola links with the hotel address already filled in (no commission).</p></div>
+    <div class="phase"><span class="when">Growth · months 3–9</span><h3>Hotels sign themselves up</h3>
+      <h4>Hotels</h4><p class="small">Become a connected sales channel on STAAH, AxisRooms and eZee. Hotels turn on Be On Trip from their own dashboard.</p>
+      <h4>Cabs</h4><p class="small">Airport transfers through TBO or Hotelbeds; Mozio for tourist cities.</p></div>
+    <div class="phase"><span class="when">Scale · months 9+</span><h3>Direct contracts</h3>
+      <h4>Hotels</h4><p class="small">500+ hotels on direct contracts at 15–20% commission, signed through an online sign-up page.</p>
+      <h4>Cabs</h4><p class="small">Own network of local taxi operators in Goa, Jaipur and Bengaluru, paid per trip.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Partner</th><th>Type</th><th>Coverage</th><th>How you join</th></tr></thead>
+    <tbody>
+      <tr><td>TBO (TBO Tek)</td><td>Hotels, transfers</td><td>Very strong in India</td><td>B2B sign-up + API</td></tr>
+      <tr><td>RateHawk</td><td>Hotels</td><td>Good</td><td>Free agent account; API for larger partners</td></tr>
+      <tr><td>Hotelbeds / WebBeds</td><td>Hotels, transfers</td><td>Good, mostly 3★+</td><td>API after business checks</td></tr>
+      <tr><td>Expedia Rapid API</td><td>Hotels</td><td>Very strong</td><td>Partner approval</td></tr>
+      <tr><td>STAAH · AxisRooms · eZee · Djubo</td><td>Channel managers</td><td>Indian independent hotels</td><td>Apply as a connected sales channel</td></tr>
+      <tr><td>Savaari · Gozo Cabs</td><td>Cabs</td><td>Outstation, airport, local</td><td>Partner / agent programme</td></tr>
+      <tr><td>Mozio · Jayride</td><td>Airport transfers</td><td>Tourist cities</td><td>Partner API</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 7 -->
+<section class="doc" id="revenue"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">7 · Income</p><h2>Where the money comes from</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>How it works</th><th>Starts</th></tr></thead>
+    <tbody>
+      <tr><td>Margin on hidden-name rooms</td><td>12–20% over the supplier's net rate</td><td><span class="pill">Day 1</span></td></tr>
+      <tr><td>Add-ons</td><td>Cabs, early check-in, travel insurance commission (₹30–50 per booking)</td><td><span class="pill">Month 3–4</span></td></tr>
+      <tr><td>Membership</td><td>₹499 a year: extra discounts and unlimited swaps</td><td><span class="pill">Month 4</span></td></tr>
+      <tr><td>Direct hotel commission</td><td>15–20% from hotels that sign up directly</td><td><span class="pill gold">Month 6+</span></td></tr>
+      <tr><td>Business accounts</td><td>Monthly billing and GST invoices for small companies</td><td><span class="pill gold">Month 6+</span></td></tr>
+      <tr><td>Featured placement</td><td>Hotels pay to be shown higher, always labelled as sponsored</td><td><span class="pill grey">Phase 3</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 8 -->
+<section class="doc" id="economics"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">8 · Per-booking profit</p><h2>From ₹475 margin to ₹289 profit</h2>
+  <p class="muted">One average booking of ₹3,840. The supplier gets ₹3,182 and ₹183 is room GST, leaving a ₹475 margin. The chart shows what happens to that margin.</p></div>
+  <figure class="figure" style="margin:0">
+    <div class="wf" id="wf"></div>
+    <p class="cap">Months 1–3 profit is ₹238 per booking; add-ons and membership start in month 4. Red = cost, green = extra income. Figures are planning estimates.</p>
+  </figure>
+</div></section>
+
+<!-- 9 -->
+<section class="doc" id="forecast"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">9 · 12-month forecast</p><h2>Profitable from month 11 on the Lean plan</h2>
+  <p class="muted">Lean plan: 3 bookings a day in month 1, growing 25% a month to about 35 a day by month 12. Fixed costs ₹2.25 lakh a month. From the forecast spreadsheet (Be-On-Trip-12-Month-Forecast.xlsx).</p></div>
+  <figure class="figure" style="margin:0">
+    <h3>Monthly contribution vs fixed costs</h3>
+    <div class="legend"><span><i style="background:var(--peacock)"></i>Contribution (income after per-booking costs)</span><span><i style="background:var(--marigold)"></i>Fixed costs</span></div>
+    <div class="chart" id="chartA"></div>
+    <p class="cap">The business makes money once the teal line rises above the dashed line, in month 11.</p>
+  </figure>
+  <figure class="figure" style="margin:0">
+    <h3>Cash in bank, starting with ₹40 lakh</h3>
+    <div class="chart" id="chartB"></div>
+    <p class="cap">Setup takes ₹5.3 lakh. Cash falls to its lowest point, ₹20.7 lakh, in month 10, then starts rising.</p>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Year 1</th><th class="num">Lean</th><th class="num">Standard</th></tr></thead>
+    <tbody>
+      <tr><td>Bookings</td><td class="num">4,879</td><td class="num">17,838</td></tr>
+      <tr><td>Bookings per day by month 12</td><td class="num">35</td><td class="num">143</td></tr>
+      <tr><td>Total booking value</td><td class="num">₹1.87 Cr</td><td class="num">₹6.85 Cr</td></tr>
+      <tr><td>One-time setup costs</td><td class="num">₹5.3 L</td><td class="num">₹23.9 L</td></tr>
+      <tr><td>Monthly fixed costs</td><td class="num">₹2.25 L</td><td class="num">₹9.6 L</td></tr>
+      <tr><td>Operating loss, year 1</td><td class="num">(₹13.1 L)</td><td class="num">(₹59.9 L)</td></tr>
+      <tr><td>First profitable month</td><td class="num">Month 11</td><td class="num">Month 11</td></tr>
+      <tr><td>Most cash needed</td><td class="num">₹19.3 L</td><td class="num">₹88.3 L</td></tr>
+      <tr><td>Capital put in (assumed)</td><td class="num">₹40 L</td><td class="num">₹1.5 Cr</td></tr>
+      <tr><td>Cash at end of month 12</td><td class="num">₹21.6 L</td><td class="num">₹66.3 L</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout teal"><b>What moves the result most</b><p>Monthly growth (at 15% instead of 25%, break-even moves past month 12), margin (direct hotels at 15–20% bring profit forward), and marketing spend (the largest fixed cost).</p></div>
+</div></section>
+
+<!-- 10 -->
+<section class="doc" id="tech"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">10 · Technology</p><h2>How the system fits together</h2>
+  <p class="muted">Start on a white-label booking system plus a small layer of our own that controls the reveal. Build the full system after about 30 bookings a day.</p></div>
+  <div class="arch">
+    <div class="col"><h4>Customers use</h4>
+      <div class="chip"><b>Website</b><span>Mobile-first, Hindi + English</span></div>
+      <div class="chip"><b>WhatsApp bot</b><span>Search, pay link, reveal</span></div>
+      <div class="chip"><b>Hotel sign-up page</b><span>Details, GST, bank, contract</span></div></div>
+    <div class="arrow-col" aria-hidden="true">→</div>
+    <div class="col"><h4>Be On Trip system</h4>
+      <div class="chip core"><b>Search &amp; pricing</b><span>Markup rules by city, day, demand</span></div>
+      <div class="chip rule"><b>Hidden-name rule</b><span>Holds the name until payment succeeds</span></div>
+      <div class="chip core"><b>Bookings, swaps, guarantee</b><span>Confirmations, swap within 2 hours</span></div>
+      <div class="chip core"><b>Payments</b><span>Razorpay / Cashfree: UPI, card, EMI</span></div>
+      <div class="chip core"><b>Accounts</b><span>GST, TCS, TDS → Tally / Zoho</span></div></div>
+    <div class="arrow-col" aria-hidden="true">→</div>
+    <div class="col"><h4>Partners</h4>
+      <div class="chip"><b>Hotel suppliers</b><span>TBO, RateHawk</span></div>
+      <div class="chip"><b>Channel managers</b><span>STAAH, AxisRooms, eZee</span></div>
+      <div class="chip"><b>Cab partners</b><span>Savaari, Gozo, transfers</span></div></div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="doc" id="compliance"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">11 · Compliance</p><h2>India checklist before launch</h2>
+  <p class="muted">Rules as understood in late 2025. Confirm each item with a chartered accountant and a lawyer.</p></div>
+  <div class="checks">
+    <div class="check"><span class="box"></span><span><b>Private limited company</b> and DPIIT startup registration</span></div>
+    <div class="check"><span class="box"></span><span><b>GST registration</b> from day one (required for online sellers)</span></div>
+    <div class="check"><span class="box"></span><span><b>Room GST</b>: 5% up to ₹7,500 a night, 18% above (rates revised Sept 2025)</span></div>
+    <div class="check"><span class="box"></span><span><b>GST on our margin</b>: 18% if we act as an agent</span></div>
+    <div class="check"><span class="box"></span><span><b>TCS, Section 52</b>: collect 0.5% GST on payouts to registered hotels</span></div>
+    <div class="check"><span class="box"></span><span><b>TDS, Section 194-O</b>: deduct 0.1% income tax from hotel payouts</span></div>
+    <div class="check"><span class="box"></span><span><b>Section 9(5)</b>: we may owe GST for hotels that aren't GST-registered</span></div>
+    <div class="check"><span class="box"></span><span><b>E-commerce rules 2020</b>: grievance officer, total price shown, clear refunds</span></div>
+    <div class="check"><span class="box"></span><span><b>Dark-pattern guidelines 2023</b>: no hidden fees, no fake urgency, honest "was" prices</span></div>
+    <div class="check"><span class="box"></span><span><b>DPDP Act 2023</b>: consent, data protection, privacy policy</span></div>
+    <div class="check"><span class="box"></span><span><b>Trademark</b> "Be On Trip" and domain checks</span></div>
+    <div class="check"><span class="box"></span><span><b>Supplier contracts</b> allow hidden-name selling in writing</span></div>
+  </div>
+</div></section>
+
+<!-- 12 -->
+<section class="doc" id="roadmap"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">12 · Roadmap</p><h2>Four phases over 18 months</h2></div>
+  <div class="timeline">
+    <div class="tl"><div class="bar"></div><span class="when">Weeks 1–4</span><h3>Test demand</h3><p>Landing page and WhatsApp number. Take bookings by hand through TBO. Target 500 sign-ups.</p></div>
+    <div class="tl"><div class="bar"></div><span class="when">Months 2–4</span><h3>Launch</h3><p>Supplier APIs, website and WhatsApp bot in Goa, Bengaluru and Jaipur.</p></div>
+    <div class="tl"><div class="bar"></div><span class="when">Months 4–9</span><h3>Repeat customers</h3><p>Membership, referral credits, 10 more cities including pilgrimage towns.</p></div>
+    <div class="tl"><div class="bar"></div><span class="when">Months 9–18</span><h3>Better margins</h3><p>500+ direct hotels, Android app, regional languages, own cab network.</p></div>
+  </div>
+</div></section>
+
+<!-- 13 -->
+<section class="doc" id="risks"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">13 · Risks</p><h2>What could go wrong and how we handle it</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Risk</th><th>Impact</th><th>How we handle it</th></tr></thead>
+    <tbody>
+      <tr><td>Hotel name found before payment</td><td><span class="pill gold">High</span></td><td>Server-side hidden-name rule, signed IDs, generic photos (Section 5)</td></tr>
+      <tr><td>Supplier won't allow hidden discounted rates</td><td><span class="pill gold">High</span></td><td>Get written permission before building; keep a second supplier ready</td></tr>
+      <tr><td>Hotels refuse couples or local IDs</td><td><span class="pill gold">High</span></td><td>Verify each hotel in writing; remove hotels that refuse; check-in guarantee</td></tr>
+      <tr><td>Customers cost too much to win</td><td><span class="pill">Medium</span></td><td>Niche focus, WhatsApp repeat bookings, referral credits</td></tr>
+      <tr><td>Swaps and refunds eat the margin</td><td><span class="pill">Medium</span></td><td>One swap per booking; at least 12% margin; track swap rate weekly</td></tr>
+      <tr><td>Competing with MakeMyTrip and OYO on price</td><td><span class="pill">Medium</span></td><td>Compete on hidden prices, trust promises and WhatsApp booking</td></tr>
+      <tr><td>GST for unregistered budget hotels</td><td><span class="pill">Medium</span></td><td>Prefer registered hotels; price in the Section 9(5) cost</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 14 -->
+<section class="doc" id="verify"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">14 · To verify</p><h2>Open items before money is committed</h2></div>
+  <ul class="list">
+    <li>Real quotes from TBO, RateHawk, a white-label provider, Razorpay and a WhatsApp provider. Replace the estimates in the spreadsheet.</li>
+    <li>Written confirmation from suppliers that hidden-name selling is allowed.</li>
+    <li>GST treatment of our margin, Section 9(5) and TCS/TDS, confirmed by a chartered accountant.</li>
+    <li>Availability of the Be On Trip trademark and domains.</li>
+    <li>Expedia revenue figures in the Hotwire research came from a search summary; check the annual report before quoting them.</li>
+    <li>The 15–25% commission figure for big booking sites is from a vendor page and is unverified.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Be On Trip · Business plan draft · 6 Nov 2026</span>
+  <span>All money figures are planning estimates in Indian rupees. L = lakh (100,000), Cr = crore (10,000,000).</span>
+</div></footer>
+
+<script>
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const lakh=n=>"₹"+(n/1e5).toFixed(1)+"L";
+
+/* waterfall */
+(function(){
+  const steps=[
+    {l:"Margin",v:475,t:"total"},
+    {l:"GST on margin",v:-73,t:"minus"},
+    {l:"Payment fees",v:-69,t:"minus"},
+    {l:"Refund / swap reserve",v:-96,t:"minus"},
+    {l:"Add-on income",v:30,t:"plus"},
+    {l:"Membership income",v:21,t:"plus"},
+    {l:"Profit per booking",v:289,t:"total"}
+  ];
+  const max=520,el=document.getElementById("wf");let run=0;
+  steps.forEach((s,i)=>{
+    let start,width;
+    if(s.t==="total"){start=0;width=s.v;run=s.v}
+    else if(s.v<0){start=run+s.v;width=-s.v;run+=s.v}
+    else{start=run;width=s.v;run+=s.v}
+    const row=document.createElement("div");row.className="wf-row";
+    row.innerHTML=`<span${s.t==="total"?' style="font-weight:600"':''}>${s.l}</span>
+      <div class="wf-track"><div class="wf-bar ${s.t}" style="left:${start/max*100}%;width:${width/max*100}%"></div></div>
+      <span class="amt">${s.v<0?"−":(s.t==="plus"?"+":"")}${inr(Math.abs(s.v))}</span>`;
+    el.appendChild(row);
+  });
+})();
+
+/* line charts */
+function lineChart(id,opt){
+  const el=document.getElementById(id),W=900,H=300,m={t:20,r:70,b:34,l:64};
+  const n=opt.labels.length,x=i=>m.l+i*(W-m.l-m.r)/(n-1);
+  const y=v=>H-m.b-(v-opt.min)/(opt.max-opt.min)*(H-m.t-m.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria}">`;
+  opt.ticks.forEach(t=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" class="c-grid"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" class="c-axis">${lakh(t)}</text>`});
+  opt.labels.forEach((l,i)=>{s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" class="c-axis">${l}</text>`});
+  opt.series.forEach(se=>{
+    const pts=se.data.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+    if(se.area)s+=`<polygon points="${x(0)},${y(opt.min)} ${pts} ${x(n-1)},${y(opt.min)}" class="c-area"/>`;
+    s+=`<polyline points="${pts}" class="${se.cls}"/>`;
+    const last=se.data[n-1];
+    s+=`<circle cx="${x(n-1)}" cy="${y(last)}" r="4.5" class="${se.dot}"/><text x="${x(n-1)+8}" y="${y(last)+4+(se.dy||0)}" class="c-ann">${lakh(last)}</text>`;
+  });
+  (opt.notes||[]).forEach(a=>{s+=`<circle cx="${x(a.i)}" cy="${y(a.v)}" r="5" class="c-dot1"/><text x="${x(a.i)+(a.dx||0)}" y="${y(a.v)+(a.dy||-12)}" text-anchor="middle" class="c-ann">${a.text}</text>`});
+  s+=`<line id="${id}-h" class="c-hover" y1="${m.t}" y2="${H-m.b}" x1="0" x2="0" visibility="hidden"/>`;
+  s+=`<rect x="${m.l-20}" y="0" width="${W-m.l-m.r+40}" height="${H}" fill="transparent" id="${id}-hit"/></svg>`;
+  el.innerHTML=s;
+  const tip=document.createElement("div");tip.className="tip";tip.hidden=true;el.appendChild(tip);
+  const svg=el.querySelector("svg"),hl=document.getElementById(id+"-h");
+  function show(evt){
+    const r=svg.getBoundingClientRect(),px=(evt.clientX-r.left)/r.width*W;
+    let i=Math.round((px-m.l)/((W-m.l-m.r)/(n-1)));i=Math.max(0,Math.min(n-1,i));
+    hl.setAttribute("x1",x(i));hl.setAttribute("x2",x(i));hl.setAttribute("visibility","visible");
+    tip.innerHTML=`<b>${opt.labels[i]}</b><br>`+opt.series.map(se=>`${se.name}: ${inr(se.data[i])}`).join("<br>");
+    tip.style.left=(x(i)/W*r.width)+"px";tip.style.top=(Math.min(...opt.series.map(se=>y(se.data[i])))/H*r.height)+"px";tip.hidden=false;
+  }
+  svg.addEventListener("pointermove",show);
+  svg.addEventListener("pointerleave",()=>{tip.hidden=true;hl.setAttribute("visibility","hidden")});
+}
+const months=["M1","M2","M3","M4","M5","M6","M7","M8","M9","M10","M11","M12"];
+lineChart("chartA",{labels:months,min:0,max:350000,ticks:[0,100000,200000,300000],
+  aria:"Line chart: monthly contribution rises from 0.2 lakh in month 1 to 3.0 lakh in month 12, crossing flat fixed costs of 2.25 lakh in month 11",
+  series:[
+    {name:"Contribution",data:[21401,26751,33439,50788,63486,79357,99196,123995,154993,193743,242178,302723],cls:"c-line1",dot:"c-dot1"},
+    {name:"Fixed costs",data:Array(12).fill(225000),cls:"c-line2",dot:"c-dot2"}
+  ],
+  notes:[{i:10,v:242178,text:"Profitable from M11",dx:-60,dy:-14}]});
+lineChart("chartB",{labels:["Setup",...months],min:0,max:4000000,ticks:[0,1000000,2000000,3000000,4000000],
+  aria:"Line chart: cash in bank falls from 34.7 lakh after setup to a low of 20.7 lakh in month 10, ending at 21.6 lakh in month 12",
+  series:[{name:"Cash in bank",data:[3470000,3266401,3068152,2876591,2702379,2540865,2395222,2269418,2168413,2098406,2067149,2084327,2162050],cls:"c-line1",dot:"c-dot1",area:true,dy:-10}],
+  notes:[{i:10,v:2067149,text:"Lowest: ₹20.7L",dy:24}]});
+</script>

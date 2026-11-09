@@ -1,0 +1,542 @@
+<title>Be On Trip CRM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky header with view tabs; each view is a grid of panels. Admin = summary first, then detail. */
+:root{
+  --bg:#EEF3F1; --panel:#FFFFFF; --ink:#10211F; --muted:#55645F; --line:#D3DDD9; --soft:#E3ECE9;
+  --peacock:#0C6660; --marigold:#E39B12; --deep:#0E2A28;
+  --c-hotel:#0C6660; --c-stay:#E39B12; --c-cab:#3E7CB1; --c-act:#9A5FA8;
+  --good:#1F7A3A; --good-bg:#E4F2E7; --warn:#8A5A00; --warn-bg:#FCEFD3; --bad:#B4322E; --bad-bg:#FBE6E4; --info-bg:#DCEDEA;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Hind","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1514; --panel:#13201E; --ink:#E7EFEC; --muted:#9BABA6; --line:#26403B; --soft:#1A2D2A;
+  --peacock:#4FC1B5; --marigold:#F2B23A; --deep:#E7EFEC;
+  --c-hotel:#4FC1B5; --c-stay:#F2B23A; --c-cab:#7DB3E0; --c-act:#C99AD4;
+  --good:#6CCB86; --good-bg:#16301E; --warn:#F2C46A; --warn-bg:#36290F; --bad:#F08A84; --bad-bg:#3A1A18; --info-bg:#173A36; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0B1514; --panel:#13201E; --ink:#E7EFEC; --muted:#9BABA6; --line:#26403B; --soft:#1A2D2A;
+  --peacock:#4FC1B5; --marigold:#F2B23A; --deep:#E7EFEC;
+  --c-hotel:#4FC1B5; --c-stay:#F2B23A; --c-cab:#7DB3E0; --c-act:#C99AD4;
+  --good:#6CCB86; --good-bg:#16301E; --warn:#F2C46A; --warn-bg:#36290F; --bad:#F08A84; --bad-bg:#3A1A18; --info-bg:#173A36; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:22px} h3{font-size:16px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand b{color:var(--marigold);font-weight:800}
+.brand small{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0}
+nav.tabs a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;padding:8px 14px;border-radius:999px}
+nav.tabs a[aria-current="page"]{background:var(--peacock);color:var(--panel)}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]:hover{color:var(--panel)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:var(--panel);font-size:12px;text-align:center;margin-left:4px}
+main{padding-block:20px 48px}
+.view{display:grid;gap:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.head p{color:var(--muted)}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sample{font-family:var(--mono);font-size:11px;background:var(--warn-bg);color:var(--warn);padding:3px 8px;border-radius:6px}
+.live{font-family:var(--mono);font-size:11px;background:var(--good-bg);color:var(--good);padding:3px 8px;border-radius:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;display:grid;gap:12px;align-content:start}
+.panel .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kpi .v{font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;color:var(--muted)}
+.up{color:var(--good)} .down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:960px){.grid2,.grid3{grid-template-columns:1fr}}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:top;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+.num{text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-new{background:var(--info-bg);color:var(--peacock)}
+.p-prog{background:var(--warn-bg);color:var(--warn)}
+.p-wait{background:var(--soft);color:var(--muted)}
+.p-done{background:var(--good-bg);color:var(--good)}
+.p-bad{background:var(--bad-bg);color:var(--bad)}
+.pri{font-family:var(--mono);font-size:12px;font-weight:500;padding:2px 7px;border-radius:6px}
+.P1{background:var(--bad);color:var(--panel)} .P2{background:var(--warn-bg);color:var(--warn)} .P3{background:var(--soft);color:var(--muted)}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.list li .t{flex:1;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--peacock);color:var(--panel);min-height:40px}
+.btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.gold{background:var(--marigold);color:#1B1405}
+.btn.danger{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.form .full{grid-column:1/-1}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+textarea{min-height:76px;resize:vertical}
+.err{color:var(--bad);font-size:13px}
+.ok{color:var(--good);font-size:13px;font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters select,.filters input{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel);min-width:0}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.count{border-radius:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line)}
+.count .v{font-family:var(--display);font-weight:800;font-size:22px}
+.drawer{border:2px solid var(--peacock)}
+.notes{display:grid;gap:6px}
+.note{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px}
+.note small{color:var(--muted)}
+.empty{color:var(--muted);padding:14px;border:1.5px dashed var(--line);border-radius:12px;text-align:center;display:grid;gap:10px;justify-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.funnel{display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;font-size:14px}
+.fbar{height:18px;border-radius:5px;background:var(--peacock)}
+.prof{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:52px;height:52px;border-radius:14px;background:var(--peacock);color:var(--panel);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:20px;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.cal div{border-radius:8px;padding:6px 0;border:1px solid var(--line)}
+.cal .b{background:var(--peacock);color:var(--panel);border-color:var(--peacock)}
+.cal .d{background:var(--warn-bg);color:var(--warn);border-color:var(--marigold)}
+.statusbar{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="brand">be<b>on</b>trip <small>CRM</small></div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#admin" data-v="admin">Admin overview</a>
+      <a href="#support" data-v="support">Support &amp; bugs <span class="badge" id="tabBadge" hidden>0</span></a>
+      <a href="#lister" data-v="lister">Lister view</a>
+      <a href="#traveller" data-v="traveller">Traveller view</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ADMIN -->
+<section class="view" id="v-admin" hidden>
+  <div class="head">
+    <div><h2>Today across Be On Trip</h2><p>Sun 8 Nov 2026 · Goa, Bengaluru, Jaipur</p></div>
+    <span class="sample">Sample figures · live once the platform is connected</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Bookings today</span><span class="v">38</span><span class="d"><span class="up">▲ 12%</span> vs last Sunday</span></div>
+    <div class="kpi"><span class="label">Booking value today</span><span class="v">₹1.46L</span><span class="d">avg ₹3,840 per booking</span></div>
+    <div class="kpi"><span class="label">Our income today</span><span class="v">₹18,700</span><span class="d">take rate 12.8%</span></div>
+    <div class="kpi"><span class="label">Live listers</span><span class="v">142</span><span class="d">9 waiting for KYC review</span></div>
+    <div class="kpi"><span class="label">Open tickets</span><span class="v" id="kOpen">–</span><span class="d" id="kOpenD">from the support tracker</span></div>
+    <div class="kpi"><span class="label">Payouts due Mon</span><span class="v">₹6.2L</span><span class="d">118 businesses</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><h3>Bookings, last 14 days</h3><div class="legend"><span><i style="background:var(--c-hotel)"></i>Hotels</span><span><i style="background:var(--c-stay)"></i>Stays</span><span><i style="background:var(--c-cab)"></i>Cabs</span><span><i style="background:var(--c-act)"></i>Activities</span></div></div>
+      <div id="chart"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Needs attention</h3><span class="label">queues</span></div>
+      <ul class="list" id="attention"></ul>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel">
+      <div class="ph"><h3>Today's funnel</h3><span class="label">website + app + WhatsApp</span></div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Support right now</h3><span class="live">Live</span></div>
+      <div class="counts" id="adminTickets"></div>
+      <a class="btn alt" href="#support">Open support &amp; bugs</a>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Loophole guards today</h3><span class="label">automatic checks</span></div>
+      <ul class="list" id="guards"></ul>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><h3>Activity feed</h3><span class="label">latest first</span></div>
+      <div class="tbl"><table><thead><tr><th>Time</th><th>What happened</th><th>Who</th><th>Area</th></tr></thead><tbody id="feed"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>By category, this month</h3></div>
+      <div class="tbl"><table><thead><tr><th>Category</th><th class="num">Bookings</th><th class="num">Value</th><th class="num">Listers</th></tr></thead><tbody id="cats"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section class="view" id="v-support" hidden>
+  <div class="head">
+    <div><h2>Support &amp; bugs</h2><p>Every customer problem, business problem and bug in one list. Saved and shared with your team.</p></div>
+    <span class="live" id="liveTag">Connecting…</span>
+  </div>
+  <p class="statusbar" id="dbStatus"></p>
+  <div class="counts" id="supCounts"></div>
+
+  <details class="panel" id="newBox">
+    <summary>+ New ticket</summary>
+    <form class="form" id="tForm" novalidate>
+      <div class="field full"><label for="t-title">Title</label><input id="t-title" maxlength="140" placeholder="e.g. Reveal screen shows blank hotel name on Android"></div>
+      <div class="field"><label for="t-type">Type</label><select id="t-type"></select></div>
+      <div class="field"><label for="t-pri">Priority</label><select id="t-pri"><option value="P1">P1 · urgent (fix in 4 h)</option><option value="P2" selected>P2 · normal (24 h)</option><option value="P3">P3 · low (3 days)</option></select></div>
+      <div class="field"><label for="t-src">Raised by</label><select id="t-src"><option>Traveller</option><option>Lister</option><option>Support team</option><option>Internal QA</option></select></div>
+      <div class="field"><label for="t-area">Where</label><select id="t-area"><option>Website</option><option>App</option><option>WhatsApp bot</option><option>Business portal</option><option>Payments</option><option>At the property</option><option>Admin panel</option></select></div>
+      <div class="field"><label for="t-ref">Booking ref (optional)</label><input id="t-ref" placeholder="BOT-482130"></div>
+      <div class="field"><label for="t-who">Customer or business name (optional)</label><input id="t-who" placeholder="e.g. Casa Mango Villas"></div>
+      <div class="field"><label for="t-asg">Assigned to (optional)</label><input id="t-asg" placeholder="e.g. Priya (support)"></div>
+      <div class="field full"><label for="t-desc">What happened, and steps to repeat it</label><textarea id="t-desc"></textarea></div>
+      <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit" id="t-save">Save ticket</button><span id="t-msg"></span></div>
+    </form>
+  </details>
+
+  <div class="panel">
+    <div class="filters">
+      <label class="label" for="f-status">Show</label>
+      <select id="f-status"><option value="open">Open (not resolved)</option><option value="all">All</option><option>New</option><option>In progress</option><option>Waiting</option><option>Resolved</option></select>
+      <select id="f-type" aria-label="Type"><option value="all">All types</option></select>
+      <select id="f-pri" aria-label="Priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select>
+      <select id="f-src" aria-label="Raised by"><option value="all">Anyone</option><option>Traveller</option><option>Lister</option><option>Support team</option><option>Internal QA</option></select>
+      <input id="f-q" type="search" placeholder="Search title, ref, name" aria-label="Search tickets">
+    </div>
+    <div class="tbl"><table><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Pri</th><th>Status</th><th>Raised by</th><th>Age</th><th>Assigned</th></tr></thead><tbody id="tRows"></tbody></table></div>
+    <div id="tEmpty"></div>
+  </div>
+  <div id="drawer"></div>
+</section>
+
+<!-- LISTER -->
+<section class="view" id="v-lister" hidden>
+  <div class="head">
+    <div><h2>Lister view</h2><p>What a business sees in its Be On Trip dashboard.</p></div>
+    <div class="filters"><label class="label" for="l-pick">Business</label><select id="l-pick"></select><span class="sample">Sample business</span></div>
+  </div>
+  <div class="panel"><div class="prof" id="l-prof"></div></div>
+  <div class="kpis" id="l-kpis"></div>
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h3>Bookings and requests</h3></div><div class="tbl"><table><thead><tr><th>Ref</th><th>Dates</th><th>Guest</th><th>Sold as</th><th class="num">You get</th><th>Status</th></tr></thead><tbody id="l-book"></tbody></table></div></div>
+    <div class="panel"><div class="ph"><h3>Next 7 days</h3><span class="label">teal booked · amber on deal</span></div><div class="cal" id="l-cal"></div><div class="ph"><h3>Fill-my-empty rule</h3></div><ul class="list" id="l-rule"></ul></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h3>This business's tickets</h3><span class="live">Live</span></div><div class="tbl"><table><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Age</th></tr></thead><tbody id="l-tix"></tbody></table></div><div id="l-tixEmpty"></div></div>
+    <div class="panel"><div class="ph"><h3>Raise a problem</h3><span class="label">as this business</span></div>
+      <form class="form" id="lForm" novalidate>
+        <div class="field full"><label for="l-title">What's wrong?</label><input id="l-title" maxlength="140" placeholder="e.g. Payout for last week not received"></div>
+        <div class="field"><label for="l-type">Type</label><select id="l-type"></select></div>
+        <div class="field"><label for="l-ref">Booking ref (optional)</label><input id="l-ref"></div>
+        <div class="field full"><label for="l-desc">Details</label><textarea id="l-desc"></textarea></div>
+        <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Send to support</button><span id="l-msg"></span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- TRAVELLER -->
+<section class="view" id="v-traveller" hidden>
+  <div class="head">
+    <div><h2>Traveller view</h2><p>What a customer sees in their account, and what support sees about them.</p></div>
+    <div class="filters"><label class="label" for="tr-pick">Traveller</label><select id="tr-pick"></select><span class="sample">Sample traveller</span></div>
+  </div>
+  <div class="panel"><div class="prof" id="tr-prof"></div></div>
+  <div class="kpis" id="tr-kpis"></div>
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h3>Trips</h3></div><div class="tbl"><table><thead><tr><th>Ref</th><th>What</th><th>Dates</th><th class="num">Paid</th><th>Status</th></tr></thead><tbody id="tr-trips"></tbody></table></div></div>
+    <div class="panel"><div class="ph"><h3>Deal Watch</h3></div><ul class="list" id="tr-watch"></ul></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h3>This traveller's tickets</h3><span class="live">Live</span></div><div class="tbl"><table><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Age</th></tr></thead><tbody id="tr-tix"></tbody></table></div><div id="tr-tixEmpty"></div></div>
+    <div class="panel"><div class="ph"><h3>Report a problem</h3><span class="label">as this traveller</span></div>
+      <form class="form" id="trForm" novalidate>
+        <div class="field full"><label for="tr-title">What went wrong?</label><input id="tr-title" maxlength="140" placeholder="e.g. Room has no AC, deal said AC"></div>
+        <div class="field"><label for="tr-type">Type</label><select id="tr-type"></select></div>
+        <div class="field"><label for="tr-ref">Booking ref</label><select id="tr-ref"></select></div>
+        <div class="field full"><label for="tr-desc">Details (add photo links if any)</label><textarea id="tr-desc"></textarea></div>
+        <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Send to support</button><span id="tr-msg"></span></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const TYPES=["Bug","Booking problem","Payment or refund","Property not as described","Listing or KYC","Payout","Safety","Feature request"];
+const STATUS=["New","In progress","Waiting","Resolved"];
+const SLA={P1:4,P2:24,P3:72};
+
+/* ---------- routing ---------- */
+const VIEWS=["admin","support","lister","traveller"];
+function route(){
+  let v=(location.hash||"#admin").slice(1); if(!VIEWS.includes(v)) v="admin";
+  VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
+}
+addEventListener("hashchange",route); route();
+
+/* ---------- sample platform data (marked as sample in the UI) ---------- */
+const days=["26 Oct","27","28","29","30","31","1 Nov","2","3","4","5","6","7","8"];
+const series=[[14,3,4,2],[16,4,5,1],[15,3,6,2],[18,5,4,3],[22,6,7,3],[25,8,6,5],[21,7,5,4],[17,4,5,2],[16,4,4,2],[19,5,6,3],[20,6,5,3],[24,7,8,4],[27,9,7,5],[22,7,6,3]];
+function drawChart(){
+  const W=720,H=240,L=34,B=24,T=10,max=Math.max(...series.map(s=>s.reduce((a,b)=>a+b,0)));
+  const top=Math.ceil(max/10)*10, bw=(W-L-10)/series.length, y=v=>T+(H-T-B)*(1-v/top);
+  const cols=["var(--c-hotel)","var(--c-stay)","var(--c-cab)","var(--c-act)"], names=["Hotels","Stays","Cabs","Activities"];
+  let g="";
+  for(let t=0;t<=top;t+=10){g+=`<line x1="${L}" x2="${W-6}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${t}</text>`}
+  series.forEach((s,i)=>{let acc=0;const x=L+i*bw+bw*0.15,w=bw*0.7;
+    s.forEach((v,k)=>{const y1=y(acc+v),h=y(acc)-y1;g+=`<rect x="${x}" y="${y1}" width="${w}" height="${h}" fill="${cols[k]}"><title>${days[i]}: ${names[k]} ${v}</title></rect>`;acc+=v});
+    g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${days[i]}</text>`;
+    if(i===series.length-1) g+=`<text x="${x+w/2}" y="${y(acc)-5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${acc}</text>`;
+  });
+  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Bookings per day for the last 14 days, by category">${g}</svg>`;
+}
+drawChart();
+$("attention").innerHTML=[
+ ["var(--bad)","3 cab permits expire this week","Goa Coast Cabs, Konkan Wheels, Panjim Tours: listings pause automatically"],
+ ["var(--marigold)","9 businesses waiting for KYC review","Oldest waiting 31 hours, target 48 hours"],
+ ["var(--marigold)","14 photos waiting for review","4 flagged for logos or text"],
+ ["var(--marigold)","2 deposit claims to decide","Villa hosts, due in 3 working days"],
+ ["var(--peacock)","TBO sandbox: 2 failed bookings retried","Both refunded automatically"]
+].map(([c,a,b])=>`<li><span class="dot" style="background:${c}"></span><div class="t"><b>${a}</b><br><span style="color:var(--muted);font-size:13px">${b}</span></div></li>`).join("");
+const fun=[["Searches",4210],["Deal views",1680],["Checkout started",212],["Paid",38]];
+$("funnel").innerHTML=fun.map(([n,v],i)=>`<div class="frow"><span>${n}</span><div class="fbar" style="width:${Math.max(4,v/fun[0][1]*100)}%;opacity:${1-i*0.18}"></div><span class="num">${v.toLocaleString("en-IN")}</span></div>`).join("")+`<p style="font-size:13px;color:var(--muted)">Search to paid: ${(38/4210*100).toFixed(1)}%</p>`;
+$("guards").innerHTML=[
+ ["2 deals blocked","Real saving under 20% against the public price"],
+ ["1 traveller hit the cancel limit","2 free cancellations used in 90 days"],
+ ["1 referral blocked","Same UPI ID as the referrer"],
+ ["0 problem swaps without a reason","Every swap had a photo"]
+].map(([a,b])=>`<li><span class="dot" style="background:var(--peacock)"></span><div class="t"><b>${a}</b><br><span style="color:var(--muted);font-size:13px">${b}</span></div></li>`).join("");
+$("feed").innerHTML=[
+ ["14:52","Booking BOT-482130 paid · secret hotel, Candolim","Traveller","Hotels"],
+ ["14:47","Deal Watch alert sent to 63 travellers","System","Deals"],
+ ["14:31","KYC submitted · Konkan Scuba Co.","Lister","Activities"],
+ ["14:20","Refund ₹3,150 · hotel refused check-in (guarantee)","Support","Hotels"],
+ ["13:58","Empty-return trip listed · Goa → Pune","Goa Coast Cabs","Cabs"],
+ ["13:41","Fill-my-empty: 12 villa nights moved to secret deals","System","Stays"],
+ ["13:05","Payout statements generated for 118 businesses","Finance","Payouts"]
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+$("cats").innerHTML=[["Hotels",612,2350000,64],["Stays",141,1810000,38],["Cabs",158,520000,27],["Activities",94,230000,13]]
+ .map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${inr(r[2])}</td><td class="num">${r[3]}</td></tr>`).join("");
+
+/* ---------- lister & traveller sample data ---------- */
+const LISTERS=[
+ {name:"Casa Mango Villas",type:"Villa host · Assagao, Goa",init:"CM",plan:"Grow plan",kpi:[["Empty nights filled, 30 days","27"],["Extra income, 30 days","₹2.14L"],["Rating","4.7 ★"],["Next payout · Mon","₹48,300"]],
+  book:[["BOT-48213","12–14 Nov","Rhea S.","Secret deal",17226,"Request · 1 h 42 m"],["BOT-48102","8–9 Nov","Arjun M.","Open listing",10875,"Checked in"],["BOT-47990","20–22 Nov","Family of 6","Open listing",21750,"Confirmed"]],
+  cal:["b","b","d","d","b","b",""],rule:["7 days before: −10% · open listing","3 days before: −15% · Deal badge","1 day before: −25% · secret deal","Same day: floor ₹6,500 + WhatsApp alert"]},
+ {name:"Sea Lantern Resort",type:"4★ hotel · Candolim, Goa",init:"SL",plan:"Free plan",kpi:[["Empty rooms filled, 30 days","118"],["Extra income, 30 days","₹3.62L"],["Rating","4.4 ★"],["Next payout · Mon","₹96,800"]],
+  book:[["BOT-482130","Tonight","Aditi K.","Secret deal",2740,"Confirmed"],["BOT-482044","Tonight","Varun P.","Secret deal",2740,"Confirmed"],["BOT-481870","13 Nov","Neha & Sam","Secret deal",2910,"Confirmed"]],
+  cal:["b","b","b","d","b","b","b"],rule:["3 days before: −15%","1 day before: −30% · secret deal","Never below ₹2,400"]},
+ {name:"Goa Coast Cabs",type:"Cab operator · 14 cars",init:"GC",plan:"Free plan",kpi:[["Empty returns sold, 30 days","41"],["Extra income, 30 days","₹1.38L"],["Rating","4.5 ★"],["Next payout · Mon","₹31,200"]],
+  book:[["BOT-482201","Fri 7:00 am","Goa → Pune","Empty return",3393,"Driver to assign"],["BOT-482150","Today 18:30","Mopa → Candolim","Airport",1435,"Driver assigned"]],
+  cal:["b","","b","d","b","d",""],rule:["24 h before departure: −30%","6 h before: −45% · floor ₹3,200"]},
+ {name:"Konkan Scuba Co.",type:"Activity operator · Grande Island",init:"KS",plan:"KYC in review",kpi:[["Slots filled, 30 days","—"],["Extra income, 30 days","—"],["Rating","New"],["Status","Waiting for KYC"]],
+  book:[],cal:["","","","","","",""],rule:["Morning of slot: −35% · flash deal"]}
+];
+const TRAVELLERS=[
+ {name:"Aditi Kulkarni",init:"AK",city:"Pune",member:"Member since Dec 2026",kpi:[["Trips booked","4"],["Saved so far","₹9,840"],["Trip credit","₹240"],["Free cancels used, 90 days","1 of 2"]],
+  trips:[["BOT-482130","Secret hotel, Candolim","Tonight, 1 night",3150,"Revealed"],["BOT-480122","Airport cab, Mopa","8 Nov",1190,"Completed"],["BOT-471003","Secret hotel, Jaipur","12 Oct",2890,"Completed"]],
+  watch:[["Goa hotel, any weekend","Under ₹3,500 · on · last alert today 14:47"],["Pool villa near Lonavala","12–14 Mar · under ₹12,000 · on"]]},
+ {name:"Rohan Mehta",init:"RM",city:"Bengaluru",member:"New traveller",kpi:[["Trips booked","1"],["Saved so far","₹2,710"],["Trip credit","₹0"],["Free cancels used, 90 days","2 of 2"]],
+  trips:[["BOT-479901","Secret hotel, Indiranagar","20 Nov, 2 nights",6960,"Confirmed"],["BOT-479640","Secret hotel, Koramangala","Cancelled",0,"Cancelled free"],["BOT-479512","Secret hotel, Koramangala","Cancelled",0,"Cancelled free"]],
+  watch:[["Coorg homestay","Any weekend · under ₹5,000 · on"]]}
+];
+const fill=(sel,arr)=>{$(sel).innerHTML=arr.map((x,i)=>`<option value="${i}">${esc(x.name??x)}</option>`).join("")};
+fill("l-pick",LISTERS); fill("tr-pick",TRAVELLERS);
+["t-type","l-type","tr-type"].forEach(id=>$(id).innerHTML=TYPES.map(t=>`<option>${t}</option>`).join(""));
+$("f-type").innerHTML+=TYPES.map(t=>`<option>${t}</option>`).join("");
+$("l-type").value="Payout"; $("tr-type").value="Property not as described";
+function renderLister(){
+  const L=LISTERS[+$("l-pick").value];
+  $("l-prof").innerHTML=`<div class="avatar">${L.init}</div><div><h3 style="font-size:20px">${esc(L.name)}</h3><p style="color:var(--muted)">${esc(L.type)} · ${esc(L.plan)}</p></div>`;
+  $("l-kpis").innerHTML=L.kpi.map(([a,b])=>`<div class="kpi"><span class="label">${a}</span><span class="v">${b}</span></div>`).join("");
+  $("l-book").innerHTML=L.book.length?L.book.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="num">${inr(r[4])}</td><td><span class="pill ${/Request|assign/.test(r[5])?"p-prog":"p-done"}">${r[5]}</span></td></tr>`).join(""):`<tr><td colspan="6" style="color:var(--muted)">No bookings until KYC is approved.</td></tr>`;
+  const dn=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  $("l-cal").innerHTML=L.cal.map((c,i)=>`<div class="${c}">${dn[i]}<br><b>${9+i}</b></div>`).join("");
+  $("l-rule").innerHTML=L.rule.map(r=>`<li><span class="dot" style="background:var(--marigold)"></span><div class="t">${r}</div></li>`).join("");
+  renderSideTickets();
+}
+function renderTraveller(){
+  const T=TRAVELLERS[+$("tr-pick").value];
+  $("tr-prof").innerHTML=`<div class="avatar" style="background:var(--marigold);color:#1B1405">${T.init}</div><div><h3 style="font-size:20px">${esc(T.name)}</h3><p style="color:var(--muted)">${esc(T.city)} · ${esc(T.member)}</p></div>`;
+  $("tr-kpis").innerHTML=T.kpi.map(([a,b])=>`<div class="kpi"><span class="label">${a}</span><span class="v">${b}</span></div>`).join("");
+  $("tr-trips").innerHTML=T.trips.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]?inr(r[3]):"—"}</td><td><span class="pill ${/Cancel/.test(r[4])?"p-wait":"p-done"}">${r[4]}</span></td></tr>`).join("");
+  $("tr-watch").innerHTML=T.watch.map(([a,b])=>`<li><span class="dot" style="background:var(--peacock)"></span><div class="t"><b>${a}</b><br><span style="color:var(--muted);font-size:13px">${b}</span></div></li>`).join("");
+  $("tr-ref").innerHTML=T.trips.map(r=>`<option>${r[0]}</option>`).join("")+`<option value="">No booking</option>`;
+  renderSideTickets();
+}
+$("l-pick").addEventListener("change",renderLister);
+$("tr-pick").addEventListener("change",renderTraveller);
+
+/* ---------- tickets (live, db) ---------- */
+let db=null, user=null, myId=null, canWrite=null, canEdit=false, tickets=[], loaded=false, openId=null, names={};
+const shortId=id=>"BT-"+id.slice(-5).toUpperCase();
+const ageH=t=>(Date.now()-Date.parse(t))/36e5;
+const ageTxt=t=>{const h=ageH(t);return h<1?Math.max(1,Math.round(h*60))+" min":h<48?Math.round(h)+" h":Math.round(h/24)+" d"};
+const overdue=t=>t.status!=="Resolved"&&ageH(t.createdAt)>(SLA[t.priority]||24);
+const stCls={"New":"p-new","In progress":"p-prog","Waiting":"p-wait","Resolved":"p-done"};
+function statusPill(t){return `<span class="pill ${stCls[t.status]||"p-new"}">${esc(t.status)}</span>${overdue(t)?' <span class="pill p-bad">Overdue</span>':""}`}
+
+function renderTickets(){
+  const open=tickets.filter(t=>t.status!=="Resolved");
+  const b=$("tabBadge"); b.textContent=open.length; b.hidden=!open.length;
+  $("kOpen").textContent=loaded?open.length:"–";
+  $("kOpenD").textContent=loaded?`${open.filter(t=>t.priority==="P1").length} urgent · ${open.filter(overdue).length} overdue`:"from the support tracker";
+  const cnt=[["New",tickets.filter(t=>t.status==="New").length],["In progress",tickets.filter(t=>t.status==="In progress").length],["Waiting",tickets.filter(t=>t.status==="Waiting").length],["Overdue",open.filter(overdue).length],["Open bugs",open.filter(t=>t.type==="Bug").length]];
+  const cHtml=cnt.map(([a,v])=>`<div class="count"><span class="label">${a}</span><div class="v" style="${a==="Overdue"&&v?"color:var(--bad)":""}">${loaded?v:"–"}</div></div>`).join("");
+  $("supCounts").innerHTML=cHtml; $("adminTickets").innerHTML=cHtml;
+
+  const fs=$("f-status").value,ft=$("f-type").value,fp=$("f-pri").value,fsrc=$("f-src").value,q=$("f-q").value.trim().toLowerCase();
+  const rows=tickets.filter(t=>(fs==="all"||(fs==="open"?t.status!=="Resolved":t.status===fs))&&(ft==="all"||t.type===ft)&&(fp==="all"||t.priority===fp)&&(fsrc==="all"||t.source===fsrc)&&(!q||[t.title,t.bookingRef,t.who,shortId(t.id)].join(" ").toLowerCase().includes(q)))
+   .sort((a,b)=>(a.status==="Resolved")-(b.status==="Resolved")||a.priority.localeCompare(b.priority)||Date.parse(b.createdAt)-Date.parse(a.createdAt));
+  $("tRows").innerHTML=rows.map(t=>`<tr class="click" data-id="${esc(t.id)}" tabindex="0"><td style="font-family:var(--mono);font-size:12px">${shortId(t.id)}</td><td>${esc(t.title)}${t.example?' <span class="sample">example</span>':""}${t.who?`<br><span style="color:var(--muted);font-size:13px">${esc(t.who)}${t.bookingRef?" · "+esc(t.bookingRef):""}</span>`:""}</td><td>${esc(t.type)}</td><td><span class="pri ${esc(t.priority)}">${esc(t.priority)}</span></td><td>${statusPill(t)}</td><td>${esc(t.source)}</td><td>${ageTxt(t.createdAt)}</td><td>${esc(t.assignee||"—")}</td></tr>`).join("");
+  let empty="";
+  if(!db&&loaded) empty=`<div class="empty">Tickets are saved in the shared database, which isn't available in this view. Open the page signed in to claude.ai to see and add tickets.</div>`;
+  else if(!loaded) empty=`<div class="empty">Loading tickets…</div>`;
+  else if(!tickets.length) empty=`<div class="empty"><b>No tickets yet.</b><span>Add the first one with “+ New ticket”, or from the Lister and Traveller views.</span>${canWrite!==false?'<button class="btn alt" id="seedBtn" type="button">Add 5 example tickets</button>':""}</div>`;
+  else if(!rows.length) empty=`<div class="empty">No tickets match these filters.</div>`;
+  $("tEmpty").innerHTML=empty;
+  const sb=$("seedBtn"); if(sb) sb.onclick=seedExamples;
+  renderDrawer(); renderSideTickets();
+}
+function renderSideTickets(){
+  const L=LISTERS[+$("l-pick").value], T=TRAVELLERS[+$("tr-pick").value];
+  const side=(list,body,emptyEl)=>{
+    $(body).innerHTML=list.map(t=>`<tr class="click" data-id="${esc(t.id)}" tabindex="0"><td style="font-family:var(--mono);font-size:12px">${shortId(t.id)}</td><td>${esc(t.title)}</td><td>${statusPill(t)}</td><td>${ageTxt(t.createdAt)}</td></tr>`).join("");
+    $(emptyEl).innerHTML=list.length?"":`<div class="empty">${loaded?"No tickets for this one yet.":"Loading…"}</div>`;
+  };
+  side(tickets.filter(t=>t.who===L.name),"l-tix","l-tixEmpty");
+  side(tickets.filter(t=>t.who===T.name),"tr-tix","tr-tixEmpty");
+}
+["f-status","f-type","f-pri","f-src"].forEach(id=>$(id).addEventListener("change",renderTickets));
+$("f-q").addEventListener("input",renderTickets);
+function openTicket(id){openId=id;location.hash!=="#support"?(location.hash="#support"):0;renderDrawer();setTimeout(()=>$("drawer").scrollIntoView({behavior:"smooth",block:"start"}),50)}
+document.addEventListener("click",e=>{const tr=e.target.closest("tr.click");if(tr)openTicket(tr.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest&&e.target.closest("tr.click");if(tr)openTicket(tr.dataset.id)}});
+
+async function resolveNames(ids){
+  if(!user||!user.profiles) return;
+  const need=ids.filter(i=>i&&!(i in names)); if(!need.length) return;
+  try{const ps=await user.profiles(need);need.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||"Someone");renderDrawer()}catch(e){}
+}
+function renderDrawer(){
+  const t=tickets.find(x=>x.id===openId);
+  if(!t){$("drawer").innerHTML="";return}
+  const ro=canWrite===false;
+  const ids=[t.createdBy,...(t.notes||[]).map(n=>n.by)];resolveNames(ids);
+  const nm=i=>i?(names[i]||"…"):"Someone";
+  $("drawer").innerHTML=`<div class="panel drawer">
+   <div class="ph"><div><span class="label">${shortId(t.id)} · ${esc(t.type)} · raised by ${esc(t.source)}</span><h3 style="font-size:19px;margin-top:4px">${esc(t.title)}</h3></div><button class="btn alt" type="button" id="dClose">Close</button></div>
+   <p style="color:var(--muted);font-size:14px">Opened ${new Date(t.createdAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} by ${esc(nm(t.createdBy))} · ${esc(t.area||"")}${t.bookingRef?" · "+esc(t.bookingRef):""}${t.who?" · "+esc(t.who):""} · fix within ${SLA[t.priority]} h</p>
+   ${t.description?`<p style="white-space:pre-wrap">${esc(t.description)}</p>`:""}
+   <div class="form">
+    <div class="field"><label for="d-status">Status</label><select id="d-status" ${ro?"disabled":""}>${STATUS.map(s=>`<option ${s===t.status?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label for="d-pri">Priority</label><select id="d-pri" ${ro?"disabled":""}>${["P1","P2","P3"].map(s=>`<option ${s===t.priority?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label for="d-asg">Assigned to</label><input id="d-asg" value="${esc(t.assignee||"")}" ${ro?"disabled":""}></div>
+   </div>
+   <div class="notes">${(t.notes||[]).map(n=>`<div class="note">${esc(n.text)}<br><small>${esc(nm(n.by))} · ${new Date(n.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</small></div>`).join("")||'<p style="color:var(--muted);font-size:14px">No notes yet.</p>'}</div>
+   ${ro?'<p class="statusbar">You can view tickets but not change them.</p>':`<div class="field"><label for="d-note">Add a note</label><textarea id="d-note" placeholder="What you checked, what you told the customer, the fix…"></textarea></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="dSave">Save changes</button>${canEdit?'<button class="btn danger" type="button" id="dDel">Delete ticket</button>':""}<span id="dMsg"></span></div>`}
+  </div>`;
+  $("dClose").onclick=()=>{openId=null;renderDrawer()};
+  if(!ro){
+    $("dSave").onclick=async()=>{
+      const patch={status:$("d-status").value,priority:$("d-pri").value,assignee:$("d-asg").value.trim(),updatedAt:new Date().toISOString()};
+      const note=$("d-note").value.trim();
+      if(note) patch.notes=[...(t.notes||[]),{text:note,at:new Date().toISOString(),by:myId||""}];
+      if(patch.status==="Resolved"&&t.status!=="Resolved") patch.resolvedAt=patch.updatedAt;
+      $("dSave").disabled=true;
+      try{await db.collection("tickets").doc(t.id).update(patch);$("dMsg").innerHTML='<span class="ok">Saved</span>'}
+      catch(e){$("dMsg").innerHTML=`<span class="err">${e.code==="invalid_argument"?"You don't have permission to change tickets.":"Couldn't save. Try again."}</span>`;if(e.code==="invalid_argument")canWrite=false}
+      finally{const b=$("dSave");if(b)b.disabled=false}
+    };
+    const del=$("dDel");
+    if(del) del.onclick=()=>{
+      del.outerHTML='<span class="err">Delete for good?</span> <button class="btn danger" type="button" id="dDel2">Yes, delete</button> <button class="btn alt" type="button" id="dKeep">Keep</button>';
+      $("dKeep").onclick=renderDrawer;
+      $("dDel2").onclick=async()=>{try{await db.collection("tickets").doc(t.id).delete();openId=null;renderDrawer()}catch(e){$("dMsg").innerHTML='<span class="err">Couldn\'t delete.</span>'}};
+    };
+  }
+}
+async function createTicket(data,msgEl){
+  if(!db){msgEl.innerHTML='<span class="err">Saving needs the shared database. Open this page signed in to claude.ai.</span>';return false}
+  const now=new Date().toISOString();
+  try{await db.collection("tickets").add({status:"New",assignee:"",notes:[],createdAt:now,updatedAt:now,createdBy:myId||"",example:false,...data});msgEl.innerHTML='<span class="ok">Saved. Support can see it now.</span>';return true}
+  catch(e){msgEl.innerHTML=`<span class="err">${e.code==="invalid_argument"?"You don't have permission to add tickets.":e.code==="quota_exceeded"?"The ticket store is full. Delete old resolved tickets first.":"Couldn't save. Try again."}</span>`;return false}
+}
+$("tForm").addEventListener("submit",async e=>{
+  e.preventDefault();const title=$("t-title").value.trim();
+  if(!title){$("t-msg").innerHTML='<span class="err">Add a title first.</span>';$("t-title").focus();return}
+  const ok=await createTicket({title,type:$("t-type").value,priority:$("t-pri").value,source:$("t-src").value,area:$("t-area").value,bookingRef:$("t-ref").value.trim(),who:$("t-who").value.trim(),assignee:$("t-asg").value.trim(),description:$("t-desc").value.trim()},$("t-msg"));
+  if(ok){["t-title","t-ref","t-who","t-asg","t-desc"].forEach(i=>$(i).value="")}
+});
+$("t-title").addEventListener("input",()=>$("t-msg").innerHTML="");
+$("lForm").addEventListener("submit",async e=>{
+  e.preventDefault();const title=$("l-title").value.trim();
+  if(!title){$("l-msg").innerHTML='<span class="err">Say what\'s wrong first.</span>';$("l-title").focus();return}
+  const L=LISTERS[+$("l-pick").value];
+  const ok=await createTicket({title,type:$("l-type").value,priority:$("l-type").value==="Safety"?"P1":"P2",source:"Lister",area:"Business portal",bookingRef:$("l-ref").value.trim(),who:L.name,description:$("l-desc").value.trim()},$("l-msg"));
+  if(ok){["l-title","l-ref","l-desc"].forEach(i=>$(i).value="")}
+});
+$("l-title").addEventListener("input",()=>$("l-msg").innerHTML="");
+$("trForm").addEventListener("submit",async e=>{
+  e.preventDefault();const title=$("tr-title").value.trim();
+  if(!title){$("tr-msg").innerHTML='<span class="err">Say what went wrong first.</span>';$("tr-title").focus();return}
+  const T=TRAVELLERS[+$("tr-pick").value];const ty=$("tr-type").value;
+  const ok=await createTicket({title,type:ty,priority:ty==="Safety"||ty==="Property not as described"?"P1":"P2",source:"Traveller",area:"At the property",bookingRef:$("tr-ref").value,who:T.name,description:$("tr-desc").value.trim()},$("tr-msg"));
+  if(ok){["tr-title","tr-desc"].forEach(i=>$(i).value="")}
+});
+$("tr-title").addEventListener("input",()=>$("tr-msg").innerHTML="");
+
+async function seedExamples(){
+  const b=$("seedBtn");if(b)b.disabled=true;
+  const ago=h=>new Date(Date.now()-h*36e5).toISOString();
+  const ex=[
+   {title:"[Example] Reveal screen shows blank hotel name on Android app",type:"Bug",priority:"P1",source:"Internal QA",area:"App",bookingRef:"",who:"",description:"Steps: book any secret deal on Android 13, pay by UPI, return to app. Name field is empty until refresh.",createdAt:ago(3)},
+   {title:"[Example] Room has no AC, deal said AC",type:"Property not as described",priority:"P1",source:"Traveller",area:"At the property",bookingRef:"BOT-482130",who:"Aditi Kulkarni",description:"Guest sent photo of the room. Check with hotel; problem swap within the shortlist or refund.",createdAt:ago(1)},
+   {title:"[Example] Payout for last week not received",type:"Payout",priority:"P2",source:"Lister",area:"Business portal",bookingRef:"",who:"Casa Mango Villas",description:"Statement shows ₹48,300 sent Monday; host says not in bank. Check UTR.",createdAt:ago(30)},
+   {title:"[Example] WhatsApp bot replies in English to Hindi messages",type:"Bug",priority:"P3",source:"Support team",area:"WhatsApp bot",bookingRef:"",who:"",description:"Language detection misses Hinglish typed in Latin script.",createdAt:ago(50)},
+   {title:"[Example] Cab permit expires Friday",type:"Listing or KYC",priority:"P2",source:"Support team",area:"Business portal",bookingRef:"",who:"Goa Coast Cabs",description:"Remind operator to upload the renewed permit before listings pause.",createdAt:ago(6)}
+  ];
+  for(const t of ex){try{await db.collection("tickets").add({status:"New",assignee:"",notes:[],updatedAt:t.createdAt,createdBy:myId||"",example:true,...t})}catch(e){$("tEmpty").innerHTML='<div class="empty err">Couldn\'t add examples. You may not have permission.</div>';return}}
+}
+
+/* ---------- connect ---------- */
+renderLister(); renderTraveller(); renderTickets();
+(async()=>{
+  const use=window.claude&&window.claude.use;
+  if(!use){loaded=true;$("liveTag").textContent="Not connected";$("dbStatus").textContent="Open this page on claude.ai to use the shared ticket tracker.";renderTickets();return}
+  [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(user){try{myId=await user.id();canWrite=await user.can("data.write");canEdit=await user.canEdit()}catch(e){}}
+  if(!db){loaded=true;$("liveTag").textContent="Not connected";$("dbStatus").textContent="The shared ticket tracker isn't available in this view. Sign in to claude.ai to use it.";renderTickets();return}
+  if(canWrite===false){$("newBox").hidden=true;$("lForm").hidden=true;$("trForm").hidden=true;$("dbStatus").textContent="You can view tickets. Ask the owner for Contributor access to add or update them."}
+  const timer=setTimeout(()=>{if(!loaded){$("dbStatus").textContent="Tickets can't be reached yet. They'll appear when the connection returns."}},10000);
+  db.collection("tickets").orderBy("createdAt","desc").limit(1000).onSnapshot(snap=>{
+    tickets=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);$("liveTag").textContent="Live";if(canWrite!==false)$("dbStatus").textContent=""}
+    else if(!loaded&&tickets.length){loaded=true}
+    renderTickets();
+  },err=>{clearTimeout(timer);loaded=true;$("liveTag").textContent="Offline";$("dbStatus").textContent="The ticket list stopped updating. Reload the page to reconnect.";renderTickets()});
+})();
+</script>
