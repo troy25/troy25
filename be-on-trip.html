@@ -200,7 +200,46 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
 .linkbtn{background:none;border:0;padding:0;color:var(--peacock);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline}
 .breakdown{font-size:13px;display:grid;gap:2px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg);min-width:200px}
 .breakdown div{display:flex;justify-content:space-between;gap:12px}
-.breakdown div:last-child{font-weight:700;border-top:1px solid var(--line);padding-top:3px}
+.breakdown div:last-of-type{font-weight:700;border-top:1px solid var(--line);padding-top:3px}
+.breakdown .proof{font-size:12px;color:var(--muted);margin-top:4px}
+/* trust centre */
+.tflow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:28px;counter-reset:t}
+.tstep{position:relative;padding:0 14px 0 0}
+.tstep::before{counter-increment:t;content:counter(t);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--peacock);color:var(--surface);font-family:var(--mono);font-size:14px;position:relative;z-index:1}
+.tstep::after{content:"";position:absolute;top:16px;left:34px;right:0;height:2px;background:var(--line)}
+.tstep:last-child::after{display:none}
+.tstep h3{font-size:17px;margin-top:12px}
+.tstep p{font-size:14px;color:var(--muted);margin-top:4px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.tc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.tc svg{width:34px;height:34px}
+.tc p{font-size:15px;color:var(--muted)}
+.tc .mono{font-family:var(--mono);font-size:12px;color:var(--peacock)}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.helpbox{border-radius:16px;padding:20px;background:var(--marigold-soft);display:grid;gap:6px;align-content:start}
+.helpbox.alt{background:var(--peacock-soft)}
+.helpbox p{font-size:15px}
+.vtag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--good);color:#fff}
+.seller{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--peacock);flex-shrink:0}
+.consent a{color:var(--peacock)}
+.confirming{display:grid;gap:12px}
+.cstep{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--muted)}
+.cstep i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;flex-shrink:0}
+.cstep.done{color:var(--ink)}
+.cstep.done i{background:var(--good);border-color:var(--good);color:#fff}
+.cstep.now i{border-color:var(--marigold);border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.conf{font-family:var(--mono);font-size:13px;background:var(--peacock-soft);color:var(--peacock);padding:8px 12px;border-radius:10px;display:inline-block}
+.pform{display:grid;gap:10px}
+.pform select,.pform textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%;font:inherit}
+.pform label{font-size:13px;font-weight:600;color:var(--muted)}
+.fair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.fair ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.fair li{padding-left:24px;position:relative}
+.fair li::before{content:"✓";position:absolute;left:0;color:var(--marigold);font-weight:700}
+@media (max-width:900px){.tflow{grid-template-columns:1fr;gap:18px}.tstep::after{display:none}.tgrid,.help,.fair{grid-template-columns:1fr}}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
 .mapcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
 .mapcard .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
@@ -466,10 +505,10 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
 
 <section class="trust" aria-label="Why book with us">
   <div class="wrap trow">
-    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M11 16l3.5 3.5L21 13" stroke="var(--peacock)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Check-in guaranteed</b>Refused at the hotel? Full refund + ₹500</p></div>
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M11 16l3.5 3.5L21 13" stroke="var(--peacock)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Hotel confirms first</b>Name revealed only after confirmation</p></div>
     <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="4" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2"/><path d="M11 13h10M11 19h6" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/></svg><p><b>All-in prices</b>GST included, no fees at checkout</p></div>
     <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="8" width="24" height="16" rx="4" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M4 13h24" stroke="var(--peacock)" stroke-width="2"/><circle cx="22" cy="19" r="2" fill="var(--marigold)"/></svg><p><b>Pay by UPI</b>Or ₹499 now, the rest at the hotel</p></div>
-    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 25l1.6-5A10 10 0 1 1 12 24z" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2" stroke-linejoin="round"/><path d="M12 14h8M12 18h5" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg><p><b>24×7 on WhatsApp</b>Help in Hindi and English</p></div>
+    <div class="ti"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 25l1.6-5A10 10 0 1 1 12 24z" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2" stroke-linejoin="round"/><path d="M12 14h8M12 18h5" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg><p><b>Urgent help 24×7</b>Check-in problems answered in 15 min</p></div>
   </div>
 </section>
 
@@ -579,7 +618,7 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
     <h2>Join a group trip that has a few seats left</h2>
     <p class="muted" style="margin-top:10px;max-width:42em">Tour operators run fixed-date trips with hotels, transport and sightseeing included. When a few seats are still unsold close to departure, they list them here at a lower price.</p>
     <div class="results" id="pkgResults" aria-live="polite"></div>
-    <p class="note">Sample packages for this demo. Prices are per person, taxes included. Run by verified local tour operators.</p>
+    <p class="note">Sample packages for this demo. Prices are per person, taxes included. Run by verified local tour operators. Counts like "3 seats left" come from the operator's live stock.</p>
   </div>
 </section>
 
@@ -603,6 +642,33 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
       <div class="g"><h3>Verified couple-friendly</h3><p>Every hotel with this tag has confirmed it in writing that it accepts unmarried couples and same-city ID.</p></div>
       <div class="g"><h3>All-in pricing</h3><p>GST is included from the first search. You won't see "convenience fees" at checkout.</p></div>
       <div class="g"><h3>Fair cancellation</h3><p>Booked 3 or more days ahead? Cancel free within 24 hours, up to twice every 90 days. Last-minute deals are final once the name is shown.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trust" style="padding-top:0">
+  <div class="wrap">
+    <p class="label">Trust centre</p>
+    <h2>How a secret deal stays safe for you</h2>
+    <p class="muted" style="margin-top:10px;max-width:42em">The hotel name is the only thing we hide, and only until the hotel has confirmed your room.</p>
+    <div class="tflow">
+      <div class="tstep"><h3>You pay</h3><p>By UPI or card. Your money is protected until the hotel confirms.</p></div>
+      <div class="tstep"><h3>We confirm</h3><p>We get the hotel's own confirmation number. Same-day bookings also get a WhatsApp re-check.</p></div>
+      <div class="tstep"><h3>Name revealed</h3><p>Hotel name, address and confirmation number, on WhatsApp and email.</p></div>
+      <div class="tstep"><h3>You check in</h3><p>Refused at the door? Full refund plus ₹500, and we find you a room.</p></div>
+      <div class="tstep"><h3>Hotel is paid</h3><p>Only after you've checked in. Problems are fixed before anyone is paid.</p></div>
+    </div>
+    <div class="tgrid">
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="4" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M10 11h12M10 16h12M10 21h7" stroke="var(--peacock)" stroke-width="2" stroke-linecap="round"/></svg><h3>You know who sold it</h3><p>Secret deals are sold by Be On Trip, and the seller's name, address and GST number are on your receipt and invoice. Other listings show the business's full name and details before you pay.</p><span class="mono">Seller details shown before payment</span></div>
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2"/><path d="M11 16.5l3.5 3.5L21 12" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Prices we can prove</h3><p>The crossed-out price is the hotel's own published rate, checked on the day. Every price shown is saved with its source and date, and the price you see is the price you pay: GST included, no extra fees.</p><span class="mono">Open "Price breakdown" on any deal</span></div>
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M16 9v7l4 3" stroke="var(--peacock)" stroke-width="2.2" stroke-linecap="round"/></svg><h3>Only real urgency</h3><p>"3 seats left" and "price drops at 6 pm" come from live partner stock and real timers. We never invent a countdown or show fake "others are viewing" messages.</p><span class="mono">No dark patterns</span></div>
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2"/><path d="M11 16l3.5 3.5L21 13" stroke="var(--peacock)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Every business is checked</h3><p>PAN, GST and bank account for all. Hotels and villas: tourism registration. Cabs: commercial permit, insurance and driver ID. Activities: safety licence and insurance. Look for the green "Verified partner" tag.</p><span class="mono">Checked before the first booking</span></div>
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="6" y="14" width="20" height="14" rx="3" fill="var(--marigold-soft)" stroke="var(--marigold)" stroke-width="2"/><path d="M10 14v-3a6 6 0 0 1 12 0v3" stroke="var(--marigold)" stroke-width="2"/></svg><h3>Your data stays yours</h3><p>Hotels never get your phone number before check-in. ID photos are stored encrypted. You can ask us to delete your data any time, and you choose which alerts to get.</p><span class="mono">Built to India's DPDP Act</span></div>
+      <div class="tc"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 25l1.6-5A10 10 0 1 1 12 24z" fill="var(--peacock-soft)" stroke="var(--peacock)" stroke-width="2" stroke-linejoin="round"/><path d="M12 14h8M12 18h5" stroke="var(--peacock)" stroke-width="2" stroke-linecap="round"/></svg><h3>Help at midnight</h3><p>Chat support runs 8 am to 11 pm. A check-in problem at any hour goes to an on-call phone, and a person calls you back.</p><span class="mono">Urgent = answered in 15 minutes</span></div>
+    </div>
+    <div class="help">
+      <div class="helpbox"><h3>What we cover</h3><p>Hotel refuses you or has no room: full refund plus ₹500 and help finding a room. Room not as described: we move you within your shortlist or refund. Cancellation and swap rules are on the checkout page before you pay.</p></div>
+      <div class="helpbox alt"><h3>Grievance officer</h3><p>Name and contact will be published here and in the footer before launch. We reply within 48 hours and resolve within the time set by Indian consumer rules.</p></div>
     </div>
   </div>
 </section>
@@ -690,6 +756,27 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
         <div class="grow"><h3>Grow plan · from ₹999 a month</h3><p style="margin-top:6px">Lower commission, top placement in your city, and weekly reports on empty slots filled. The free plan has no monthly fee: you only pay commission on bookings.</p></div>
       </div>
     </div>
+    <div class="fair">
+      <div class="panel">
+        <h3>What we check before you go live</h3>
+        <ul>
+          <li>PAN, GST and bank account in the business's name</li>
+          <li>Tourism registration, commercial permit, safety licence or insurance, depending on your type</li>
+          <li>A 15-minute video check for villas and homestays</li>
+          <li>Your first payout is released after your first confirmed stay or trip</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Fair rules, both sides</h3>
+        <ul>
+          <li>We confirm every booking with you, and you answer within 15 minutes</li>
+          <li>If you refuse a booked guest: a penalty plus the guest's ₹500. Two strikes means removal</li>
+          <li>Never ask guests to book direct to skip commission. Repeat guests can rebook through us, with lower commission on your Grow plan</li>
+          <li>Paid weekly after check-in, with commission and taxes on every statement</li>
+          <li>We never force you to match our lowest price elsewhere</li>
+        </ul>
+      </div>
+    </div>
     <div style="margin-top:28px"><a class="btn gold" href="#waitlist">List your business</a></div>
   </div>
 </section>
@@ -723,8 +810,8 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
     <div class="fgrid">
       <div><h4>Book</h4><ul><li><a href="#deals">Hotel deals</a></li><li><a href="#stays">Villas &amp; stays</a></li><li><a href="#cabs">Cabs</a></li><li><a href="#packages">Tour packages</a></li><li><a href="#activities">Activities</a></li><li><a href="#whatsapp">Book on WhatsApp</a></li></ul></div>
       <div><h4>Business</h4><ul><li><a href="#business">List your business</a></li><li><a href="#business">Hotel partners</a></li><li><a href="#business">Villa &amp; homestay hosts</a></li><li><a href="#business">Cab operators</a></li><li><a href="#business">Tour &amp; activity operators</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#how">How it works</a></li><li><a href="#">Our promises</a></li><li><a href="#">FAQ</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Blog</a></li></ul></div>
-      <div><h4>Policies</h4><ul><li><a href="#">Terms of use</a></li><li><a href="#">Hidden-deal terms</a></li><li><a href="#">Cancellation &amp; refunds</a></li><li><a href="#">Check-in guarantee</a></li><li><a href="#">Pricing policy</a></li><li><a href="#">Privacy (DPDP Act)</a></li><li><a href="#">Cookies</a></li><li><a href="#">Stay rules &amp; deposit</a></li><li><a href="#">Partner &amp; host terms</a></li><li><a href="#">Grievance officer</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#how">How it works</a></li><li><a href="#trust">Trust centre</a></li><li><a href="#">FAQ</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Blog</a></li></ul></div>
+      <div><h4>Policies</h4><ul><li><a href="#">Terms of use</a></li><li><a href="#">Hidden-deal terms</a></li><li><a href="#">Cancellation &amp; refunds</a></li><li><a href="#">Check-in guarantee</a></li><li><a href="#">Pricing policy</a></li><li><a href="#">Privacy (DPDP Act)</a></li><li><a href="#">Cookies</a></li><li><a href="#">Stay rules &amp; deposit</a></li><li><a href="#">Partner &amp; host terms</a></li><li><a href="#trust">Grievance officer</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 Be On Trip · Concept demo, not taking real bookings</span><span>GSTIN and grievance officer details to be added</span></div>
   </div>
@@ -781,6 +868,7 @@ function openSignin(then){
    <form class="otp" id="otp1">
     <label for="ph">Mobile number</label>
     <input id="ph" inputmode="tel" autocomplete="tel" placeholder="98xxx xxxxx">
+    <label class="consent"><input type="checkbox" id="cons"><span>I agree to the <a href="#trust">terms and privacy policy</a>. We use your number only for bookings and alerts you choose, and never share it with hotels before check-in.</span></label>
     <p class="err" id="otpErr" hidden></p>
     <div class="btns"><button class="btn gold" type="submit">Send code (demo)</button><button class="btn alt" type="button" id="close">Cancel</button></div>
     <p class="muted" style="font-size:13px">Demo only: no SMS is sent and your number isn't saved.</p>
@@ -790,6 +878,7 @@ function openSignin(then){
     e.preventDefault();
     const n=$("ph").value.replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
     if(!/^[6-9]\d{9}$/.test(n)){$("otpErr").textContent="Enter a 10-digit Indian mobile number.";$("otpErr").hidden=false;return}
+    if(!$("cons").checked){$("otpErr").textContent="Please accept the terms and privacy policy to continue.";$("otpErr").hidden=false;return}
     $("modal").innerHTML=`
      <p class="label">Code sent to ••••• ${n.slice(-5)} (demo)</p>
      <h3 id="mTitle">Enter the 6-digit code</h3>
@@ -833,7 +922,7 @@ function priceBlock(d){
   const room=Math.round(d.now/1.05),gst=d.now-room;
   return `<div><span class="now">${inr(d.now)}</span> <s class="muted">${inr(d.was)}</s> <span class="save">${Math.round((1-d.now/d.was)*100)}% off</span>
    <small>All-in per night: GST included, no fees at checkout · <button class="linkbtn" type="button" data-bd="${d.i}" aria-expanded="false">Price breakdown</button></small>
-   <div class="breakdown" id="bd${d.i}" hidden><div><span>Room, 1 night</span><span>${inr(room)}</span></div><div><span>GST (5%)</span><span>${inr(gst)}</span></div><div><span>Booking fee</span><span>₹0</span></div><div><span>You pay</span><span>${inr(d.now)}</span></div></div></div>`;
+   <div class="breakdown" id="bd${d.i}" hidden><div><span>Room, 1 night</span><span>${inr(room)}</span></div><div><span>GST (5%)</span><span>${inr(gst)}</span></div><div><span>Booking fee</span><span>₹0</span></div><div><span>You pay</span><span>${inr(d.now)}</span></div><p class="proof">Crossed-out price: the hotel's published rate, checked ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}. Source and date are saved.</p></div></div>`;
 }
 const lockSvg=`<svg viewBox="0 0 24 24" fill="none" stroke="#E39B12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="#E39B12"/></svg>`;
 function card(d){
@@ -844,7 +933,7 @@ function card(d){
      <div class="area">${d.area}</div>
      <div class="meta">Guest rating ${band(d.rating)} / 5 · ${revBand(d.reviews)} reviews</div>
      <div class="scores">${Object.entries(d.sc).map(([k,v])=>`<span>${k} <b>${word(v)}</b></span>`).join("")}</div>
-     <div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join("")}${d.canFlex?`<span class="tag gold">Free cancel 24 h</span><span class="tag gold">Pay ₹499 now</span>`:""}</div>
+     <div class="tags"><span class="vtag">✓ Hotel verified</span>${d.tags.map(t=>`<span class="tag">${t}</span>`).join("")}${d.canFlex?`<span class="tag gold">Free cancel 24 h</span><span class="tag gold">Pay ₹499 now</span>`:""}</div>
     </div>
     <div class="side">${priceBlock(d)}
      <button class="btn" type="button" data-i="${d.i}" data-p="${d.now}">${member?"Book &amp; reveal":"Sign in to see price"}</button></div>
@@ -918,23 +1007,46 @@ function openPay(d,price){
    <div class="row"><span>Booking fee</span><span>₹0</span></div>
    <div class="row total"><span>Total, all-in</span><span>${inr(price)}</span></div>
    <div class="upi"><span>UPI</span><span>Card</span><span>EMI</span><span>₹499 now, rest at hotel (3+ days ahead)</span></div>
-   <p class="muted" style="font-size:14px">The ₹499 is kept if you don't show up. Cancellation: free within 24 hours of booking if check-in is more than 3 days away (up to 2 free cancellations every 90 days). Last-minute deals can't be cancelled once the hotel name is shown. The check-in guarantee always applies.</p>
+   <div class="seller"><b>Sold by:</b> Be On Trip. Legal name, address and GSTIN are on your invoice (added when the company is registered). <b>Hotel:</b> revealed after the hotel confirms your room.</div>
+   <p class="muted" style="font-size:14px">Your money is protected until the hotel confirms. If it can't, you're refunded in full. The ₹499 is kept if you don't show up. Cancellation: free within 24 hours of booking if check-in is more than 3 days away (up to 2 free cancellations every 90 days). Last-minute deals can't be cancelled once the hotel name is shown. The check-in guarantee always applies.</p>
+   <label class="consent"><input type="checkbox" id="agree"><span>I accept the <a href="#trust">terms, cancellation rules and privacy policy</a>.</span></label>
+   <p class="err" id="agreeErr" hidden>Please accept the terms to continue.</p>
    <div class="btns"><button class="btn gold" id="pay" type="button">Pay ${inr(price)} (demo)</button><button class="btn alt" id="close" type="button">Cancel</button></div>`;
   $("overlay").hidden=false;$("pay").focus();
-  $("pay").onclick=reveal;$("close").onclick=closeM;
+  $("pay").onclick=()=>{if(!$("agree").checked){$("agreeErr").hidden=false;$("agree").focus();return}confirmWithHotel()};$("close").onclick=closeM;
+}
+// Demo of the safety step: the hotel name is only revealed after the hotel confirms the room.
+function confirmWithHotel(){
+  const steps=["Payment received and protected","Asking the hotel to confirm your room","Hotel confirmation number received","Revealing the hotel"];
+  const quick=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let k=0;
+  const draw=()=>{$("modal").innerHTML=`<p class="label">Please wait · do not close this page</p><h3 id="mTitle">Confirming with the hotel</h3><div class="confirming" role="status">${steps.map((s,i)=>`<div class="cstep ${i<k?"done":i===k?"now":""}"><i>${i<k?"✓":""}</i>${s}</div>`).join("")}</div><p class="muted" style="font-size:13px">If the hotel can't confirm, you are refunded in full and we offer you another hotel from the shortlist.</p>`};
+  draw();
+  const tick=()=>{k++;if(k>=steps.length){reveal();return}draw();setTimeout(tick,quick?60:900)};
+  setTimeout(tick,quick?60:900);
 }
 function reveal(){
   const {d,price}=current;
+  const hc="HC-"+Math.floor(10000+Math.random()*89999);
   $("modal").innerHTML=`
    <p class="label">Booking confirmed · BOT-${Math.floor(100000+Math.random()*899999)}</p>
    <p class="muted">Your hotel is</p>
    <div class="reveal" id="mTitle">${d.name}</div>
    <p class="muted">${d.area}, ${d.city} · ${d.stars}★ · paid ${inr(price)}. Sample hotel for this demo.</p>
-   <p>Confirmation and directions sent to WhatsApp and email. If anything isn't as promised, tell us and we'll fix it or move you.</p>
+   <span class="conf">Hotel confirmation number ${hc}</span>
+   <p>Confirmation and directions sent to WhatsApp and email. Show the confirmation number at check-in. The hotel is paid only after you check in.</p>
+   <p class="muted" style="font-size:14px">Refused at the door or can't reach the hotel? Call or WhatsApp our 24×7 urgent line: you get a full refund plus ₹500, and we find you a room.</p>
    <div class="btns"><button class="btn alt" id="swap" type="button">Report a problem</button><button class="btn" id="close" type="button">Done</button></div>`;
   $("close").focus();$("close").onclick=closeM;
   $("swap").onclick=()=>{
-    $("swap").replaceWith(Object.assign(document.createElement("p"),{className:"muted",textContent:"Support would ask what's wrong and for a photo, then move you within the same shortlist or refund."}));
+    $("swap").closest(".btns").replaceWith(Object.assign(document.createElement("form"),{className:"pform",id:"pf",innerHTML:`
+      <label for="pr">What's wrong?</label>
+      <select id="pr"><option>Room not as described</option><option>A promised facility is missing</option><option>The hotel refused me</option><option>Hotel has no room</option><option>Something else</option></select>
+      <label for="pt">Tell us more</label><textarea id="pt" rows="3" placeholder="What did you see?"></textarea>
+      <label for="pp">Add a photo (helps us fix it faster)</label><input id="pp" type="file" accept="image/*">
+      <div class="btns"><button class="btn" type="submit">Send to support</button><button class="btn alt" type="button" id="close">Close</button></div>`}));
+    $("close").onclick=closeM;
+    $("pf").onsubmit=e=>{e.preventDefault();$("pf").replaceWith(Object.assign(document.createElement("p"),{className:"ok",textContent:"Sent (demo). Support would reply on WhatsApp within 15 minutes for urgent problems. If we can't fix it, we move you within your shortlist or refund."}))};
   };
 }
 function closeM(){$("overlay").hidden=true}
@@ -963,7 +1075,7 @@ function renderStays(){
     ${s.img?`<div class="sthumb${s.secret?" secret":""}"><img src="${s.img}" alt="${s.secret?"Blurred photo of a secret villa":s.name+", "+s.area} (sample photo)" loading="lazy"><span class="photo-tag">${s.secret?"Secret Villa Deal · ":""}${s.type} · ${s.city}</span>${s.secret?`<span class="unlock">Photos unlock after payment</span>`:""}</div>`:`<div class="band${s.secret?" secret":""}">${s.secret?"Secret Villa Deal · ":""}${s.type} · ${s.city}</div>`}
     <div class="row"><span class="area">${s.secret?"Name revealed after payment":s.name}</span><span class="stars" aria-label="Guest rating ${s.secret?band(s.rating):s.rating}">★ ${s.secret?band(s.rating):s.rating}</span></div>
     <div class="meta">${s.area} · ${s.desc} · ${s.secret?revBand(s.reviews):s.reviews} reviews</div>
-    <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <div class="tags"><span class="vtag">✓ Verified host</span>${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
     <div class="bottom"><div><span class="now">${inr(s.night)}</span>${s.was?` <s class="muted">${inr(s.was)}</s>`:""}<small>per night, taxes included</small></div>
     <button class="btn" type="button" data-s="${i}">${s.secret?"Book &amp; reveal":"Book stay"}</button></div>
    </article>`).join("");
@@ -1017,7 +1129,7 @@ function renderOffers(){
       <div class="band ${cat}">${o.band}</div>
       <div class="row"><span class="area">${o.title}</span>${o.left?`<span class="left">${o.left}</span>`:""}</div>
       <div class="meta">${o.meta}</div>
-      <div class="tags">${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="tags"><span class="vtag">✓ Verified ${cat==="cab"?"operator":cat==="pkg"?"tour operator":"provider"}</span>${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
       <div class="bottom"><div><span class="now">${inr(o.now)}</span>${o.was?` <s class="muted">${inr(o.was)}</s> <span class="save">${Math.round((1-o.now/o.was)*100)}% off</span>`:""}<small>${o.unit}, taxes included</small></div>
       <button class="btn" type="button" data-o="${i}">${catBtn[cat]}</button></div>
      </article>`).join("");
