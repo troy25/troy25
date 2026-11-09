@@ -66,6 +66,7 @@ th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:up
 td{padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:top;font-variant-numeric:tabular-nums}
 tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
 .num{text-align:right}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .p-new{background:var(--info-bg);color:var(--peacock)}
 .p-prog{background:var(--warn-bg);color:var(--warn)}
@@ -147,6 +148,16 @@ details summary{cursor:pointer;font-weight:600}
     <div class="kpi"><span class="label">Payouts due Mon</span><span class="v">₹6.2L</span><span class="d">118 businesses</span></div>
   </div>
 
+  <div class="ph" style="margin-top:4px"><h3>Trust scorecard</h3><span class="label">are guests and businesses safe? target in brackets</span></div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Hotel confirmed before reveal</span><span class="v">99.2%</span><span class="d"><span class="up">▲</span> target 99% or more</span></div>
+    <div class="kpi"><span class="label">Median time to confirm</span><span class="v">4 min</span><span class="d">target under 10 min</span></div>
+    <div class="kpi"><span class="label">Guarantee claims</span><span class="v">0.6%</span><span class="d">of bookings · target under 1%</span></div>
+    <div class="kpi"><span class="label">Payment disputes</span><span class="v">0.3%</span><span class="d">target under 0.5%</span></div>
+    <div class="kpi"><span class="label">Verified listers</span><span class="v">100%</span><span class="d">no listing live without KYC</span></div>
+    <div class="kpi"><span class="label">Urgent tickets answered</span><span class="v">13 min</span><span class="d">target within 15 min</span></div>
+  </div>
+
   <div class="grid2">
     <div class="panel">
       <div class="ph"><h3>Bookings, last 14 days</h3><div class="legend"><span><i style="background:var(--c-hotel)"></i>Hotels</span><span><i style="background:var(--c-stay)"></i>Stays</span><span><i style="background:var(--c-cab)"></i>Cabs</span><span><i style="background:var(--c-act)"></i>Activities</span></div></div>
@@ -171,6 +182,18 @@ details summary{cursor:pointer;font-weight:600}
     <div class="panel">
       <div class="ph"><h3>Loophole guards today</h3><span class="label">automatic checks</span></div>
       <ul class="list" id="guards"></ul>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><h3>Hotel confirmations</h3><span class="label">name stays hidden until confirmed</span></div>
+      <div class="tbl"><table><thead><tr><th>Booking</th><th>Hotel check</th><th>Waiting</th><th>Action</th></tr></thead><tbody id="confs"></tbody></table></div>
+      <p style="font-size:13px;color:var(--muted)">Same-day bookings get an automatic WhatsApp re-check. If a hotel is silent for 15 minutes, support is alerted and the guest is offered a shortlist hotel or a full refund.</p>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Risk watch</h3><span class="label">top risks from the project plan</span></div>
+      <ul class="list" id="riskwatch"></ul>
     </div>
   </div>
 
@@ -283,7 +306,7 @@ details summary{cursor:pointer;font-weight:600}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const TYPES=["Bug","Booking problem","Payment or refund","Property not as described","Listing or KYC","Payout","Safety","Feature request"];
+const TYPES=["Bug","Booking problem","Hotel refused guest","No room at check-in","Payment or refund","Property not as described","Fake listing","Listing or KYC","Payout","Safety","Data request","Feature request"];
 const STATUS=["New","In progress","Waiting","Resolved"];
 const SLA={P1:4,P2:24,P3:72};
 
@@ -314,7 +337,9 @@ function drawChart(){
 }
 drawChart();
 $("attention").innerHTML=[
+ ["var(--bad)","1 urgent check-in problem","Hotel refused a couple at 23:40. On-call phone rang. Refund + ₹500 and a rebooking in progress"],
  ["var(--bad)","3 cab permits expire this week","Goa Coast Cabs, Konkan Wheels, Panjim Tours: listings pause automatically"],
+ ["var(--marigold)","2 reveals held: hotel has not confirmed","Oldest 11 minutes. Auto re-check sent on WhatsApp"],
  ["var(--marigold)","9 businesses waiting for KYC review","Oldest waiting 31 hours, target 48 hours"],
  ["var(--marigold)","14 photos waiting for review","4 flagged for logos or text"],
  ["var(--marigold)","2 deposit claims to decide","Villa hosts, due in 3 working days"],
@@ -328,7 +353,22 @@ $("guards").innerHTML=[
  ["1 referral blocked","Same UPI ID as the referrer"],
  ["0 problem swaps without a reason","Every swap had a photo"]
 ].map(([a,b])=>`<li><span class="dot" style="background:var(--peacock)"></span><div class="t"><b>${a}</b><br><span style="color:var(--muted);font-size:13px">${b}</span></div></li>`).join("");
+$("confs").innerHTML=[
+ ["BOT-482131","Waiting","11 min","Re-check sent",""],
+ ["BOT-482129","Waiting","6 min","Re-check sent",""],
+ ["BOT-482128","Confirmed","3 min","Name revealed","ok"],
+ ["BOT-482126","Confirmed","5 min","Name revealed","ok"],
+ ["BOT-482120","No room","9 min","Rehoused, refunded","bad"]
+].map(([b,s,w,a,c])=>`<tr><td>${b}</td><td><span class="chip" style="${c==="ok"?"background:var(--good-bg);color:var(--good)":c==="bad"?"background:var(--bad-bg);color:var(--bad)":"background:var(--warn-bg);color:var(--warn)"}">${s}</span></td><td class="num">${w}</td><td>${a}</td></tr>`).join("");
+$("riskwatch").innerHTML=[
+ ["var(--bad)","Hidden-name selling: lawyer opinion pending","Do not launch secret checkout until confirmed · Lawyer · Week 4"],
+ ["var(--bad)","GST on resold rooms: CA answer pending","Margin may change · CA · Week 4"],
+ ["var(--marigold)","Cash runway: month-6 stop-or-change check","13-week forecast updated each Monday · Founder"],
+ ["var(--marigold)","Sold-out after payment: standby hotels","Confirmation before reveal is live · Ops lead · Week 10"],
+ ["var(--peacock)","Name leak tests pass on every release","Rating bands, interior photos, area circles · Developer"]
+].map(([c,a,b])=>`<li><span class="dot" style="background:${c}"></span><div class="t"><b>${a}</b><br><span style="color:var(--muted);font-size:13px">${b}</span></div></li>`).join("");
 $("feed").innerHTML=[
+ ["14:58","Hotel confirmed BOT-482128 · name revealed in 3 min","System","Hotels"],
  ["14:52","Booking BOT-482130 paid · secret hotel, Candolim","Traveller","Hotels"],
  ["14:47","Deal Watch alert sent to 63 travellers","System","Deals"],
  ["14:31","KYC submitted · Konkan Scuba Co.","Lister","Activities"],
