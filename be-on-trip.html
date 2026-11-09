@@ -377,6 +377,17 @@ footer .legal{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid v
 .vtext p{color:#D7E6E2}
 .vtext .btn{justify-self:start}
 
+/* quick checkout */
+.stepbar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.stepbar i{height:4px;flex:1;border-radius:2px;background:var(--line);max-width:44px}
+.stepbar i.on{background:var(--peacock)}
+.stepbar span{margin-left:6px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.modal .upi .fchip{padding:8px 16px}
+details.more{font-size:14px}
+details.more summary{cursor:pointer;font-weight:600;color:var(--peacock)}
+.speed{font-family:var(--mono);font-size:12px;background:var(--marigold-soft);color:var(--ink);padding:4px 10px;border-radius:999px;display:inline-block}
+.modal .help{font-size:13px;color:var(--muted);margin-top:-6px}
+
 /* phone bottom bar */
 .tabbar{display:none}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
@@ -860,42 +871,51 @@ function updateMember(){
   $("memberBar").hidden=member;
 }
 let afterSignin=null;
+const normPhone=v=>String(v).replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
 function openSignin(then){
   afterSignin=then||null;
   $("modal").innerHTML=`
-   <p class="label">Members get secret prices</p>
-   <h3 id="mTitle">Sign in with your phone</h3>
+   ${bar(1,"Your number")}
+   <h3 id="mTitle">${then?"Your phone number":"Sign in with your phone"}</h3>
    <form class="otp" id="otp1">
     <label for="ph">Mobile number</label>
-    <input id="ph" inputmode="tel" autocomplete="tel" placeholder="98xxx xxxxx">
-    <label class="consent"><input type="checkbox" id="cons"><span>I agree to the <a href="#trust">terms and privacy policy</a>. We use your number only for bookings and alerts you choose, and never share it with hotels before check-in.</span></label>
+    <input id="ph" inputmode="numeric" autocomplete="tel" placeholder="98xxx xxxxx" maxlength="14">
     <p class="err" id="otpErr" hidden></p>
-    <div class="btns"><button class="btn gold" type="submit">Send code (demo)</button><button class="btn alt" type="button" id="close">Cancel</button></div>
-    <p class="muted" style="font-size:13px">Demo only: no SMS is sent and your number isn't saved.</p>
+    <button class="btn gold" type="submit">Continue</button>
+    <p class="muted" style="font-size:13px">By continuing you accept the <a href="#trust">terms and privacy policy</a>. Hotels never get your number before check-in. Demo: no SMS is sent and your number isn't saved.</p>
+    <button class="linkbtn" type="button" id="close">Cancel</button>
    </form>`;
   $("overlay").hidden=false;$("ph").focus();$("close").onclick=closeM;
-  $("otp1").onsubmit=e=>{
-    e.preventDefault();
-    const n=$("ph").value.replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
-    if(!/^[6-9]\d{9}$/.test(n)){$("otpErr").textContent="Enter a 10-digit Indian mobile number.";$("otpErr").hidden=false;return}
-    if(!$("cons").checked){$("otpErr").textContent="Please accept the terms and privacy policy to continue.";$("otpErr").hidden=false;return}
+  let went=false;
+  const goCode=n=>{
+    if(went)return;went=true;
     $("modal").innerHTML=`
-     <p class="label">Code sent to ••••• ${n.slice(-5)} (demo)</p>
-     <h3 id="mTitle">Enter the 6-digit code</h3>
+     ${bar(2,"Code")}
+     <h3 id="mTitle">Enter the code we sent to ••••• ${n.slice(-5)}</h3>
      <form class="otp" id="otp2">
-      <label for="code">Code</label>
+      <label for="code">6-digit code</label>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
       <p class="err" id="otpErr" hidden></p>
-      <div class="btns"><button class="btn gold" type="submit">Verify and see prices</button><button class="btn alt" type="button" id="close">Cancel</button></div>
-      <p class="muted" style="font-size:13px">Demo: any 6 digits work.</p>
+      <p class="muted" style="font-size:13px">Demo: any 6 digits work. It continues by itself when you type the sixth.</p>
+      <button class="linkbtn" type="button" id="back">Change number</button>
      </form>`;
-    $("code").focus();$("close").onclick=closeM;
-    $("otp2").onsubmit=e2=>{
-      e2.preventDefault();
+    $("code").focus();$("back").onclick=()=>openSignin(afterSignin);
+    const verify=()=>{
       if(!/^\d{6}$/.test($("code").value.trim())){$("otpErr").textContent="The code is 6 digits.";$("otpErr").hidden=false;return}
-      closeM();setMember(true);
-      if(afterSignin){const f=afterSignin;afterSignin=null;f()}
+      const f=afterSignin;afterSignin=null;
+      if(flow)flow.total=Math.max(flow.total,3);
+      setMember(true);
+      if(f)f();else closeM();
     };
+    $("code").addEventListener("input",()=>{$("otpErr").hidden=true;if(/^\d{6}$/.test($("code").value.trim()))verify()});
+    $("otp2").onsubmit=e=>{e.preventDefault();verify()};
+  };
+  $("ph").addEventListener("input",()=>{$("otpErr").hidden=true;if(/^[6-9]\d{9}$/.test(normPhone($("ph").value)))goCode(normPhone($("ph").value))});
+  $("otp1").onsubmit=e=>{
+    e.preventDefault();
+    const n=normPhone($("ph").value);
+    if(!/^[6-9]\d{9}$/.test(n)){$("otpErr").textContent="Enter a 10-digit Indian mobile number.";$("otpErr").hidden=false;return}
+    goCode(n);
   };
 }
 document.addEventListener("click",e=>{
@@ -995,25 +1015,41 @@ document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",(
 updateMember();render();
 
 let current=null;
-function book(i,price){const go=()=>openPay(deals[i],price);member?go():openSignin(go)}
+// Quick checkout: one sheet, three short steps (number, code, pay). Time starts at the Book tap.
+let t0=0,flow=null;
+const secs=()=>Math.max(1,Math.round((performance.now()-t0)/1000));
+function bar(n,label){
+  if(!flow)return"";
+  return `<div class="stepbar" aria-label="Step ${n} of ${flow.total}">${Array.from({length:flow.total},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}<span>Step ${n} of ${flow.total} · ${label}</span></div>`;
+}
+function book(i,price){
+  t0=performance.now();flow={total:member?1:3};
+  const go=()=>openPay(deals[i],price);
+  member?go():openSignin(go);
+}
 function openPay(d,price){
   current={d,price};
   const room=Math.round(price/1.05),gst=price-room;
+  const flex=hoursAhead()>72&&d.flex;
+  const methods=[["UPI","Pay "+inr(price)+" with UPI"],["Card","Pay "+inr(price)+" by card"],["EMI","Pay "+inr(price)+" with EMI"]].concat(flex?[["₹499 now","Pay ₹499 now, rest at the hotel"]]:[]);
   $("modal").innerHTML=`
-   <p class="label">Demo checkout · no money is taken</p>
+   ${bar(flow?flow.total:1,"Pay")}
    <h3 id="mTitle">${d.stars}★ · ${d.area}</h3>
-   <div class="row"><span>Room, 1 night</span><span>${inr(room)}</span></div>
-   <div class="row"><span>GST (5%)</span><span>${inr(gst)}</span></div>
-   <div class="row"><span>Booking fee</span><span>₹0</span></div>
-   <div class="row total"><span>Total, all-in</span><span>${inr(price)}</span></div>
-   <div class="upi"><span>UPI</span><span>Card</span><span>EMI</span><span>₹499 now, rest at hotel (3+ days ahead)</span></div>
-   <div class="seller"><b>Sold by:</b> Be On Trip. Legal name, address and GSTIN are on your invoice (added when the company is registered). <b>Hotel:</b> revealed after the hotel confirms your room.</div>
-   <p class="muted" style="font-size:14px">Your money is protected until the hotel confirms. If it can't, you're refunded in full. The ₹499 is kept if you don't show up. Cancellation: free within 24 hours of booking if check-in is more than 3 days away (up to 2 free cancellations every 90 days). Last-minute deals can't be cancelled once the hotel name is shown. The check-in guarantee always applies.</p>
-   <label class="consent"><input type="checkbox" id="agree"><span>I accept the <a href="#trust">terms, cancellation rules and privacy policy</a>.</span></label>
-   <p class="err" id="agreeErr" hidden>Please accept the terms to continue.</p>
-   <div class="btns"><button class="btn gold" id="pay" type="button">Pay ${inr(price)} (demo)</button><button class="btn alt" id="close" type="button">Cancel</button></div>`;
+   <div class="row total"><span>Total, all-in · 1 night</span><span>${inr(price)}</span></div>
+   <p class="help">Room ${inr(room)} + GST ${inr(gst)} + booking fee ₹0. No fees added later.</p>
+   <div class="upi" role="group" aria-label="Payment method">${methods.map((m,i)=>`<button type="button" class="fchip" data-m="${i}" aria-pressed="${i===0}">${m[0]}</button>`).join("")}</div>
+   <button class="btn gold" id="pay" type="button">${methods[0][1]}</button>
+   <p class="muted" style="font-size:13px">By paying you accept the <a href="#trust">terms, cancellation rules and privacy policy</a>. Your money is protected until the hotel confirms.</p>
+   <details class="more"><summary>Cancellation, guarantee and seller</summary>
+    <div class="seller"><b>Sold by:</b> Be On Trip. Legal name, address and GSTIN are on your invoice (added when the company is registered). <b>Hotel:</b> revealed after the hotel confirms your room.</div>
+    <p class="muted" style="font-size:14px;margin-top:8px">If the hotel can't confirm, you're refunded in full. The ₹499 is kept if you don't show up. Cancellation is free within 24 hours of booking if check-in is more than 3 days away (up to 2 free cancellations every 90 days). Last-minute deals can't be cancelled once the hotel name is shown. The check-in guarantee always applies.</p></details>
+   <button class="linkbtn" id="close" type="button">Cancel</button>`;
   $("overlay").hidden=false;$("pay").focus();
-  $("pay").onclick=()=>{if(!$("agree").checked){$("agreeErr").hidden=false;$("agree").focus();return}confirmWithHotel()};$("close").onclick=closeM;
+  document.querySelectorAll("#modal [data-m]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#modal [data-m]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("pay").textContent=methods[+b.dataset.m][1];
+  });
+  $("pay").onclick=confirmWithHotel;$("close").onclick=closeM;
 }
 // Demo of the safety step: the hotel name is only revealed after the hotel confirms the room.
 function confirmWithHotel(){
@@ -1022,14 +1058,15 @@ function confirmWithHotel(){
   let k=0;
   const draw=()=>{$("modal").innerHTML=`<p class="label">Please wait · do not close this page</p><h3 id="mTitle">Confirming with the hotel</h3><div class="confirming" role="status">${steps.map((s,i)=>`<div class="cstep ${i<k?"done":i===k?"now":""}"><i>${i<k?"✓":""}</i>${s}</div>`).join("")}</div><p class="muted" style="font-size:13px">If the hotel can't confirm, you are refunded in full and we offer you another hotel from the shortlist.</p>`};
   draw();
-  const tick=()=>{k++;if(k>=steps.length){reveal();return}draw();setTimeout(tick,quick?60:900)};
-  setTimeout(tick,quick?60:900);
+  const tick=()=>{k++;if(k>=steps.length){reveal();return}draw();setTimeout(tick,quick?60:500)};
+  setTimeout(tick,quick?60:500);
 }
 function reveal(){
   const {d,price}=current;
   const hc="HC-"+Math.floor(10000+Math.random()*89999);
   $("modal").innerHTML=`
    <p class="label">Booking confirmed · BOT-${Math.floor(100000+Math.random()*899999)}</p>
+   <span class="speed">Booked in ${secs()} seconds from the Book tap</span>
    <p class="muted">Your hotel is</p>
    <div class="reveal" id="mTitle">${d.name}</div>
    <p class="muted">${d.area}, ${d.city} · ${d.stars}★ · paid ${inr(price)}. Sample hotel for this demo.</p>
@@ -1049,7 +1086,7 @@ function reveal(){
     $("pf").onsubmit=e=>{e.preventDefault();$("pf").replaceWith(Object.assign(document.createElement("p"),{className:"ok",textContent:"Sent (demo). Support would reply on WhatsApp within 15 minutes for urgent problems. If we can't fix it, we move you within your shortlist or refund."}))};
   };
 }
-function closeM(){$("overlay").hidden=true}
+function closeM(){$("overlay").hidden=true;flow=null}
 $("results").addEventListener("click",e=>{
   const bd=e.target.closest("[data-bd]");
   if(bd){const box=$("bd"+bd.dataset.bd);box.hidden=!box.hidden;bd.setAttribute("aria-expanded",!box.hidden);return}
