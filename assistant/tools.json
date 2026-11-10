@@ -1,0 +1,128 @@
+[
+  {
+    "name": "search_deals",
+    "description": "Search secret hotel deals and other listings. Returns at most 3 sanitised deal cards: stars, area label, rating band, review band, price in rupees (all-in), facilities, deal_token. Never returns names, exact ratings, review counts or map positions.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["hotel", "stay", "cab", "package", "activity"], "default": "hotel" },
+        "city": { "type": "string", "description": "City or location name" },
+        "check_in": { "type": "string", "description": "Date, YYYY-MM-DD" },
+        "nights": { "type": "integer", "minimum": 1, "maximum": 14 },
+        "guests": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "max_price_per_night": { "type": "integer", "description": "Rupees, all-in" },
+        "must_have": { "type": "array", "items": { "type": "string", "enum": ["couple_friendly", "local_id", "pool", "breakfast", "near_beach"] } }
+      },
+      "required": ["city", "check_in"]
+    }
+  },
+  {
+    "name": "get_deal",
+    "description": "Get the sanitised detail of one deal by token: room photos (interior only), facilities, rules about cancellation and part payment for this check-in date, and the price breakdown. Never returns the hotel name.",
+    "input_schema": {
+      "type": "object",
+      "properties": { "deal_token": { "type": "string" } },
+      "required": ["deal_token"]
+    }
+  },
+  {
+    "name": "create_hold",
+    "description": "Hold the deal for the customer for 10 minutes and return a payment link. Does not charge anything. The customer must be signed in by phone.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "deal_token": { "type": "string" },
+        "pay_option": { "type": "string", "enum": ["full", "pay_499_now"], "description": "pay_499_now is allowed only when check-in is more than 72 hours away; the tool refuses otherwise" }
+      },
+      "required": ["deal_token", "pay_option"]
+    }
+  },
+  {
+    "name": "get_booking",
+    "description": "Get a booking by reference for the signed-in customer: status, dates, price paid, what can be cancelled, and the hotel details only when status is revealed or later. The status values are held, paid, hotel_confirming, confirmed, revealed, failed, checked_in, problem, settled.",
+    "input_schema": {
+      "type": "object",
+      "properties": { "booking_ref": { "type": "string", "pattern": "^BOT-[0-9]{6}$" } },
+      "required": ["booking_ref"]
+    }
+  },
+  {
+    "name": "check_cancellation",
+    "description": "Ask whether a booking can be cancelled free, with the reason and the refund amount. This only checks. It does not cancel.",
+    "input_schema": {
+      "type": "object",
+      "properties": { "booking_ref": { "type": "string", "pattern": "^BOT-[0-9]{6}$" } },
+      "required": ["booking_ref"]
+    }
+  },
+  {
+    "name": "request_cancellation",
+    "description": "Cancel a booking after the customer has clearly confirmed they want to. The server applies the rules and returns the outcome and refund. Call check_cancellation first and tell the customer the result before calling this.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "booking_ref": { "type": "string", "pattern": "^BOT-[0-9]{6}$" },
+        "customer_confirmed": { "type": "boolean" },
+        "reason": { "type": "string" }
+      },
+      "required": ["booking_ref", "customer_confirmed"]
+    }
+  },
+  {
+    "name": "report_problem",
+    "description": "Create a support ticket for a problem with a stay, ride or activity. A photo is required for 'room not as described' and 'facility missing'. Set urgent when the customer is at the place now.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "booking_ref": { "type": "string", "pattern": "^BOT-[0-9]{6}$" },
+        "issue": { "type": "string", "enum": ["room_not_as_described", "facility_missing", "hotel_refused", "no_room", "cab_no_show", "activity_cancelled", "charged_wrongly", "other"] },
+        "details": { "type": "string" },
+        "photo_ids": { "type": "array", "items": { "type": "string" } },
+        "urgent": { "type": "boolean" }
+      },
+      "required": ["booking_ref", "issue", "urgent"]
+    }
+  },
+  {
+    "name": "claim_checkin_guarantee",
+    "description": "Start a check-in guarantee claim when the hotel refused the guest or had no room. Needs the hotel confirmation number the customer was given and proof. Returns the claim status. A person decides.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "booking_ref": { "type": "string", "pattern": "^BOT-[0-9]{6}$" },
+        "hotel_confirmation_no": { "type": "string", "pattern": "^HC-[0-9]{5}$" },
+        "what_happened": { "type": "string", "enum": ["hotel_refused", "no_room", "worse_room_offered"] },
+        "proof_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["booking_ref", "hotel_confirmation_no", "what_happened"]
+    }
+  },
+  {
+    "name": "set_deal_watch",
+    "description": "Save a search so the customer gets a WhatsApp message when a matching deal appears. Needs the customer's consent in this chat.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "city": { "type": "string" },
+        "from": { "type": "string", "description": "YYYY-MM-DD" },
+        "to": { "type": "string", "description": "YYYY-MM-DD" },
+        "max_price_per_night": { "type": "integer" },
+        "consent": { "type": "boolean" }
+      },
+      "required": ["city", "from", "to", "max_price_per_night", "consent"]
+    }
+  },
+  {
+    "name": "escalate_to_human",
+    "description": "Hand the conversation to a person. Use for urgent problems at the property, safety, repeated anger, disputes, and legal, tax or data requests.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "reason": { "type": "string", "enum": ["urgent_at_property", "safety", "angry", "dispute", "legal_tax_or_data", "asked_for_person", "tool_failed", "other"] },
+        "summary": { "type": "string", "description": "Two lines for the agent: what happened and what was already tried" },
+        "urgent": { "type": "boolean" }
+      },
+      "required": ["reason", "summary", "urgent"]
+    }
+  }
+]
