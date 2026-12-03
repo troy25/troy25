@@ -10,6 +10,9 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | --- | --- |
 | Dashboard | Summary cards, KPIs from your own records, live HubSpot numbers, and a **world map** (market demand by product, your buyers, your deal routes) |
 | Trade profile | Detects your country from the device time zone and language, lets you pick your state (India), and shows what that country sells and buys (real UN figures by product group), which of your tracked products it is strong in, and where to sell each product |
+| Catalogs | Builds a branded catalogue from a seller's Directory record: products, specs, packaging, photos (up to 4 per product), customer reviews and a price pulled from the Deal room. The supplier's name is hidden by default. Downloads as PowerPoint or PDF and records what was sent to which buyer |
+| Agreed terms and documents | Each deal's document panel has an Agreed terms sheet (buyer details, product, price, Incoterm, ports, payment, inspection, certificates, how and when it was agreed, locked with an amendments log) and downloads a proforma invoice, sales contract, commercial invoice, packing list and terms sheet as PDF, filled from that sheet and the Company profile. Costs and margins never appear in them |
+| Company profile | Admin-only page for the legal name, address, GSTIN, IEC, AD code, bank details, signatory, logo and standard contract clauses that print on every document and catalog |
 | Team | Admins see each person's leads, quotes, deals won, sales value, unpaid amounts and progress against a monthly target they set, with a leaderboard. Employees see only their own numbers and target |
 | Directory | Buyers and sellers with demand and supply in tonnes, verification checklist, requirements, deal history, repeat-buyer badge, assigned team member, filters |
 | Find buyers & sellers | Company search through Clay and Apollo.io by product and country, products read from each company's profile, people search for decision makers |
@@ -49,6 +52,7 @@ Publish `trade-desk.html` as a claude.ai Artifact with the capabilities in `arti
 ## Data and sources
 
 - **Trade figures on the map** are real: UN Comtrade, calendar year 2023, import and export values in US dollars as each country reported them. Source tools are in `tools/`. Rice figures cover all milled rice (HS 100630); basmati cannot be separated at this level. The figures are a snapshot and need refreshing each year.
+- **Generated documents and catalogs:** the contract wording and layouts are a practical starting point, not legal advice; have a lawyer or CA review them. PDFs use a standard Latin font, so buyer names in other scripts may not print. PDF and PowerPoint export load jsPDF 2.5.1 (cdnjs) and PptxGenJS 3.12.0 (jsDelivr) on first use. Only use seller photos and customer reviews you have permission to share.
 - **Trade profile page:** country export and import mixes are real UN Comtrade figures (2023, by HS chapter) for about 34 countries; other countries show only the 26 tracked products. The country is detected from the device time zone and language, not from GPS or IP address, which claude.ai pages cannot use. The state strengths listed for about 16 Indian states are general knowledge, not official statistics.
 - **World map shapes:** Natural Earth via the `world-atlas` 110m dataset (public domain), simplified and projected with Natural Earth 1.
 - **Portal links** point to official sites and were checked for reachability when added. Government sites change addresses, so re-check them.

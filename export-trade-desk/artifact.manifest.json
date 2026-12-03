@@ -27,6 +27,8 @@
     "plan/year1": "Yearly target and start date (admin writes)",
     "plan/compliance": "Company registrations (admin writes)",
     "plan/lists": "Dropdown lists (admin writes)",
-    "plan/team": "Team targets, roles and extra members (admin writes)"
+    "plan/team": "Team targets, roles and extra members (admin writes)",
+    "plan/company": "Company profile printed on documents and catalogs (admin writes)",
+    "catalogs": "Catalog and proposal drafts built from a seller's details (shared)"
   }
 }
