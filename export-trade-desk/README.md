@@ -10,6 +10,7 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | --- | --- |
 | Dashboard | Summary cards, KPIs from your own records, live HubSpot numbers, and a **world map** (market demand by product, your buyers, your deal routes) |
 | Trade profile | Detects your country from the device time zone and language, lets you pick your state (India), and shows what that country sells and buys (real UN figures by product group), which of your tracked products it is strong in, and where to sell each product |
+| Team | Admins see each person's leads, quotes, deals won, sales value, unpaid amounts and progress against a monthly target they set, with a leaderboard. Employees see only their own numbers and target |
 | Directory | Buyers and sellers with demand and supply in tonnes, verification checklist, requirements, deal history, repeat-buyer badge, assigned team member, filters |
 | Find buyers & sellers | Company search through Clay and Apollo.io by product and country, products read from each company's profile, people search for decision makers |
 | Deal room | Buyer and seller matching by product and tonnage, Incoterm quote builder, CBM and container calculator |
@@ -19,7 +20,7 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | Portals | Official government and trade sites for each step, linked from the steps they relate to |
 | Lists | Admin-managed dropdown lists: products with HS codes, ports, roles, countries, hold reasons, error codes |
 
-Two views: **Admin** (people with Editor access in the claude.ai Share menu) and **Team member** (Contributor). Costs and margins are stored in a separate collection that only admins can read.
+Two views: **Admin** (people with Editor access in the claude.ai Share menu) and **Team member** (Contributor). Costs and margins are stored in a separate collection that only admins can read. Team targets and roles are stored in `plan/team`, which only admins can write.
 
 ## Files
 

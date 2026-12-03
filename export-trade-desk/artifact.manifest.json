@@ -26,6 +26,7 @@
     "costs": "Buy cost per deal (admin only)",
     "plan/year1": "Yearly target and start date (admin writes)",
     "plan/compliance": "Company registrations (admin writes)",
-    "plan/lists": "Dropdown lists (admin writes)"
+    "plan/lists": "Dropdown lists (admin writes)",
+    "plan/team": "Team targets, roles and extra members (admin writes)"
   }
 }
