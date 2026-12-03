@@ -1,0 +1,31 @@
+{
+  "title": "Export Trade Desk",
+  "entry": "trade-desk.html",
+  "capabilities": {
+    "db": {
+      "rules": [
+        { "path": "plan", "read": "view", "write": "admin" },
+        { "path": "costs", "read": "admin", "write": "admin" }
+      ]
+    },
+    "user": { "scopes": ["profile"] },
+    "downloads": true,
+    "sample": {},
+    "assets": { "upload": "interact" },
+    "mcp": {
+      "servers": [
+        { "server": "HubSpot", "tools": ["search_crm_objects"] },
+        { "server": "Apollo.io", "tools": ["apollo_organizations_lookup"] },
+        { "server": "Clay", "tools": ["search-companies", "search-contacts"] }
+      ]
+    }
+  },
+  "collections": {
+    "contacts": "Buyers and sellers (shared)",
+    "jobs": "Quotes and deals (shared)",
+    "costs": "Buy cost per deal (admin only)",
+    "plan/year1": "Yearly target and start date (admin writes)",
+    "plan/compliance": "Company registrations (admin writes)",
+    "plan/lists": "Dropdown lists (admin writes)"
+  }
+}
