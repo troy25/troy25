@@ -9,6 +9,7 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | Area | What you get |
 | --- | --- |
 | Dashboard | Summary cards, KPIs from your own records, live HubSpot numbers, and a **world map** (market demand by product, your buyers, your deal routes) |
+| Trade profile | Detects your country from the device time zone and language, lets you pick your state (India), and shows what that country sells and buys (real UN figures by product group), which of your tracked products it is strong in, and where to sell each product |
 | Directory | Buyers and sellers with demand and supply in tonnes, verification checklist, requirements, deal history, repeat-buyer badge, assigned team member, filters |
 | Find buyers & sellers | Company search through Clay and Apollo.io by product and country, products read from each company's profile, people search for decision makers |
 | Deal room | Buyer and seller matching by product and tonnage, Incoterm quote builder, CBM and container calculator |
@@ -29,6 +30,7 @@ Two views: **Admin** (people with Editor access in the claude.ai Share menu) and
 | `tools/serve.js` | Local preview server. `?shim=2` loads an in-memory database with sample buyers, sellers and deals |
 | `tools/comtrade.js` | Downloads import and export values per product from the free UN Comtrade preview service |
 | `tools/make-trade-js.js` | Turns that download into the `TRADE` data block inside the page |
+| `tools/country-profiles.js`, `tools/make-profiles-js.js` | Download each country's export and import mix by HS chapter from UN Comtrade and turn it into the `ISO2` and `PROFILES` data blocks |
 | `tools/build-geo.js`, `tools/make-names.js` | Turn world-boundary data into the compact map paths inside the page |
 
 ## Preview locally
@@ -46,6 +48,7 @@ Publish `trade-desk.html` as a claude.ai Artifact with the capabilities in `arti
 ## Data and sources
 
 - **Trade figures on the map** are real: UN Comtrade, calendar year 2023, import and export values in US dollars as each country reported them. Source tools are in `tools/`. Rice figures cover all milled rice (HS 100630); basmati cannot be separated at this level. The figures are a snapshot and need refreshing each year.
+- **Trade profile page:** country export and import mixes are real UN Comtrade figures (2023, by HS chapter) for about 34 countries; other countries show only the 26 tracked products. The country is detected from the device time zone and language, not from GPS or IP address, which claude.ai pages cannot use. The state strengths listed for about 16 Indian states are general knowledge, not official statistics.
 - **World map shapes:** Natural Earth via the `world-atlas` 110m dataset (public domain), simplified and projected with Natural Earth 1.
 - **Portal links** point to official sites and were checked for reachability when added. Government sites change addresses, so re-check them.
 - **Company records** come from Clay and Apollo.io searches run by each person. The product tags are read from company profile text, so confirm what a company really trades before contacting it.
@@ -59,7 +62,16 @@ node tools/make-names.js geo.js out/map-names.json
 node tools/make-trade-js.js out/comtrade.json out/map-names.json out/trade-block.js
 ```
 
-Then replace the `const TRADE=...` line in `trade-desk.html` with the generated block. The service is rate limited, so the download takes several minutes.
+Then replace the `const TRADE=...` line in `trade-desk.html` with the generated block.
+
+Country profiles for the Trade profile page:
+
+```
+node tools/country-profiles.js Reporters.json out/map-names.json out/profiles.json "AE,SA,US,GB"
+node tools/make-profiles-js.js out/profiles.json Reporters.json out/map-names.json out/profiles-block.js
+```
+
+`Reporters.json` is the UN Comtrade reporter list (`https://comtradeapi.un.org/files/v1/app/reference/Reporters.json`). Replace the `const ISO2=...` and `const PROFILES=...` lines in `trade-desk.html` with the generated block. Some countries have not reported the latest year and return nothing; the page then says their mix is not loaded. The service is rate limited, so the download takes several minutes.
 
 ## Status
 
