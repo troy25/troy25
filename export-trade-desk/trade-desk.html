@@ -308,6 +308,7 @@ body.notips .helpline{display:none}
  .sw button{transition:background .18s ease,color .18s ease}
  .flash{animation:glow .9s ease-out 1}
 }
+.themebox{display:flex;gap:6px;align-items:center;width:100%;margin-bottom:8px}.themebox label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.7}.themebox select{flex:1;min-width:0;font:inherit;font-size:.8rem;padding:4px 6px;border-radius:6px;border:1px solid var(--side-line);background:var(--side-hover);color:var(--side-hi)}
 .cprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .slide{position:relative;aspect-ratio:16/9;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .slide>*{position:absolute;overflow:hidden;line-height:1.25;white-space:pre-wrap;margin:0;font-style:normal}
@@ -351,7 +352,7 @@ body.notips .helpline{display:none}
     <button role="tab" type="button" id="tab-lists" data-view="lists" data-icon="list" aria-selected="false">Lists</button>
     <button role="tab" type="button" id="tab-company" data-view="company" data-icon="brief" aria-selected="false">Company profile</button>
   </nav>
-  <div class="sidefoot"><span class="pill" id="roleBadge" hidden></span><span class="sub">Shared team workspace</span></div>
+  <div class="sidefoot" style="flex-wrap:wrap"><div class="themebox"><label for="palSel">Colours</label><select id="palSel"></select><select id="modeSel" aria-label="Light or dark"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div><span class="pill" id="roleBadge" hidden></span><span class="sub">Shared team workspace</span></div>
 </aside>
 <div class="sidescrim" id="sideScrim" hidden></div>
 <div class="content">
@@ -739,15 +740,16 @@ body.notips .helpline{display:none}
 
   <!-- PRICE CALCULATOR -->
   <section class="view" id="view-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+    <div class="pform" style="padding:0;overflow:visible"><div class="f"><label for="calcUnit">Sell and buy in</label><select id="calcUnit"></select></div></div>
     <div class="sw" role="group" aria-label="Calculator type"><button type="button" id="calcEx" aria-pressed="true">Export price</button><button type="button" id="calcIm" aria-pressed="false">Import landed cost</button></div>
     <div id="calcExBox" class="calcbox">
       <div class="checkbox-card">
         <b>Your costs</b>
         <div class="pform" style="padding:0;overflow:visible">
-          <div class="f"><label for="xQty">Quantity (MT)</label><input id="xQty" type="number" min="0" step="any" inputmode="decimal"></div>
-          <div class="f"><label for="xCost">Ex-factory cost per MT (INR, before GST)</label><input id="xCost" type="number" min="0" step="any" inputmode="decimal"></div>
-          <div class="f"><label for="xPack">Packing per MT (INR)</label><input id="xPack" type="number" min="0" step="any" inputmode="decimal"></div>
-          <div class="f"><label for="xInland">Inland transport per MT (INR)</label><input id="xInland" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xQty">Quantity (<span class="uL">MT</span>)</label><input id="xQty" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xCost">Ex-factory cost per <span class="uL">MT</span> (INR, before GST)</label><input id="xCost" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xPack">Packing per <span class="uL">MT</span> (INR)</label><input id="xPack" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xInland">Inland transport per <span class="uL">MT</span> (INR)</label><input id="xInland" type="number" min="0" step="any" inputmode="decimal"></div>
           <div class="f"><label for="xCha">CHA, port and documents, total (INR)</label><input id="xCha" type="number" min="0" step="any" inputmode="decimal"></div>
           <div class="f"><label for="xOther">Other costs, total (INR)</label><input id="xOther" type="number" min="0" step="any" inputmode="decimal" placeholder="Testing, inspection, finance"></div>
         </div>
@@ -770,7 +772,7 @@ body.notips .helpline{display:none}
       <div class="checkbox-card">
         <b>Purchase</b>
         <div class="pform" style="padding:0;overflow:visible">
-          <div class="f"><label for="iQty">Quantity (MT)</label><input id="iQty" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iQty">Quantity (<span class="uL">MT</span>)</label><input id="iQty" type="number" min="0" step="any" inputmode="decimal"></div>
           <div class="f"><label for="iFx">Exchange rate (INR per foreign unit)</label><input id="iFx" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter today's rate"></div>
           <div class="f"><label for="iVal">Goods value on the invoice (foreign currency, total)</label><input id="iVal" type="number" min="0" step="any" inputmode="decimal"></div>
           <div class="f"><label for="iFr">Freight (foreign currency, total)</label><input id="iFr" type="number" min="0" step="any" inputmode="decimal"></div>
@@ -2811,18 +2813,25 @@ function catBuyerNote(d){const n=norm(d.company),mine=catalogs.filter(c=>(c.sent
 const gv=id=>num($(id).value);
 const clamp0=n=>isFinite(n)?n:0;
 function tileHtml(rows){return `<div class="tiles">${rows.map(([l,v,s])=>`<div class="tile"><span class="lbl">${esc(l)}</span><b>${esc(v)}</b><span class="sub">${esc(s||"")}</span></div>`).join("")}</div>`}
+const CUNITS=[["MT","MT (metric tonne)",1000],["kg","kg",1],["quintal","Quintal (100 kg)",100],["lb","lb (pound)",0.45359237],["ton","US short ton",907.18474],["carton","Carton",0],["bag","Bag",0],["pcs","Piece",0],["dozen","Dozen",0],["pair","Pair",0],["set","Set",0],["litre","Litre",0],["sqm","Square metre",0],["meter","Metre",0],["box","Box",0],["pallet","Pallet",0],["20ft","20 ft container",0],["40ft","40 ft container",0]];
+let cUnit="MT";
+const cuKg=()=>(CUNITS.find(u=>u[0]===cUnit)||[])[2]||0;
+const cuLbl=()=>{const u=CUNITS.find(x=>x[0]===cUnit);return u?(u[0]==="sqm"?"sq m":u[0]==="20ft"?"20 ft container":u[0]==="40ft"?"40 ft container":u[0]):"MT"};
+function perMtNote(vals){const f=cuKg();if(!f||cUnit==="MT")return"";return`<div class="note">In metric tonnes: ${vals.map(([l,v])=>l+" "+v).join(", ")} per MT. (1 MT = ${(1000/f).toLocaleString("en-IN",{maximumFractionDigits:2})} ${cuLbl()}.)</div>`}
+$("calcUnit").innerHTML=CUNITS.map(u=>`<option value="${u[0]}">${esc(u[1])}</option>`).join("");
+$("calcUnit").addEventListener("change",()=>{cUnit=$("calcUnit").value;document.querySelectorAll(".uL").forEach(e=>e.textContent=cuLbl());calcExport();calcImport()});
 function calcExport(){
   const q=gv("xQty"),cost=gv("xCost"),fx=gv("xFx"),m=gv("xMargin")/100,i=(gv("xRodtep")+gv("xDbk"))/100,ins=gv("xIns")/100,fr=gv("xFreight");
   const out=$("xOut");
-  if(!q||!cost){out.innerHTML='<div class="note">Enter the quantity and the ex-factory cost per MT to see your prices.</div>';return}
+  if(!q||!cost){out.innerHTML='<div class="note">Enter the quantity and the ex-factory cost per '+cuLbl()+' to see your prices.</div>';return}
   const C=(cost+gv("xPack")+gv("xInland"))*q+gv("xCha")+gv("xOther");
   const fob=C*(1+m)/(1+i*(1+m)),incent=i*fob,net=C-incent,profit=fob-net;
-  let h=tileHtml([["Total cost",inr(C),"before incentives"],["Incentives",inr(incent),"RoDTEP and drawback"],["Profit",inr(profit),(net>0?(profit/net*100).toFixed(1):"0")+"% on net cost"],["FOB per MT",inr(fob/q),"in rupees"]]);
+  let h=tileHtml([["Total cost",inr(C),"before incentives"],["Incentives",inr(incent),"RoDTEP and drawback"],["Profit",inr(profit),(net>0?(profit/net*100).toFixed(1):"0")+"% on net cost"],["FOB per "+cuLbl(),inr(fob/q),"in rupees"]]);
   if(fx>0){const fobU=fob/fx,cfr=fobU+fr,den=1-1.1*ins,cif=den>0?cfr/den:0;
-    h+=`<div class="tablebox"><table><thead><tr><th>Price basis</th><th class="num">Per MT (USD)</th><th class="num">Total (USD)</th><th class="num">Total (INR)</th></tr></thead><tbody>
+    h+=`<div class="tablebox"><table><thead><tr><th>Price basis</th><th class="num">Per ${esc(cuLbl())} (USD)</th><th class="num">Total (USD)</th><th class="num">Total (INR)</th></tr></thead><tbody>
       <tr><td><b>FOB</b><div class="sub">Goods on board at the port</div></td><td class="num"><b>${money(fobU/q)}</b></td><td class="num">${money(fobU)}</td><td class="num">${esc(inr(fob))}</td></tr>
       <tr><td><b>CFR</b><div class="sub">FOB plus freight</div></td><td class="num"><b>${money(cfr/q)}</b></td><td class="num">${money(cfr)}</td><td class="num">${esc(inr(cfr*fx))}</td></tr>
-      <tr><td><b>CIF</b><div class="sub">CFR plus insurance at 110%</div></td><td class="num"><b>${cif?money(cif/q):"–"}</b></td><td class="num">${cif?money(cif):"–"}</td><td class="num">${cif?esc(inr(cif*fx)):"–"}</td></tr></tbody></table></div>`}
+      <tr><td><b>CIF</b><div class="sub">CFR plus insurance at 110%</div></td><td class="num"><b>${cif?money(cif/q):"–"}</b></td><td class="num">${cif?money(cif):"–"}</td><td class="num">${cif?esc(inr(cif*fx)):"–"}</td></tr></tbody></table></div>`;const f=cuKg();if(f&&cUnit!=="MT"){const k=1000/f;h+=perMtNote([["FOB","$"+money(fobU/q*k)],["CFR","$"+money(cfr/q*k)]].concat(cif?[["CIF","$"+money(cif/q*k)]]:[]))}}
   else h+='<div class="note">Add today\'s exchange rate to see the prices in US dollars for FOB, CFR and CIF.</div>';
   out.innerHTML=h}
 function calcImport(){
@@ -2832,7 +2841,7 @@ function calcImport(){
   const bcd=av*gv("iBcd")/100,sws=$("iSws").checked?bcd*0.1:0,igst=(av+bcd+sws)*gv("iIgst")/100,other=gv("iClear")+gv("iInland");
   const exIgst=av+bcd+sws+other,cash=exIgst+igst;
   let h=tileHtml([["Assessable value",inr(av),"CIF in rupees"],["Duty",inr(bcd+sws),"basic duty and surcharge"],["IGST",inr(igst),"claim as input credit"],["Landed cost",inr(exIgst),"excluding IGST credit"]]);
-  h+=`<div class="tablebox"><table><thead><tr><th>Item</th><th class="num">Total (INR)</th><th class="num">Per MT (INR)</th></tr></thead><tbody>
+  h+=`<div class="tablebox"><table><thead><tr><th>Item</th><th class="num">Total (INR)</th><th class="num">Per ${esc(cuLbl())} (INR)</th></tr></thead><tbody>
     <tr><td>Assessable value</td><td class="num">${esc(inr(av))}</td><td class="num">${q?esc(inr(av/q)):"–"}</td></tr>
     <tr><td>Basic customs duty</td><td class="num">${esc(inr(bcd))}</td><td class="num">${q?esc(inr(bcd/q)):"–"}</td></tr>
     <tr><td>Social welfare surcharge</td><td class="num">${esc(inr(sws))}</td><td class="num">${q?esc(inr(sws/q)):"–"}</td></tr>
@@ -3084,6 +3093,22 @@ function decorateView(v){const sec=$("view-"+v),h=VIEW_HELP[v];if(!sec)return;
   countUp(sec)}
 try{if(localStorage.getItem("etd-tips")==="0")document.body.classList.add("notips")}catch(e){}
 document.addEventListener("click",e=>{if(e.target.closest(".helpline button")){document.body.classList.add("notips");try{localStorage.setItem("etd-tips","0")}catch(x){}toast("Tips hidden. Turn them back on from the ? button at the top.")}});
+
+/* ---------- Colour themes ---------- */
+const PALETTES={"indigo":{"n":"Indigo and saffron","L":{"a":"#4338ca","i":"#ffffff","s":"#e8e7fb","sd":"#1e1b4b","sh":"#2b2767","sa":"#3730a3","sl":"#312e81","si":"#c7c6ee","c":["#4f46e5","#0891b2","#f59e0b","#e11d48"]},"D":{"a":"#a5b4fc","i":"#14123a","s":"#26235a","sd":"#12102e","sh":"#1d1a45","sa":"#2b2767","sl":"#26235a","si":"#c7c6ee","c":["#4f46e5","#0e7490","#d97706","#be123c"]}},"emerald":{"n":"Emerald","L":{"a":"#15803d","i":"#ffffff","s":"#e0f3e6","sd":"#0f2a1c","sh":"#17402b","sa":"#1d5237","sl":"#1f4a32","si":"#b8d4c3","c":["#16a34a","#0d9488","#eab308","#dc2626"]},"D":{"a":"#6ee7a0","i":"#04210f","s":"#153826","sd":"#0c2016","sh":"#13301f","sa":"#1d5237","sl":"#1a3d29","si":"#b8d4c3","c":["#16a34a","#0f766e","#ca8a04","#b91c1c"]}},"saffron":{"n":"Saffron","L":{"a":"#c2410c","i":"#ffffff","s":"#fdeadd","sd":"#2b1710","sh":"#3d2217","sa":"#55301f","sl":"#46281b","si":"#e0c4b4","c":["#ea580c","#0f766e","#eab308","#be123c"]},"D":{"a":"#fb923c","i":"#2a1204","s":"#3d2210","sd":"#22120b","sh":"#331c12","sa":"#55301f","sl":"#3d2417","si":"#e0c4b4","c":["#ea580c","#0f766e","#ca8a04","#be123c"]}},"rose":{"n":"Rose","L":{"a":"#be185d","i":"#ffffff","s":"#fce7f1","sd":"#2a1020","sh":"#3d1830","sa":"#55223f","sl":"#46192f","si":"#e6bfd2","c":["#db2777","#7c3aed","#f59e0b","#dc2626"]},"D":{"a":"#f9a8d4","i":"#3a0a22","s":"#4a1830","sd":"#210d19","sh":"#32132a","sa":"#55223f","sl":"#3d1a2e","si":"#e6bfd2","c":["#db2777","#6d28d9","#d97706","#b91c1c"]}},"graphite":{"n":"Graphite","L":{"a":"#334155","i":"#ffffff","s":"#e2e8f0","sd":"#111827","sh":"#1f2937","sa":"#374151","sl":"#1f2937","si":"#cbd5e1","c":["#475569","#0f766e","#d97706","#b91c1c"]},"D":{"a":"#cbd5e1","i":"#0f172a","s":"#263241","sd":"#0b1220","sh":"#162033","sa":"#2a3548","sl":"#1c2639","si":"#cbd5e1","c":["#475569","#0f766e","#b45309","#991b1b"]}}};
+const PKEYS={a:"--accent",i:"--accent-ink",s:"--accent-soft",sd:"--side",sh:"--side-hover",sa:"--side-active",sl:"--side-line",si:"--side-ink"};
+function applyTheme(){let pk="indigo",md="auto";try{pk=localStorage.getItem("etd-palette")||"indigo";md=localStorage.getItem("etd-mode")||"auto"}catch(e){}
+  if(!PALETTES[pk]&&pk!=="ocean")pk="indigo";
+  const root=document.documentElement;if(md==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",md);
+  const dark=md==="dark"||(md==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+  Object.values(PKEYS).concat(["--sc1","--sc2","--sc3","--sc4"]).forEach(k=>root.style.removeProperty(k));
+  if(pk!=="ocean"){const v=PALETTES[pk][dark?"D":"L"];Object.keys(PKEYS).forEach(k=>root.style.setProperty(PKEYS[k],v[k]));v.c.forEach((c,i)=>root.style.setProperty("--sc"+(i+1),c))}
+  const ps=$("palSel"),ms=$("modeSel");if(ps)ps.value=pk;if(ms)ms.value=md}
+$("palSel").innerHTML=Object.keys(PALETTES).map(k=>'<option value="'+k+'">'+PALETTES[k].n+'</option>').join("")+'<option value="ocean">Ocean teal (original)</option>';
+$("palSel").addEventListener("change",()=>{try{localStorage.setItem("etd-palette",$("palSel").value)}catch(e){}applyTheme();if(typeof scheduleMap==="function")scheduleMap()});
+$("modeSel").addEventListener("change",()=>{try{localStorage.setItem("etd-mode",$("modeSel").value)}catch(e){}applyTheme()});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
+applyTheme();
 function openPanel(d){
   if(!canWrite&&!d)return;
   editing=d||null;
