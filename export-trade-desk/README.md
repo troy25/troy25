@@ -8,6 +8,7 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 
 | Area | What you get |
 | --- | --- |
+| Guidance and motion | A "Start here" row on the Dashboard, a one-line tip on every page (hide or show with the ? button), pages that fade in, cards that lift on hover and numbers that count up. Animation is switched off for people whose device asks for reduced motion |
 | Dashboard | Summary cards, KPIs from your own records, live HubSpot numbers, and a **world map** (market demand by product, your buyers, your deal routes) |
 | Trade profile | Detects your country from the device time zone and language, lets you pick your state (India), and shows what that country sells and buys (real UN figures by product group), which of your tracked products it is strong in, and where to sell each product |
 | Catalogs | Builds a branded catalogue from a seller's Directory record: products, specs, packaging, photos (up to 4 per product), customer reviews and a price pulled from the Deal room. The supplier's name is hidden by default. Downloads as PowerPoint or PDF and records what was sent to which buyer |

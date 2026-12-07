@@ -279,6 +279,35 @@ textarea{min-height:90px;resize:vertical}
 .calcbox{display:flex;flex-direction:column;gap:14px}.calcbox[hidden]{display:none}
 #view-email textarea,#view-email input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .incoS,.incoB,.incoN{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--line)}.incoS{background:var(--ink);color:var(--surface)}.incoB{background:var(--surface)}.incoN{opacity:.7}
+
+/* ---- Motion and guidance layer ---- */
+.helpline{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.9rem;line-height:1.45}
+.helpline b{white-space:nowrap}.helpline span{flex:1}.helpline button{border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 4px;opacity:.6}.helpline button:hover{opacity:1}
+body.notips .helpline{display:none}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.quick a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
+.quick a b{font-family:var(--display);font-size:.98rem}.quick a span{font-size:.8rem;opacity:.75}
+.quick a:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+ @keyframes pop{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+ @keyframes glow{0%{box-shadow:0 0 0 0 var(--accent-soft)}100%{box-shadow:0 0 0 10px transparent}}
+ .view:not([hidden])>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+ .view:not([hidden])>*:nth-child(2){animation-delay:.05s}.view:not([hidden])>*:nth-child(3){animation-delay:.1s}.view:not([hidden])>*:nth-child(4){animation-delay:.15s}.view:not([hidden])>*:nth-child(5){animation-delay:.2s}.view:not([hidden])>*:nth-child(n+6){animation-delay:.25s}
+ .plist>.pcard,.quick>a,.tiles>.tile,.statcards>.sc{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+ .plist>:nth-child(2),.quick>:nth-child(2),.tiles>:nth-child(2),.statcards>:nth-child(2){animation-delay:.06s}.plist>:nth-child(3),.quick>:nth-child(3),.tiles>:nth-child(3),.statcards>:nth-child(3){animation-delay:.12s}.plist>:nth-child(4),.quick>:nth-child(4),.tiles>:nth-child(4),.statcards>:nth-child(4){animation-delay:.18s}.plist>:nth-child(n+5),.quick>:nth-child(n+5){animation-delay:.24s}
+ .pcard,.tile,.sc,.quick a,.checkbox-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+ .pcard:hover,.quick a:hover,.tile:hover,.sc:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+ button{transition:transform .12s ease,background .15s ease,border-color .15s ease,opacity .15s}
+ button:not(:disabled):active{transform:scale(.96)}
+ button.primary:not(:disabled):hover{transform:translateY(-1px)}
+ .sidenav button{transition:background .15s ease,padding-left .15s ease}.sidenav button:not([aria-selected="true"]):hover{padding-left:16px}
+ .sidenav button[aria-selected="true"]::before{animation:rise .3s ease both}
+ .toast{animation:pop .25s cubic-bezier(.2,.7,.2,1) both}
+ .tablebox tbody tr{transition:background .12s ease}
+ .sw button{transition:background .18s ease,color .18s ease}
+ .flash{animation:glow .9s ease-out 1}
+}
 .cprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .slide{position:relative;aspect-ratio:16/9;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .slide>*{position:absolute;overflow:hidden;line-height:1.25;white-space:pre-wrap;margin:0;font-style:normal}
@@ -329,6 +358,7 @@ textarea{min-height:90px;resize:vertical}
 <header class="topbar">
   <button type="button" class="menubtn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false">☰</button>
   <h2 class="pagetitle" id="pageTitle">Directory</h2>
+  <button type="button" class="small" id="tipsBtn" aria-label="Show or hide page tips" title="Show or hide page tips">?</button>
   <div class="counts" aria-label="Totals">
     <div class="count buyer"><b id="cBuyers">0</b><small>Buyers</small></div>
     <div class="count seller"><b id="cSellers">0</b><small>Sellers</small></div>
@@ -384,6 +414,7 @@ textarea{min-height:90px;resize:vertical}
 
   <!-- KPIS -->
   <section class="view" id="view-kpis" role="tabpanel" aria-labelledby="tab-kpis" hidden>
+    <div class="quick" aria-label="Start here"><a href="#find"><b>Find buyers</b><span>Search companies by product and country</span></a><a href="#deals"><b>Make a quote</b><span>Match buyer and seller, price by Incoterm</span></a><a href="#docs"><b>Track a deal</b><span>Papers and steps from inquiry to refund</span></a><a href="#calc"><b>Price a shipment</b><span>FOB, CFR and CIF per tonne</span></a><a href="#inco"><b>Pick an Incoterm</b><span>Who pays what, where risk passes</span></a><a href="#guide"><b>See the process</b><span>Step by step, with papers</span></a></div>
     <div class="statcards" aria-label="Summary">
       <div class="sc sc1"><div class="scn"><b id="sc1">0</b><span>Buyers</span></div><svg class="spark" id="sp1" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><small id="sc1s"></small></div>
       <div class="sc sc2"><div class="scn"><b id="sc2">0</b><span>Sellers</span></div><svg class="spark" id="sp2" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><small id="sc2s"></small></div>
@@ -1129,7 +1160,7 @@ const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","l
 function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="directory";
   VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   {const tb=$("tab-"+v);$("pageTitle").textContent=(tb.dataset.label||tb.textContent).trim();document.title="Export Trade Desk"; if(typeof closeMenu==="function")closeMenu()}
-  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();}
+  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();if(typeof decorateView==="function")decorateView(v);}
 const ICONS={pin:"<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>",grid:"<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>",users:"<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5'/><circle cx='17.5' cy='9' r='2.5'/><path d='M17 14.2c2.5.2 4.2 1.9 4.5 4.8'/>",search:"<circle cx='11' cy='11' r='6.5'/><path d='M16 16l5 5'/>",link:"<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/>",brief:"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/>",file:"<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5M9 13h6M9 17h6'/>",shield:"<path d='M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z'/><path d='M8.5 12l2.5 2.5 4.5-5'/>",globe:"<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/>",list:"<path d='M8 6h13M8 12h13M8 18h13'/><circle cx='4' cy='6' r='1'/><circle cx='4' cy='12' r='1'/><circle cx='4' cy='18' r='1'/>"};
 document.querySelectorAll(".sidenav button").forEach(b=>{const ic=document.createElement("span");ic.className="ic";ic.setAttribute("aria-hidden","true");ic.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[b.dataset.icon]||""}</svg>`;b.prepend(ic);
   const label=b.textContent.trim();b.dataset.label=label;b.onclick=()=>{location.hash=b.dataset.view;closeMenu()}});
@@ -3018,6 +3049,41 @@ function renderHs(){
   $("hsLinks").innerHTML=["tradestat","trademap","macmap","itp","uk","us","eu"].map(i=>portalA(i)).join(" · ")}
 $("hsQ").addEventListener("input",renderHs);
 
+
+/* ---------- Guidance and motion ---------- */
+$("tipsBtn").addEventListener("click",()=>{const off=document.body.classList.toggle("notips");try{localStorage.setItem("etd-tips",off?"0":"1")}catch(e){}toast(off?"Tips hidden":"Tips shown")});
+const VIEW_HELP={
+ directory:["Your address book.","Every buyer and seller lives here. Click a row to open it, or use + Add contact."],
+ kpis:["Your dashboard.","Numbers from your own records and the world map. Use the boxes above to jump to a task."],
+ find:["Find new companies.","Pick a product and country, then search. Save the good ones into your Directory."],
+ deals:["Match and quote.","Pick a product to see buyers and sellers, then build a quote with the Incoterm."],
+ plan:["Your quotes and deals.","Add each quote or deal, set its stage, and watch the target bar fill."],
+ docs:["Papers for each deal.","Open a deal, tick off the papers step by step, and download the documents."],
+ comp:["Company registrations.","Keep IEC, GST, LUT and other registrations with their expiry dates."],
+ portals:["Official websites.","One click to the right government or trade site for each step."],
+ lists:["Dropdown lists.","Admins edit products, ports and other lists here. They feed every other page."],
+ loc:["Where you trade from.","See what your country sells and buys, and where to sell each product."],
+ team:["Team progress.","Targets and results for each person."],
+ company:["Your company details.","Fill this in once. It prints on every document and catalog."],
+ catalog:["Product catalogs.","Build a branded catalog from a seller, then download it as PowerPoint or PDF."],
+ calc:["Price calculator.","Type your costs and get the FOB, CFR and CIF price. Switch to Import for landed cost."],
+ guide:["The process, step by step.","Choose export, import or our trading flow to see what to do and which papers you need."],
+ licences:["Licences beyond the basics.","Mark what you have, add numbers and dates, and get warned before expiry."],
+ locker:["Shared document folder.","Add certificates and contracts so anyone on the team can find them."],
+ email:["Ready-made emails.","Pick a template and a deal, edit, then copy it into your email."],
+ inco:["Incoterms in plain words.","Use the dropdown for a quick answer, or read the table for the full picture."],
+ hs:["Find a product code.","Type a product name. Always confirm the code with the tariff site before filing."]
+};
+const NUM_RE=/^([^0-9-]*)(-?[0-9][0-9,]*)(\.[0-9]+)?(.*)$/;
+function countUp(root){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  root.querySelectorAll(".scn b,.tile b,.goalnum b").forEach(el=>{if(el.children.length||el.dataset.cu===el.textContent)return;const txt=el.textContent.trim(),m=txt.match(NUM_RE);if(!m||m[3])return;
+    const n=parseInt(m[2].replace(/,/g,""),10);if(!(n>0)||n>1e12)return;const t0=performance.now(),D=700;el.dataset.cu=txt;
+    const step=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=k>=1?txt:m[1]+v.toLocaleString("en-IN")+m[4];if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function decorateView(v){const sec=$("view-"+v),h=VIEW_HELP[v];if(!sec)return;
+  if(h&&!sec.querySelector(":scope>.helpline")){const d=document.createElement("div");d.className="helpline";d.innerHTML='<b></b><span></span><button type="button" aria-label="Hide tips" title="Hide tips">&times;</button>';d.children[0].textContent=h[0];d.children[1].textContent=h[1];sec.insertBefore(d,sec.firstChild)}
+  countUp(sec)}
+try{if(localStorage.getItem("etd-tips")==="0")document.body.classList.add("notips")}catch(e){}
+document.addEventListener("click",e=>{if(e.target.closest(".helpline button")){document.body.classList.add("notips");try{localStorage.setItem("etd-tips","0")}catch(x){}toast("Tips hidden. Turn them back on from the ? button at the top.")}});
 function openPanel(d){
   if(!canWrite&&!d)return;
   editing=d||null;
