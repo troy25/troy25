@@ -29,6 +29,8 @@
     "plan/lists": "Dropdown lists (admin writes)",
     "plan/team": "Team targets, roles and extra members (admin writes)",
     "plan/company": "Company profile printed on documents and catalogs (admin writes)",
-    "catalogs": "Catalog and proposal drafts built from a seller's details (shared)"
+    "plan/licences": "EXIM licence status, numbers, validity and certificates (admin writes)",
+    "locker": "Document locker files with folder, link and expiry (shared)",
+    "catalogs":"Catalog and proposal drafts built from a seller's details (shared)"
   }
 }

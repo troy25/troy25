@@ -275,6 +275,9 @@ textarea{min-height:90px;resize:vertical}
 .tin.num{text-align:right}
 #teamTable{min-width:1180px}
 .colog{max-height:48px;max-width:150px;border-radius:4px}
+.sw{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}.sw button{border:0;border-radius:0;padding:8px 14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}.sw button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.calcbox{display:flex;flex-direction:column;gap:14px}.calcbox[hidden]{display:none}
+#view-email textarea,#view-email input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .cprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .slide{position:relative;aspect-ratio:16/9;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .slide>*{position:absolute;overflow:hidden;line-height:1.25;white-space:pre-wrap;margin:0;font-style:normal}
@@ -304,6 +307,12 @@ textarea{min-height:90px;resize:vertical}
     <button role="tab" type="button" id="tab-docs" data-view="docs" data-icon="file" aria-selected="false">Documents</button>
     <button role="tab" type="button" id="tab-comp" data-view="comp" data-icon="shield" aria-selected="false">Compliance</button>
     <button role="tab" type="button" id="tab-team" data-view="team" data-icon="users" aria-selected="false">Team</button>
+    <div class="navgroup">Toolkit</div>
+    <button role="tab" type="button" id="tab-calc" data-view="calc" data-icon="grid" aria-selected="false">Price calculator</button>
+    <button role="tab" type="button" id="tab-guide" data-view="guide" data-icon="list" aria-selected="false">Process guide</button>
+    <button role="tab" type="button" id="tab-licences" data-view="licences" data-icon="shield" aria-selected="false">EXIM licences</button>
+    <button role="tab" type="button" id="tab-locker" data-view="locker" data-icon="file" aria-selected="false">Document locker</button>
+    <button role="tab" type="button" id="tab-email" data-view="email" data-icon="link" aria-selected="false">Email templates</button>
     <div class="navgroup">Resources</div>
     <button role="tab" type="button" id="tab-portals" data-view="portals" data-icon="globe" aria-selected="false">Portals</button>
     <div class="navgroup">Settings</div>
@@ -694,6 +703,115 @@ textarea{min-height:90px;resize:vertical}
     </div>
   </section>
 
+  <!-- PRICE CALCULATOR -->
+  <section class="view" id="view-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+    <div class="sw" role="group" aria-label="Calculator type"><button type="button" id="calcEx" aria-pressed="true">Export price</button><button type="button" id="calcIm" aria-pressed="false">Import landed cost</button></div>
+    <div id="calcExBox" class="calcbox">
+      <div class="checkbox-card">
+        <b>Your costs</b>
+        <div class="pform" style="padding:0;overflow:visible">
+          <div class="f"><label for="xQty">Quantity (MT)</label><input id="xQty" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xCost">Ex-factory cost per MT (INR, before GST)</label><input id="xCost" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xPack">Packing per MT (INR)</label><input id="xPack" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xInland">Inland transport per MT (INR)</label><input id="xInland" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xCha">CHA, port and documents, total (INR)</label><input id="xCha" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xOther">Other costs, total (INR)</label><input id="xOther" type="number" min="0" step="any" inputmode="decimal" placeholder="Testing, inspection, finance"></div>
+        </div>
+      </div>
+      <div class="checkbox-card">
+        <b>Selling side</b>
+        <div class="pform" style="padding:0;overflow:visible">
+          <div class="f"><label for="xMargin">Profit you want (% on net cost)</label><input id="xMargin" type="number" min="0" step="any" inputmode="decimal" value="8"></div>
+          <div class="f"><label for="xFx">Exchange rate (INR per USD)</label><input id="xFx" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter today's rate"></div>
+          <div class="f"><label for="xRodtep">RoDTEP (% of FOB)</label><input id="xRodtep" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+          <div class="f"><label for="xDbk">Duty drawback (% of FOB)</label><input id="xDbk" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+          <div class="f"><label for="xFreight">Freight, total (USD)</label><input id="xFreight" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="xIns">Insurance rate (% of insured value)</label><input id="xIns" type="number" min="0" step="any" inputmode="decimal" value="0.3"></div>
+        </div>
+      </div>
+      <div id="xOut"></div>
+      <div class="note">Incentive rates depend on the product and change by notification. Enter the rate from the current RoDTEP or drawback schedule, or leave 0. Insurance is worked out on 110% of the CIF value. The freight figure comes from your forwarder's quote.</div>
+    </div>
+    <div id="calcImBox" class="calcbox" hidden>
+      <div class="checkbox-card">
+        <b>Purchase</b>
+        <div class="pform" style="padding:0;overflow:visible">
+          <div class="f"><label for="iQty">Quantity (MT)</label><input id="iQty" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iFx">Exchange rate (INR per foreign unit)</label><input id="iFx" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter today's rate"></div>
+          <div class="f"><label for="iVal">Goods value on the invoice (foreign currency, total)</label><input id="iVal" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iFr">Freight (foreign currency, total)</label><input id="iFr" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iIns">Insurance (foreign currency, total)</label><input id="iIns" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label class="check"><input type="checkbox" id="iLandOn" checked> Add 1% landing charges (customs default)</label></div>
+        </div>
+      </div>
+      <div class="checkbox-card">
+        <b>Duty and costs in India</b>
+        <div class="pform" style="padding:0;overflow:visible">
+          <div class="f"><label for="iBcd">Basic customs duty (%)</label><input id="iBcd" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+          <div class="f"><label for="iIgst">IGST (%)</label><input id="iIgst" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+          <div class="f"><label class="check"><input type="checkbox" id="iSws" checked> Social welfare surcharge (10% of the duty)</label></div>
+          <div class="f"><label for="iClear">Clearing, CFS and port charges (INR, total)</label><input id="iClear" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iInland">Transport to your door (INR, total)</label><input id="iInland" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="f"><label for="iMargin">Profit you want (% on landed cost)</label><input id="iMargin" type="number" min="0" step="any" inputmode="decimal" value="8"></div>
+        </div>
+      </div>
+      <div id="iOut"></div>
+      <div class="note">Duty rates depend on the HS code and are changed by notifications. Check the current rates on the ICEGATE tariff or with your CHA before you rely on this. IGST paid on import is normally claimed back as input credit if you are GST registered and sell onward, so the landed cost shown excludes it.</div>
+    </div>
+  </section>
+
+  <!-- PROCESS GUIDE -->
+  <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="sw" role="group" aria-label="Process"><button type="button" data-guide="export" aria-pressed="true">Export process</button><button type="button" data-guide="import" aria-pressed="false">Import process</button><button type="button" data-guide="trade" aria-pressed="false">Export-import (our trading flow)</button></div>
+    <div class="note" id="guideIntro"></div>
+    <div class="tablebox"><table><thead><tr><th>#</th><th>Step</th><th>What to do</th><th>Papers</th><th>Where</th></tr></thead><tbody id="guideRows"></tbody></table></div>
+    <div class="note" id="guideNote"></div>
+  </section>
+
+  <!-- EXIM LICENCES -->
+  <section class="view" id="view-licences" role="tabpanel" aria-labelledby="tab-licences" hidden>
+    <div class="note" id="licNote"></div>
+    <div class="note">Your core registrations (IEC, GST, LUT, AD code, ICEGATE) are tracked in <a href="#comp">Compliance</a>. This page covers the other licences and registrations you may need for your products and markets.</div>
+    <div class="tablebox"><table id="licTable"><thead><tr><th>Licence or registration</th><th>Needed for</th><th>Status</th><th>Number</th><th>Valid till</th><th>Certificate</th></tr></thead><tbody id="licRows"></tbody></table></div>
+  </section>
+
+  <!-- DOCUMENT LOCKER -->
+  <section class="view" id="view-locker" role="tabpanel" aria-labelledby="tab-locker" hidden>
+    <div class="tiles">
+      <div class="tile"><span class="lbl">Files</span><b id="lkCount">0</b><span class="sub">In the locker</span></div>
+      <div class="tile"><span class="lbl">Expiring soon</span><b id="lkSoon">0</b><span class="sub">Within 60 days</span></div>
+      <div class="tile"><span class="lbl">Expired</span><b id="lkOver">0</b><span class="sub">Needs renewing</span></div>
+    </div>
+    <div class="note">Everyone on the team can see every file here. Keep passwords, PINs and card details out of the locker.</div>
+    <div class="checkbox-card" id="lkAdd">
+      <b>Add a file</b>
+      <div class="pform" style="padding:0;overflow:visible">
+        <div class="f"><label for="lkTitle">Name</label><input id="lkTitle" maxlength="120" placeholder="e.g. IEC certificate"></div>
+        <div class="f"><label for="lkCat">Folder</label><select id="lkCat"></select></div>
+        <div class="f"><label for="lkWho">Linked company (optional)</label><div class="haspick"><input id="lkWho" list="clientList" maxlength="160"></div></div>
+        <div class="f"><label for="lkExp">Expires on (optional)</label><input id="lkExp" type="date"></div>
+        <div class="f full"><label for="lkNote">Note</label><input id="lkNote" maxlength="200"></div>
+      </div>
+      <div class="bar"><button type="button" class="primary" id="lkPick">Choose file and save</button><span class="sub">PDF, JPG, PNG or WebP, up to 20 MB</span></div>
+      <input type="file" id="lkFile" accept="application/pdf,image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="bar"><input id="lkQ" placeholder="Search files" aria-label="Search files" style="flex:1;min-width:160px"><select id="lkFilter" aria-label="Folder"></select></div>
+    <div class="tablebox"><table><thead><tr><th>Name</th><th>Folder</th><th>Linked to</th><th>Expires</th><th>Added</th><th></th></tr></thead><tbody id="lkRows"></tbody></table><div id="lkEmpty"></div></div>
+  </section>
+
+  <!-- EMAIL TEMPLATES -->
+  <section class="view" id="view-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+    <div class="note">Pick a template and, if you like, a deal or a company. The details fill in. Anything missing shows in [square brackets] for you to complete. Edit the text, then copy it into your email.</div>
+    <div class="pform" style="padding:0;overflow:visible">
+      <div class="f"><label for="emTpl">Template</label><select id="emTpl"></select></div>
+      <div class="f"><label for="emCtx">Deal or company</label><select id="emCtx"></select></div>
+    </div>
+    <div class="sub" id="emWhen"></div>
+    <div class="f"><label for="emSubject">Subject</label><input id="emSubject" maxlength="200"></div>
+    <div class="f"><label for="emBody">Message</label><textarea id="emBody" rows="14"></textarea></div>
+    <div class="bar"><button type="button" class="primary" id="emCopy">Copy message</button><button type="button" id="emCopySub">Copy subject</button></div>
+  </section>
+
   <!-- TRADE PROFILE -->
   <section class="view" id="view-loc" role="tabpanel" aria-labelledby="tab-loc" hidden>
     <div class="goal">
@@ -756,6 +874,7 @@ textarea{min-height:90px;resize:vertical}
         <button type="button" class="small" data-gen="contract">Sales contract</button>
         <button type="button" class="small" data-gen="invoice">Commercial invoice</button>
         <button type="button" class="small" data-gen="packing">Packing list</button>
+        <button type="button" class="small" data-gen="shipping">Shipping instruction</button>
         <button type="button" class="small" data-gen="terms">Terms sheet</button>
       </div>
       <div id="tmGenNote" class="sub"></div>
@@ -975,11 +1094,11 @@ function qtyLabels(){const s=$("type").value==="seller";$("qtyLabel").textConten
   $("qtyHint").textContent=s?"How much this supplier can export.":"How much this buyer wants to import."}
 
 /* ---------- tabs ---------- */
-const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog"];
+const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email"];
 function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="directory";
   VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   {const tb=$("tab-"+v);$("pageTitle").textContent=(tb.dataset.label||tb.textContent).trim();document.title="Export Trade Desk"; if(typeof closeMenu==="function")closeMenu()}
-  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();}
+  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();}
 const ICONS={pin:"<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>",grid:"<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>",users:"<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5'/><circle cx='17.5' cy='9' r='2.5'/><path d='M17 14.2c2.5.2 4.2 1.9 4.5 4.8'/>",search:"<circle cx='11' cy='11' r='6.5'/><path d='M16 16l5 5'/>",link:"<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/>",brief:"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/>",file:"<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5M9 13h6M9 17h6'/>",shield:"<path d='M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z'/><path d='M8.5 12l2.5 2.5 4.5-5'/>",globe:"<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/>",list:"<path d='M8 6h13M8 12h13M8 18h13'/><circle cx='4' cy='6' r='1'/><circle cx='4' cy='12' r='1'/><circle cx='4' cy='18' r='1'/>"};
 document.querySelectorAll(".sidenav button").forEach(b=>{const ic=document.createElement("span");ic.className="ic";ic.setAttribute("aria-hidden","true");ic.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[b.dataset.icon]||""}</svg>`;b.prepend(ic);
   const label=b.textContent.trim();b.dataset.label=label;b.onclick=()=>{location.hash=b.dataset.view;closeMenu()}});
@@ -2284,7 +2403,7 @@ const TM_ROWS=[
   ["Payment","pay","Payment terms in words","area"],
   ["Agreement","via","How it was agreed","sel:Email,WhatsApp,Phone call,Meeting,Signed contract"],["Agreement","withWho","Agreed with (buyer contact)","text"],["Agreement","agreedOn","Date agreed","date"]
 ];
-const TM_OPS=[["prof","Proforma invoice no.","text"],["contract","Contract no.","text"],["inv","Commercial invoice no.","text"],["invDate","Invoice date","date"],["pkgs","Number of packages","num"],["net","Total net weight (kg)","num"],["gross","Total gross weight (kg)","num"],["marks","Shipping marks","text"],["cont","Container / vehicle no.","text"]];
+const TM_OPS=[["prof","Proforma invoice no.","text"],["contract","Contract no.","text"],["inv","Commercial invoice no.","text"],["invDate","Invoice date","date"],["pkgs","Number of packages","num"],["net","Total net weight (kg)","num"],["gross","Total gross weight (kg)","num"],["marks","Shipping marks","text"],["cont","Container / vehicle no.","text"],["fwd","Forwarder or shipping line","text"],["bookno","Booking number","text"]];
 const TM_NUM=new Set(["qty","tol","price","pkgs","net","gross"]);
 function tmField(k,l,ty,grp){const id="tm_"+k;let inp;
   if(ty==="area")inp=`<textarea id="${id}" data-tk="${k}" data-g="${grp}" rows="2" maxlength="600"></textarea>`;
@@ -2425,6 +2544,13 @@ async function buildDoc(kind,j){
     P.h("Packing details");P.table([{h:"Marks",w:34},{h:"Description",w:62},{h:"Packages",w:26,r:1},{h:"Net weight kg",w:29,r:1},{h:"Gross weight kg",w:29,r:1}],
       [[t.marks,[T.prod,T.pack].filter(Boolean).join(", "),t.pkgs?String(t.pkgs):"",t.net?money(t.net):"",t.gross?money(t.gross):""]],["Total","",t.pkgs?String(t.pkgs):"",t.net?money(t.net):"",t.gross?money(t.gross):""]);
     P.para("Quantity under the contract: "+(T.q?money(T.q)+" MT":"[to be agreed]")+".",{gap:2});P.sign("For "+(co.name||"the seller"));return P.finish()}
+  if(kind==="shipping"){const P=await newPdf({title:"SHIPPING INSTRUCTION",no:t.bookno?"Booking "+t.bookno:"",date:today,draft:false});
+    P.h("To");P.kv([["Forwarder / line",t.fwd],["Booking number",t.bookno]]);
+    P.h("Parties");P.kv([["Shipper",[co.name,co.addr,co.country].filter(Boolean).join(", ")],["Consignee",T.cons||[T.buyer,T.baddr].filter(Boolean).join(", ")],["Notify party",T.notify||"Same as consignee"]]);
+    P.h("Cargo");P.kv([["Description",[T.prod,T.hs?"HS "+T.hs:""].filter(Boolean).join(", ")],["Packing",T.pack],["Packages",t.pkgs?String(t.pkgs):""],["Net weight",t.net?money(t.net)+" kg":""],["Gross weight",t.gross?money(t.gross)+" kg":""],["Marks",t.marks],["Container / vehicle",t.cont]]);
+    P.h("Routing");P.kv([["Port of loading",T.pol],["Port of discharge",T.pod],["Freight",["CFR","CIF","CPT","CIP","DAP","DDP"].includes(T.inco)?"Freight prepaid":"Freight collect"],["Incoterm",incoLine],["Invoice number",t.inv||(dt.match||{}).inv]]);
+    P.h("Bill of lading");P.kv([["Clean on board","Please issue the bill of lading as per the details above and send a draft for approval before release."],["Originals","[number of originals]"]]);
+    P.sign("For "+(co.name||"the shipper"));return P.finish()}
   const P=await newPdf({title:"AGREED TERMS",no:t.contract||"SC-"+sid,date:today,draft});
   P.h("Deal");P.kv([["Buyer",T.buyer],["Buyer address",T.baddr],["Buyer tax / reg. no.",T.btax],["Consignee",T.cons],["Notify party",T.notify]]);
   P.h("Goods and price");P.kv([["Product",T.prod],["HS code",T.hs],["Specification",T.spec],["Packaging",T.pack],["Quantity",T.q?money(T.q)+" MT"+(num(T.tol)?" (+/- "+num(T.tol)+"%)":""):""],["Price",T.price?T.cur+" "+money(T.price)+" per MT, "+incoLine:""],["Total value",T.total?totTxt:""]]);
@@ -2433,7 +2559,7 @@ async function buildDoc(kind,j){
   P.h("Agreement");P.kv([["Status",t.locked?"Agreed on "+(t.agreedOn?fmtDate(dayMs(t.agreedOn)):fmtDate(t.agreedAt))+(t.agreedBy&&names[t.agreedBy]?", recorded by "+names[t.agreedBy]:""):"Draft, not yet agreed"],["How",t.via],["With",t.withWho]]);
   if((t.log||[]).length){P.h("Amendments");(t.log||[]).forEach(x=>P.para(fmtDate(x.at)+(x.by&&names[x.by]?" | "+names[x.by]:"")+": "+(x.note||"Amended"),{gap:1}))}
   return P.finish()}
-const GENNAME={proforma:"Proforma-invoice",contract:"Sales-contract",invoice:"Commercial-invoice",packing:"Packing-list",terms:"Agreed-terms"};
+const GENNAME={proforma:"Proforma-invoice",contract:"Sales-contract",invoice:"Commercial-invoice",packing:"Packing-list",shipping:"Shipping-instruction",terms:"Agreed-terms"};
 $("tmGen").addEventListener("click",async e=>{const b=e.target.closest("[data-gen]");if(!b)return;const j=jobs.find(x=>x.id===docDealId);if(!j)return;const kind=b.dataset.gen;
   if(!(company&&company.name)){toast("Add your company details first (Settings, Company profile)");return}
   if(kind==="invoice"&&!((termsOf(j).t.inv)||((j.docTrack||{}).match||{}).inv)){toast("Enter the commercial invoice number first");const el=$("tm_inv");if(el){el.scrollIntoView({block:"center"});el.focus()}return}
@@ -2609,6 +2735,185 @@ function catBuyerNote(d){const n=norm(d.company),mine=catalogs.filter(c=>(c.sent
   if(!mine.length)return;const last=Math.max.apply(null,mine.map(c=>(c.sent||[]).slice(-1)[0].at));
   $("histSum").insertAdjacentHTML("beforeend",` <span class="sub">· ${mine.length} catalog${mine.length>1?"s":""} ${d.type==="seller"?"built from this seller":"sent"}, last ${esc(fmtDate(last))}</span>`)}
 
+
+/* ---------- Toolkit: price calculators, process guide, licences, document locker, email templates ---------- */
+const gv=id=>num($(id).value);
+const clamp0=n=>isFinite(n)?n:0;
+function tileHtml(rows){return `<div class="tiles">${rows.map(([l,v,s])=>`<div class="tile"><span class="lbl">${esc(l)}</span><b>${esc(v)}</b><span class="sub">${esc(s||"")}</span></div>`).join("")}</div>`}
+function calcExport(){
+  const q=gv("xQty"),cost=gv("xCost"),fx=gv("xFx"),m=gv("xMargin")/100,i=(gv("xRodtep")+gv("xDbk"))/100,ins=gv("xIns")/100,fr=gv("xFreight");
+  const out=$("xOut");
+  if(!q||!cost){out.innerHTML='<div class="note">Enter the quantity and the ex-factory cost per MT to see your prices.</div>';return}
+  const C=(cost+gv("xPack")+gv("xInland"))*q+gv("xCha")+gv("xOther");
+  const fob=C*(1+m)/(1+i*(1+m)),incent=i*fob,net=C-incent,profit=fob-net;
+  let h=tileHtml([["Total cost",inr(C),"before incentives"],["Incentives",inr(incent),"RoDTEP and drawback"],["Profit",inr(profit),(net>0?(profit/net*100).toFixed(1):"0")+"% on net cost"],["FOB per MT",inr(fob/q),"in rupees"]]);
+  if(fx>0){const fobU=fob/fx,cfr=fobU+fr,den=1-1.1*ins,cif=den>0?cfr/den:0;
+    h+=`<div class="tablebox"><table><thead><tr><th>Price basis</th><th class="num">Per MT (USD)</th><th class="num">Total (USD)</th><th class="num">Total (INR)</th></tr></thead><tbody>
+      <tr><td><b>FOB</b><div class="sub">Goods on board at the port</div></td><td class="num"><b>${money(fobU/q)}</b></td><td class="num">${money(fobU)}</td><td class="num">${esc(inr(fob))}</td></tr>
+      <tr><td><b>CFR</b><div class="sub">FOB plus freight</div></td><td class="num"><b>${money(cfr/q)}</b></td><td class="num">${money(cfr)}</td><td class="num">${esc(inr(cfr*fx))}</td></tr>
+      <tr><td><b>CIF</b><div class="sub">CFR plus insurance at 110%</div></td><td class="num"><b>${cif?money(cif/q):"–"}</b></td><td class="num">${cif?money(cif):"–"}</td><td class="num">${cif?esc(inr(cif*fx)):"–"}</td></tr></tbody></table></div>`}
+  else h+='<div class="note">Add today\'s exchange rate to see the prices in US dollars for FOB, CFR and CIF.</div>';
+  out.innerHTML=h}
+function calcImport(){
+  const q=gv("iQty"),fx=gv("iFx"),goods=gv("iVal"),m=gv("iMargin")/100,out=$("iOut");
+  if(!goods||!fx){out.innerHTML='<div class="note">Enter the invoice value and the exchange rate to see the landed cost.</div>';return}
+  let av=(goods+gv("iFr")+gv("iIns"))*fx;if($("iLandOn").checked)av*=1.01;
+  const bcd=av*gv("iBcd")/100,sws=$("iSws").checked?bcd*0.1:0,igst=(av+bcd+sws)*gv("iIgst")/100,other=gv("iClear")+gv("iInland");
+  const exIgst=av+bcd+sws+other,cash=exIgst+igst;
+  let h=tileHtml([["Assessable value",inr(av),"CIF in rupees"],["Duty",inr(bcd+sws),"basic duty and surcharge"],["IGST",inr(igst),"claim as input credit"],["Landed cost",inr(exIgst),"excluding IGST credit"]]);
+  h+=`<div class="tablebox"><table><thead><tr><th>Item</th><th class="num">Total (INR)</th><th class="num">Per MT (INR)</th></tr></thead><tbody>
+    <tr><td>Assessable value</td><td class="num">${esc(inr(av))}</td><td class="num">${q?esc(inr(av/q)):"–"}</td></tr>
+    <tr><td>Basic customs duty</td><td class="num">${esc(inr(bcd))}</td><td class="num">${q?esc(inr(bcd/q)):"–"}</td></tr>
+    <tr><td>Social welfare surcharge</td><td class="num">${esc(inr(sws))}</td><td class="num">${q?esc(inr(sws/q)):"–"}</td></tr>
+    <tr><td>Clearing, port and transport</td><td class="num">${esc(inr(other))}</td><td class="num">${q?esc(inr(other/q)):"–"}</td></tr>
+    <tr><td><b>Landed cost, excluding IGST</b></td><td class="num"><b>${esc(inr(exIgst))}</b></td><td class="num"><b>${q?esc(inr(exIgst/q)):"–"}</b></td></tr>
+    <tr><td>IGST paid at the port</td><td class="num">${esc(inr(igst))}</td><td class="num">${q?esc(inr(igst/q)):"–"}</td></tr>
+    <tr><td>Cash needed at clearance</td><td class="num">${esc(inr(cash))}</td><td class="num">${q?esc(inr(cash/q)):"–"}</td></tr>
+    <tr><td><b>Selling price at your profit, before GST on sale</b></td><td class="num"><b>${esc(inr(exIgst*(1+m)))}</b></td><td class="num"><b>${q?esc(inr(exIgst*(1+m)/q)):"–"}</b></td></tr></tbody></table></div>`;
+  out.innerHTML=h}
+["xQty","xCost","xPack","xInland","xCha","xOther","xMargin","xFx","xRodtep","xDbk","xFreight","xIns"].forEach(id=>$(id).addEventListener("input",calcExport));
+["iQty","iFx","iVal","iFr","iIns","iBcd","iIgst","iClear","iInland","iMargin"].forEach(id=>$(id).addEventListener("input",calcImport));
+["iLandOn","iSws"].forEach(id=>$(id).addEventListener("change",calcImport));
+$("calcEx").onclick=$("calcIm").onclick=e=>{const ex=e.currentTarget.id==="calcEx";$("calcEx").setAttribute("aria-pressed",ex);$("calcIm").setAttribute("aria-pressed",!ex);$("calcExBox").hidden=!ex;$("calcImBox").hidden=ex};
+calcExport();calcImport();
+
+/* --- process guide --- */
+const GUIDE={
+  export:{intro:"Selling Indian goods to a buyer abroad. Follow the steps in order; the papers column says what you will need to hand.",
+    note:"Rules and rates change. Confirm current requirements with DGFT, your CHA and your bank for each product.",
+    steps:[
+    ["Register","Get your IEC, GST registration, AD code at your bank and ICEGATE access. File the LUT each year. Join an export promotion council if you want its benefits.","IEC, GSTIN, LUT, RCMC","Web, bank"],
+    ["Pick product and market","Choose the HS code, find where demand is and check import rules and certificates in the destination country.","HS code, buyer's import requirements","Web, Trade Desk"],
+    ["Find and verify the buyer","Search, check the company, call it, take references. Record the result.","Verification checklist","Web, offline, Trade Desk"],
+    ["Quote","Work out cost and price, send the quote and catalog, send a sample if needed.","Quote, catalog, sample","Trade Desk, offline"],
+    ["Agree terms and sign","Fix price, Incoterm, ports, payment terms and inspection. Sign the contract. Get the advance or a confirmed LC.","Proforma invoice, sales contract, LC","Trade Desk, offline"],
+    ["Source and pack","Order from the seller, check quality, pack and mark the goods as agreed.","Purchase confirmation, quality report","Offline"],
+    ["Inspect and certify","Arrange inspection and the certificates the buyer or country needs.","Phytosanitary, origin, inspection reports","Offline"],
+    ["Book the shipment","Book space with the forwarder or shipping line and agree the loading date.","Booking confirmation, shipping instruction","Email, Trade Desk"],
+    ["Clear customs","Make the commercial invoice and packing list. Your CHA files the shipping bill on ICEGATE, declaring RoDTEP. Goods are examined and given a let export order.","Commercial invoice, packing list, shipping bill","Web, Trade Desk"],
+    ["Ship and send papers","Goods sail. Collect the bill of lading and send the document set through the agreed route.","Bill of lading or airway bill, document set","Offline, bank"],
+    ["Get paid","Follow up on the due date. Money comes through your AD bank; keep the realisation proof.","Bank advice, FIRC or e-BRC","Bank, Trade Desk"],
+    ["Claim refunds","Track the GST refund or LUT credit and the RoDTEP or drawback claim. Close the deal.","Shipping bill, GSTR-1, refund records","Web, Trade Desk"]]},
+  import:{intro:"Buying goods from a supplier abroad and bringing them into India. Do the checks in steps 1 to 4 before you pay anyone.",
+    note:"Duty rates, licence rules and product approvals depend on the HS code and change often. Check each shipment with your CHA before ordering.",
+    steps:[
+    ["Register","Have an IEC, GST registration, ICEGATE access and a bank that can send foreign payments.","IEC, GSTIN","Web, bank"],
+    ["Check the import policy","Look up your HS code: is it free, restricted or prohibited to import? Restricted goods need DGFT authorisation.","Import policy entry, DGFT authorisation","Web"],
+    ["Check approvals","Find out if the goods need FSSAI, BIS, CDSCO, quarantine or other clearance, and apply early.","FSSAI, BIS, quarantine permit","Web, offline"],
+    ["Estimate the cost","Use the import landed cost calculator with the duty rates from the tariff. Decide your selling price.","Landed cost sheet","Trade Desk"],
+    ["Find and verify the supplier","Check the company, ask for references and a sample, confirm the specification.","Verification checklist, sample","Web, offline, Trade Desk"],
+    ["Order and agree payment","Send a purchase order with specification, quantity, price, Incoterm and delivery date. Agree payment terms and pay through your bank.","Purchase order, supplier's proforma, bank remittance","Offline, bank"],
+    ["Shipment and papers","The supplier ships and sends the originals or copies as agreed. Check them against the order.","Commercial invoice, packing list, bill of lading, origin certificate, insurance","Email, offline"],
+    ["File the Bill of Entry","Your CHA files the Bill of Entry on ICEGATE before the goods arrive and you pay the duty.","Bill of Entry, duty challan","Web"],
+    ["Clear the port","Customs may examine the goods and then gives out of charge. Pay port or CFS charges and take the delivery order.","Out of charge, delivery order","Offline, web"],
+    ["Receive and record","Move the goods to your store, check quantity and quality, raise any claim, record the IGST credit.","Goods receipt, claim, GST records","Offline, Trade Desk"],
+    ["Settle and close","Pay the supplier balance, match the payment to the Bill of Entry through your bank, and save every paper in the locker.","Bank advice, matched Bill of Entry","Bank, Trade Desk"]]},
+  trade:{intro:"Our own flow: buy from a seller in India (or abroad) and sell to a buyer abroad. The sale and the purchase must match on product, quantity and dates.",
+    note:"Selling goods that never come to India (merchanting or third-country trade) has extra bank and RBI rules, including time limits. Ask your bank before the first deal.",
+    steps:[
+    ["Two contracts, one deal","Make a sales contract with the buyer and a purchase order with the seller. Same product, quantity and shipment window.","Sales contract, purchase order","Trade Desk, offline"],
+    ["Hide the supplier","Show the buyer only your brand. Keep the seller's name out of every buyer document and catalog.","Catalog with supplier hidden","Trade Desk"],
+    ["Secure the money first","Get the buyer's advance or a confirmed LC before you commit to the seller.","Advance receipt or LC","Bank, offline"],
+    ["Pay the seller to protect your margin","Pay the seller the agreed part up front, balance against inspection and loading.","Seller invoice, payment proof","Bank"],
+    ["Inspect and load","Inspect at the seller's site or port. Load and seal under your instructions.","Inspection report, loading photos","Offline"],
+    ["Export documents","Issue the commercial invoice and packing list in your name. File the shipping bill as the exporter.","Invoice, packing list, shipping bill","Trade Desk, web"],
+    ["Collect and settle","Send the documents, receive the buyer's payment, clear the seller's balance.","Bank advice","Bank, Trade Desk"],
+    ["Refunds and records","Claim GST refund and incentives. Save everything in the locker and mark the deal Complete.","Refund records","Web, Trade Desk"]]}};
+let guideKey="export";
+function renderGuide(){const g=GUIDE[guideKey];$("guideIntro").textContent=g.intro;$("guideNote").textContent=g.note;
+  $("guideRows").innerHTML=g.steps.map((s,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td class="sub">${esc(s[2])}</td><td class="sub">${esc(s[3])}</td></tr>`).join("");
+  document.querySelectorAll("[data-guide]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.guide===guideKey))}
+document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{guideKey=b.dataset.guide;renderGuide()});
+renderGuide();
+
+/* --- EXIM licences --- */
+const LIC=[
+  ["rcmc","RCMC (registration-cum-membership certificate)","Export","Needed to claim many export-promotion benefits.","Your export promotion council or commodity board"],
+  ["board","Commodity board registration","Export","Agri and food go through APEDA, spices through the Spices Board, marine through MPEDA. Tea, coffee and rubber have their own boards.","The board for your product"],
+  ["fssai","FSSAI licence or registration","Import and export","Food businesses need one. Food importers must hold an FSSAI licence.","FSSAI FoSCoS portal"],
+  ["dgftimp","DGFT import authorisation","Import","Goods marked restricted in the import policy need authorisation. Prohibited goods cannot be imported.","DGFT, after checking your HS code in the policy"],
+  ["quar","Plant or animal quarantine permit","Import","Plants, seeds, many agri products and animal products need clearance before import.","Plant or animal quarantine authority"],
+  ["approval","BIS, CDSCO and other product approvals","Import","Some goods (electronics, cosmetics, medical devices, toys) need approval before import or sale.","BIS, CDSCO, WPC or the authority for the product"],
+  ["jewel","Hallmarking and jewellery registrations","Import and export","Gold jewellery sold in India needs BIS hallmarking. Jewellery exporters usually join GJEPC.","BIS, GJEPC"],
+  ["ecgc","ECGC export credit insurance","Export (optional)","Covers you if a buyer does not pay. Worth having for open-account and credit sales.","ECGC or your bank"],
+  ["aeo","AEO status","Import and export (optional)","A customs trusted-trader status that can speed up clearance once you have volume.","Customs"],
+  ["dsc","Digital signature certificate (DSC)","Import and export","Needed to sign many DGFT and ICEGATE filings.","A licensed certifying authority"]];
+let licDoc={};const LIC_ST=[["","Not checked"],["na","Not needed"],["todo","Needed, not applied"],["applied","Applied"],["active","Active"]];
+function licState(l){const s=l.status;if(s==="active"&&l.till){const d=Math.ceil((dayMs(l.till)-Date.now())/DAY);if(d<0)return {cls:"due",txt:"Expired"};if(d<=60)return {cls:"s-sampling",txt:`Expires in ${d} days`}}return null}
+function renderLicences(){if(!$("view-licences"))return;const ro=!(db&&isAdmin);let warn=0;
+  $("licRows").innerHTML=LIC.map(([k,name,use,why,where])=>{const l=licDoc[k]||{},st=licState(l);if(st)warn++;
+    return `<tr data-lk="${k}"><td class="co">${esc(name)}<div class="sub">${esc(why)} <i>Where: ${esc(where)}</i></div></td><td class="sub">${esc(use)}</td>
+    <td><select data-f="status" ${ro?"disabled":""} aria-label="Status of ${esc(name)}">${LIC_ST.map(([v,t])=>`<option value="${v}" ${(l.status||"")===v?"selected":""}>${t}</option>`).join("")}</select>${st?` <span class="pill ${st.cls}">${esc(st.txt)}</span>`:""}</td>
+    <td><input class="tin" data-f="num" value="${esc(l.num||"")}" maxlength="60" ${ro?"disabled":""} aria-label="Number for ${esc(name)}"></td>
+    <td><input class="tin" type="date" data-f="till" value="${esc(l.till||"")}" ${ro?"disabled":""} aria-label="Valid till for ${esc(name)}"></td>
+    <td>${l.fileId?`<a href="/_blob/${esc(l.fileId)}" target="_blank" rel="noopener">${esc(l.fileName||"File")}</a> `:""}${!ro&&assets?`<button type="button" class="small" data-lup="${k}">${l.fileId?"Replace":"Attach"}</button>`:""}</td></tr>`}).join("");
+  $("licNote").textContent=ro?"Only an admin can change these records. Everyone can see them.":warn?`${warn} licence${warn>1?"s":""} expired or expiring within 60 days.`:"Set a status for each licence you need and add its number and validity. Expiry warnings appear here."}
+let licWrite=Promise.resolve(),licUp=null;
+function saveLic(k,patch){if(!db||!isAdmin)return;licDoc=Object.assign({},licDoc,{[k]:Object.assign({},licDoc[k]||{},patch)});renderLicences();const body=licDoc;
+  licWrite=licWrite.then(()=>db.doc("plan/licences").set(body)).catch(()=>toast("Couldn't save the licence."))}
+$("licRows").addEventListener("change",e=>{const tr=e.target.closest("[data-lk]"),f=e.target.dataset.f;if(!tr||!f)return;saveLic(tr.dataset.lk,{[f]:e.target.value.trim()})});
+$("licRows").addEventListener("click",e=>{const b=e.target.closest("[data-lup]");if(!b)return;licUp=b.dataset.lup;$("lkFile").dataset.mode="lic";$("lkFile").value="";$("lkFile").click()});
+
+/* --- document locker --- */
+const LK_CATS=["Company and licences","Certificates","Contracts and terms","Invoices and shipping","Buyer and seller papers","Bank and payments","Photos and samples","Other"];
+let locker=[],lkWrite=Promise.resolve();
+$("lkCat").innerHTML=LK_CATS.map(c=>`<option>${c}</option>`).join("");
+$("lkFilter").innerHTML='<option value="">All folders</option>'+LK_CATS.map(c=>`<option>${c}</option>`).join("");
+function renderLocker(){if(!$("view-locker"))return;const q=norm($("lkQ").value),fc=$("lkFilter").value;let soon=0,over=0;
+  locker.forEach(f=>{if(f.expires){const d=Math.ceil((dayMs(f.expires)-Date.now())/DAY);if(d<0)over++;else if(d<=60)soon++}});
+  $("lkCount").textContent=locker.length;$("lkSoon").textContent=soon;$("lkOver").textContent=over;
+  const rows=locker.filter(f=>(!fc||f.cat===fc)&&(!q||norm([f.title,f.who,f.note,f.fileName,f.cat].join(" ")).includes(q))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $("lkRows").innerHTML=rows.map(f=>{let ex="<span class=\"sub\">–</span>";if(f.expires){const d=Math.ceil((dayMs(f.expires)-Date.now())/DAY);ex=`${esc(fmtDate(dayMs(f.expires)))} ${d<0?'<span class="pill due">Expired</span>':d<=60?'<span class="pill s-sampling">'+d+' days</span>':""}`}
+    return `<tr><td class="co">${esc(f.title||f.fileName||"File")}${f.note?`<div class="sub">${esc(f.note)}</div>`:""}</td><td class="sub">${esc(f.cat||"")}</td><td class="sub">${esc(f.who||"–")}</td><td>${ex}</td><td class="sub">${esc(fmtDate(f.createdAt))}${f.createdBy&&names[f.createdBy]?" by "+esc(names[f.createdBy]):""}</td>
+    <td>${f.fileId?`<a href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">Open</a>`:""} ${isAdmin&&db?`<button type="button" class="small danger" data-lkdel="${esc(f.id)}">${lkArm===f.id?"Click again to delete":"Delete"}</button>`:""}</td></tr>`}).join("");
+  $("lkEmpty").innerHTML=rows.length?"":`<div class="empty"><h2>${locker.length?"No files match":"The locker is empty"}</h2><p>${locker.length?"Try another search or folder.":"Add your licences, certificates, contracts and shipping papers here so the whole team finds them in one place."}</p></div>`;
+  $("lkAdd").hidden=!(db&&canWrite&&assets)}
+let lkArm=null;
+$("lkQ").addEventListener("input",renderLocker);$("lkFilter").addEventListener("change",renderLocker);
+$("lkPick").onclick=()=>{if(!$("lkTitle").value.trim()){toast("Give the file a name first");$("lkTitle").focus();return}$("lkFile").dataset.mode="locker";$("lkFile").value="";$("lkFile").click()};
+$("lkFile").addEventListener("change",async()=>{const f=$("lkFile").files[0],mode=$("lkFile").dataset.mode;if(!f||!assets)return;
+  if(!["application/pdf","image/png","image/jpeg","image/webp"].includes(f.type)){toast("Use a PDF, JPG, PNG or WebP file");return}
+  toast("Uploading…");
+  try{const r=await assets.upload(f);
+    if(mode==="lic"){saveLic(licUp,{fileId:r.id,fileName:f.name.slice(0,120)});toast("Attached");return}
+    const body={title:$("lkTitle").value.trim().slice(0,120),cat:$("lkCat").value,who:$("lkWho").value.trim(),expires:$("lkExp").value,note:$("lkNote").value.trim(),fileId:r.id,fileName:f.name.slice(0,120),createdAt:Date.now(),createdBy:me||""};
+    await db.collection("locker").add(body);["lkTitle","lkWho","lkExp","lkNote"].forEach(id=>$(id).value="");toast("Saved to the locker")}
+  catch(err){const c=err&&err.code;toast(c==="too_large"?"File is over 20 MB":c==="quota_or_state"?"Storage is full":"Couldn't save the file")}});
+$("lkRows").addEventListener("click",async e=>{const b=e.target.closest("[data-lkdel]");if(!b||!isAdmin||!db)return;const id=b.dataset.lkdel;
+  if(lkArm!==id){lkArm=id;renderLocker();setTimeout(()=>{if(lkArm===id){lkArm=null;renderLocker()}},3000);return}
+  lkArm=null;try{await db.collection("locker").doc(id).delete();toast("Deleted")}catch(err){toast("Couldn't delete the file")}});
+
+/* --- email templates --- */
+const EMAILS=[
+  ["intro","Introduction to a new buyer","First contact after you have found them.","Introduction: {{product}} from India","Dear {{contact}},\n\nI am writing from {{company}}. We supply export-quality {{product}} from India and would like to understand what you are buying.\n\nCould you tell us your quantity per month, packaging and destination port? We will send a quotation and our catalogue the same day.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["follow","Follow-up, no reply","Send 3 to 4 working days after the first email.","Following up: {{product}}","Dear {{contact}},\n\nI wrote a few days ago about {{product}} and wanted to check whether you had a chance to look at it.\n\nIf now is not the right time, a short reply is enough and I will check back later. If you are buying, I can send a price today.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["quote","Quotation","Sent with the catalogue after the call.","Quotation: {{product}}, {{qty}}","Dear {{contact}},\n\nThank you for your enquiry. Our offer:\n\nProduct: {{product}}\nQuantity: {{qty}}\nPrice: {{price}}, {{inco}} {{port}}\nPayment: {{pay}}\nValidity: {{valid}}\n\nThe catalogue is attached. Please confirm the quantity and port and we will send the proforma invoice.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["sample","Sample dispatched","Send the day the sample leaves.","Sample sent: {{product}}","Dear {{contact}},\n\nYour sample of {{product}} was sent today by courier. Tracking number: [tracking number]. It should reach you in [number] days.\n\nPlease tell us what you think of the quality and packing. Once you approve, we can finalise the order.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["feedback","Sample feedback request","Three working days after the sample arrives.","Your feedback on the {{product}} sample","Dear {{contact}},\n\nI hope the sample of {{product}} arrived safely. What did you think of the quality, colour and packing?\n\nIf anything needs adjusting, tell us and we will work on it before the order.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["terms","Confirming terms after a call","Send the same day as any call where something was agreed.","Terms agreed: {{product}}","Dear {{contact}},\n\nThank you for your time today. To keep us both clear, this is what we agreed:\n\nProduct: {{product}}\nQuantity: {{qty}}\nPrice: {{price}}, {{inco}} {{port}}\nPayment: {{pay}}\n\nPlease reply to confirm, and we will send the contract and proforma invoice.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["advance","Advance payment request","With the signed proforma invoice.","Proforma invoice and payment details: {{product}}","Dear {{contact}},\n\nPlease find the proforma invoice and sales contract attached. Once you have signed the contract, please arrange the payment ({{pay}}) to the bank account on the proforma and send us the transfer copy.\n\nWe will confirm production and the shipment date as soon as the payment is received.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["ship","Shipment notice","When the booking is confirmed.","Shipment update: {{product}}","Dear {{contact}},\n\nYour shipment is booked.\n\nProduct: {{product}}\nQuantity: {{qty}}\nPort of loading: [port of loading]\nPort of discharge: {{port}}\nVessel and ETD: [vessel and date]\nExpected arrival: [date]\n\nWe will send the shipping documents once the goods are loaded.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["docs","Sending shipping documents","After loading.","Shipping documents: {{product}}","Dear {{contact}},\n\nThe goods have been loaded. Attached are the documents: commercial invoice, packing list, bill of lading [and certificates].\n\nPlease check them and tell us at once if anything needs correcting. Please arrange the balance payment ({{pay}}) as agreed.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["remind","Payment reminder","When a payment is due or overdue.","Payment reminder: {{product}}","Dear {{contact}},\n\nThis is a gentle reminder that the payment for {{product}} ({{qty}}) is now due. Please arrange the transfer and send us the reference.\n\nIf you need any document from us, or have already paid, please tell us and we will check at our end.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["thanks","Thank you and repeat order","After payment is received.","Thank you: {{product}}","Dear {{contact}},\n\nThank you for your order. Payment is received and we are glad to have worked with you.\n\nWe would value your feedback on the shipment. If you are planning the next order of {{product}} or anything else, we can quote right away.\n\nKind regards,\n{{sign}}\n{{company}}"],
+  ["supplier","Enquiry to a supplier","To a seller before you quote.","Enquiry: {{product}}, {{qty}}","Dear {{contact}},\n\nWe have a buyer for {{product}} and would like your best price.\n\nQuantity: {{qty}}\nSpecification: [specification]\nPacking: [packing]\nDelivery: [place and date]\nPayment: [terms]\n\nPlease send your rate, availability and a sample if possible, along with your certificates.\n\nKind regards,\n{{sign}}\n{{company}}"]];
+function emailCtx(){const v=$("emCtx").value,co=company||{},c={company:co.name||"",sign:co.signName||"",valid:(num(co.validDays)||7)+" days from today",date:fmtDate(Date.now())};
+  if(v.startsWith("j:")){const j=jobs.find(x=>x.id===v.slice(2));if(j){const T=termsOf(j),k=contactFor(j)||{};Object.assign(c,{buyer:j.client,contact:k.contactName||"",product:T.prod||dealProduct(j),qty:T.q?money(T.q)+" MT":"",price:T.price?T.cur+" "+money(T.price)+" per MT":"",inco:T.inco,port:T.pod||"",pay:T.pay||""})}}
+  else if(v.startsWith("c:")){const k=docs.find(x=>x.id===v.slice(2));if(k)Object.assign(c,{buyer:k.company,contact:k.contactName||"",product:String(k.products||"").split(/[,;]/)[0].trim(),qty:num(k.quantity)?volText(k):"",inco:k.incoterm||"",port:k.reqPort||"",pay:(TERM[k.reqTerms]||[])[1]||""})}
+  return c}
+function fillEmail(s,c){return s.replace(/\{\{(\w+)\}\}/g,(m,k)=>{if(c[k])return c[k];return k==="contact"?"[name]":"["+({product:"product",qty:"quantity",price:"price",inco:"Incoterm",port:"port",pay:"payment terms",company:"your company",sign:"your name"}[k]||k)+"]"})}
+function renderEmail(){const t=EMAILS.find(x=>x[0]===$("emTpl").value)||EMAILS[0],c=emailCtx();$("emWhen").textContent=t[2];$("emSubject").value=fillEmail(t[3],c);$("emBody").value=fillEmail(t[4],c)}
+function fillEmailCtx(){const keep=$("emCtx").value;
+  const dl=jobs.filter(j=>j.stage!=="lost").sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,60);
+  $("emCtx").innerHTML='<option value="">No deal selected</option>'+(dl.length?'<optgroup label="Deals">'+dl.map(j=>`<option value="j:${esc(j.id)}">${esc(j.client)} · ${esc(dealProduct(j))}</option>`).join("")+"</optgroup>":"")+
+    (docs.length?'<optgroup label="Companies">'+docs.slice().sort((a,b)=>String(a.company).localeCompare(String(b.company))).slice(0,300).map(d=>`<option value="c:${esc(d.id)}">${esc(d.company)}</option>`).join("")+"</optgroup>":"");
+  if(keep&&$("emCtx").querySelector(`[value="${keep.replace(/"/g,"")}"]`))$("emCtx").value=keep}
+$("emTpl").innerHTML=EMAILS.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("");
+$("emTpl").addEventListener("change",renderEmail);$("emCtx").addEventListener("change",renderEmail);
+async function copyText(s,ok){try{await navigator.clipboard.writeText(s);toast(ok)}catch(e){const ta=document.createElement("textarea");ta.value=s;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let done=false;try{done=document.execCommand("copy")}catch(x){}ta.remove();toast(done?ok:"Couldn't copy. Select the text and copy it yourself.")}}
+$("emCopy").onclick=()=>copyText($("emBody").value,"Message copied");$("emCopySub").onclick=()=>copyText($("emSubject").value,"Subject copied");
+function renderEmailView(){fillEmailCtx();renderEmail()}
+
 function openPanel(d){
   if(!canWrite&&!d)return;
   editing=d||null;
@@ -2689,6 +2994,8 @@ showView(location.hash.slice(1));
   },err=>{clearTimeout(timer);setStatus(err.code==="revoked"?"":"The shared list stopped updating. Reload the page to reconnect.")});
   db.collection("jobs").onSnapshot(snap=>{jobs=snap.docs.map(s=>Object.assign({id:s.id},s.data()));renderPlan();renderDocs();renderDirectory();renderDeals();renderStatCards();renderKpis();scheduleMap();renderTeam();if(editing&&!$("panel").hidden)renderContactExtras(editing);resolveNames()},()=>{});
   db.collection("catalogs").onSnapshot(snap=>{catalogs=snap.docs.map(s=>Object.assign({id:s.id},s.data()));renderCatalogs()},()=>{});
+  db.collection("locker").onSnapshot(snap=>{locker=snap.docs.map(s=>Object.assign({id:s.id},s.data()));renderLocker()},()=>{});
+  db.doc("plan/licences").onSnapshot(s=>{licDoc=s.exists?Object.assign({},s.data()):{};renderLicences()},()=>{});
   db.doc("plan/company").onSnapshot(s=>{company=s.exists?Object.assign({},s.data()):{};renderCompany()},()=>{});
   db.doc("plan/team").onSnapshot(s=>{teamDoc=s.exists?Object.assign({},s.data()):{};renderTeam()},()=>{});
   db.doc("plan/lists").onSnapshot(s=>{lists=s.exists?Object.assign({},s.data()):null;renderDatalists();renderLists()},()=>{});
