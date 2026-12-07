@@ -278,6 +278,7 @@ textarea{min-height:90px;resize:vertical}
 .sw{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}.sw button{border:0;border-radius:0;padding:8px 14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}.sw button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .calcbox{display:flex;flex-direction:column;gap:14px}.calcbox[hidden]{display:none}
 #view-email textarea,#view-email input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.incoS,.incoB,.incoN{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--line)}.incoS{background:var(--ink);color:var(--surface)}.incoB{background:var(--surface)}.incoN{opacity:.7}
 .cprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .slide{position:relative;aspect-ratio:16/9;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .slide>*{position:absolute;overflow:hidden;line-height:1.25;white-space:pre-wrap;margin:0;font-style:normal}
@@ -313,6 +314,8 @@ textarea{min-height:90px;resize:vertical}
     <button role="tab" type="button" id="tab-licences" data-view="licences" data-icon="shield" aria-selected="false">EXIM licences</button>
     <button role="tab" type="button" id="tab-locker" data-view="locker" data-icon="file" aria-selected="false">Document locker</button>
     <button role="tab" type="button" id="tab-email" data-view="email" data-icon="link" aria-selected="false">Email templates</button>
+    <button role="tab" type="button" id="tab-inco" data-view="inco" data-icon="link" aria-selected="false">Incoterms 2020</button>
+    <button role="tab" type="button" id="tab-hs" data-view="hs" data-icon="list" aria-selected="false">HS code finder</button>
     <div class="navgroup">Resources</div>
     <button role="tab" type="button" id="tab-portals" data-view="portals" data-icon="globe" aria-selected="false">Portals</button>
     <div class="navgroup">Settings</div>
@@ -812,6 +815,34 @@ textarea{min-height:90px;resize:vertical}
     <div class="bar"><button type="button" class="primary" id="emCopy">Copy message</button><button type="button" id="emCopySub">Copy subject</button></div>
   </section>
 
+  <!-- INCOTERMS -->
+  <section class="view" id="view-inco" role="tabpanel" aria-labelledby="tab-inco" hidden>
+    <div class="note">Incoterms&reg; 2020 are the ICC's eleven standard delivery terms. They say who arranges and pays for transport, insurance and customs, and the point where risk passes from seller to buyer. They do not cover payment terms, who owns the goods, or what happens after a breach. Always write the term with a named place, for example <b>FOB Mundra, Incoterms 2020</b>.</div>
+    <div class="checkbox-card">
+      <b>Which term fits this deal?</b>
+      <div class="pform" style="padding:0;overflow:visible">
+        <div class="f full"><label for="incoAsk">The buyer wants</label><select id="incoAsk"></select></div>
+      </div>
+      <div class="note" id="incoAnswer"></div>
+    </div>
+    <div class="sw" role="group" aria-label="Transport"><button type="button" data-inco="all" aria-pressed="true">All 11</button><button type="button" data-inco="sea" aria-pressed="false">Sea and inland waterway only</button><button type="button" data-inco="any" aria-pressed="false">Any transport</button></div>
+    <div class="tablebox"><table><thead><tr><th>Term</th><th>Transport</th><th>Risk passes to the buyer</th><th>Export clearance</th><th>Main freight</th><th>Insurance</th><th>Import clearance and duty</th><th>Good to know</th></tr></thead><tbody id="incoRows"></tbody></table></div>
+    <div class="note">The <a href="#calc">Price calculator</a> works out FOB, CFR and CIF per tonne, and the <a href="#deals">Deal room</a> quote builder and the <a href="#docs">Documents</a> tab use the term you pick on each deal. For containers, the ICC advises FCA, CPT or CIP instead of FOB, CFR or CIF, because the goods are handed over at the terminal before they are loaded on the ship. The ICC publishes the official rules at <a href="https://iccwbo.org/business-solutions/incoterms-rules/" target="_blank" rel="noopener">iccwbo.org</a>; this page is a plain summary, not the rules.</div>
+  </section>
+
+  <!-- HS CODE FINDER -->
+  <section class="view" id="view-hs" role="tabpanel" aria-labelledby="tab-hs" hidden>
+    <div class="note">Search by product name, a 2 to 8 digit code, or a chapter. Results come from your own product list (Lists), the products tracked on the map, and the HS chapters. Use the code only to start: confirm the full 8-digit ITC-HS code, duty and rules with the official tariff before you quote or file.</div>
+    <div class="bar"><input id="hsQ" type="search" placeholder="e.g. rice, turmeric, 3303, perfume, chapter 71" aria-label="Search HS codes" style="flex:1 1 280px"></div>
+    <div class="tablebox"><table><thead><tr><th>Code</th><th>Description</th><th>Chapter</th><th>Source</th></tr></thead><tbody id="hsRows"></tbody></table><div id="hsEmpty" class="note" hidden>Nothing matches. Try a shorter word, or a chapter such as 09 (spices).</div></div>
+    <div class="checkbox-card">
+      <b>How an HS code is built</b>
+      <div class="note">Digits 1 to 2 are the <b>chapter</b>, 3 to 4 the <b>heading</b>, 5 to 6 the <b>subheading</b> (the same in every country). India adds digits 7 and 8 (ITC-HS); other countries add their own, so the last digits can differ abroad. Example: 3303 is perfumes and toilet waters (chapter 33, heading 3303).</div>
+      <div class="sub">Check duty and rules:</div>
+      <div class="bar" id="hsLinks"></div>
+    </div>
+  </section>
+
   <!-- TRADE PROFILE -->
   <section class="view" id="view-loc" role="tabpanel" aria-labelledby="tab-loc" hidden>
     <div class="goal">
@@ -1094,11 +1125,11 @@ function qtyLabels(){const s=$("type").value==="seller";$("qtyLabel").textConten
   $("qtyHint").textContent=s?"How much this supplier can export.":"How much this buyer wants to import."}
 
 /* ---------- tabs ---------- */
-const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email"];
+const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email","inco","hs"];
 function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="directory";
   VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   {const tb=$("tab-"+v);$("pageTitle").textContent=(tb.dataset.label||tb.textContent).trim();document.title="Export Trade Desk"; if(typeof closeMenu==="function")closeMenu()}
-  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();}
+  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();}
 const ICONS={pin:"<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>",grid:"<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>",users:"<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5'/><circle cx='17.5' cy='9' r='2.5'/><path d='M17 14.2c2.5.2 4.2 1.9 4.5 4.8'/>",search:"<circle cx='11' cy='11' r='6.5'/><path d='M16 16l5 5'/>",link:"<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/>",brief:"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/>",file:"<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5M9 13h6M9 17h6'/>",shield:"<path d='M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z'/><path d='M8.5 12l2.5 2.5 4.5-5'/>",globe:"<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/>",list:"<path d='M8 6h13M8 12h13M8 18h13'/><circle cx='4' cy='6' r='1'/><circle cx='4' cy='12' r='1'/><circle cx='4' cy='18' r='1'/>"};
 document.querySelectorAll(".sidenav button").forEach(b=>{const ic=document.createElement("span");ic.className="ic";ic.setAttribute("aria-hidden","true");ic.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[b.dataset.icon]||""}</svg>`;b.prepend(ic);
   const label=b.textContent.trim();b.dataset.label=label;b.onclick=()=>{location.hash=b.dataset.view;closeMenu()}});
@@ -2078,7 +2109,16 @@ const PORTALS=[
  {id:"macmap",g:"Trade data and market research",name:"ITC Market Access Map",url:"https://www.macmap.org",use:"Import duty, taxes and non-tariff measures a destination country applies to your product."},
  {id:"uk",g:"Destination country rules",name:"UK Trade Tariff",url:"https://www.trade-tariff.service.gov.uk",use:"Duty, VAT and import requirements for any commodity code entering the UK."},
  {id:"us",g:"Destination country rules",name:"US Harmonized Tariff Schedule",url:"https://hts.usitc.gov",use:"US import duty rates by HS code."},
- {id:"eu",g:"Destination country rules",name:"EU Access2Markets",url:"https://trade.ec.europa.eu/access-to-markets",use:"EU import duties, rules of origin and product requirements."}
+ {id:"eu",g:"Destination country rules",name:"EU Access2Markets",url:"https://trade.ec.europa.eu/access-to-markets",use:"EU import duties, rules of origin and product requirements."},
+ {id:"comtrade",g:"Trade data and market research",name:"UN Comtrade",url:"https://comtradeplus.un.org",use:"Free official import and export statistics reported by each country, by HS code. The map figures in this app come from here."},
+ {id:"wits",g:"Trade data and market research",name:"WITS (World Bank)",url:"https://wits.worldbank.org",use:"Free tariff and trade data by country and product, useful to compare duty between destinations."},
+ {id:"mofpi",g:"India: product-specific bodies",name:"Ministry of Food Processing Industries",url:"https://mofpi.gov.in",use:"Schemes and notices for processed food producers and exporters."},
+ {id:"icc",g:"Destination country rules",name:"ICC Incoterms rules",url:"https://iccwbo.org/business-solutions/incoterms-rules/",use:"The International Chamber of Commerce page for the official Incoterms 2020 rules (the full text is sold by the ICC)."},
+ {id:"volza",g:"Paid and freemium tools named in the reels (not endorsed)",name:"Volza",url:"https://www.volza.com",use:"Shipment-record database for finding who buys and sells a product. Paid plans; check what a free trial shows before you subscribe."},
+ {id:"exportgenius",g:"Paid and freemium tools named in the reels (not endorsed)",name:"Export Genius",url:"https://www.exportgenius.in",use:"Shipment-record data for Indian and overseas trade. Paid; compare with Volza and the free official data first."},
+ {id:"kompass",g:"Paid and freemium tools named in the reels (not endorsed)",name:"Kompass",url:"https://www.kompass.com",use:"Business directory of manufacturers, suppliers and distributors by product and country."},
+ {id:"freightos",g:"Paid and freemium tools named in the reels (not endorsed)",name:"Freightos",url:"https://www.freightos.com",use:"Freight rate estimates and quotes for sea and air; use to sense-check the freight in your Price calculator."},
+ {id:"apollo",g:"Paid and freemium tools named in the reels (not endorsed)",name:"Apollo.io",url:"https://www.apollo.io",use:"Company and decision-maker search. Already connected inside Find buyers and sellers if your account has it."}
 ];
 const PORTAL=Object.fromEntries(PORTALS.map(p=>[p.id,p]));
 const STEP_PORTALS={sample:[],pi:[],secure:["rbi","ecgc"],production:["bis","fssai"],invoice:["pq","apeda","spices"],sb:["icegate"],leo:["icegate"],paid:["rbi"],ebrc:["dgft"],refund:["icegate","gst"],bl:["dgft"]};
@@ -2913,6 +2953,70 @@ $("emTpl").addEventListener("change",renderEmail);$("emCtx").addEventListener("c
 async function copyText(s,ok){try{await navigator.clipboard.writeText(s);toast(ok)}catch(e){const ta=document.createElement("textarea");ta.value=s;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let done=false;try{done=document.execCommand("copy")}catch(x){}ta.remove();toast(done?ok:"Couldn't copy. Select the text and copy it yourself.")}}
 $("emCopy").onclick=()=>copyText($("emBody").value,"Message copied");$("emCopySub").onclick=()=>copyText($("emSubject").value,"Subject copied");
 function renderEmailView(){fillEmailCtx();renderEmail()}
+
+/* ---------- Reference: Incoterms 2020 and HS code finder ---------- */
+const INCO_DATA=[
+ {c:"EXW",n:"Ex Works",m:"any",risk:"When the goods are put at the buyer's disposal at your premises, not loaded",ex:"B",fr:"B",ins:"B",im:"B",note:"Least work for you. The buyer must clear export, which is hard for a foreign buyer in India, so FCA is usually better."},
+ {c:"FCA",n:"Free Carrier",m:"any",risk:"When you hand the goods to the buyer's carrier at the named place (loaded if that place is yours, ready to unload if it is elsewhere)",ex:"S",fr:"B",ins:"B",im:"B",note:"Best general choice for containers and any transport. Name the place, for example FCA Nhava Sheva CFS. The buyer can ask for an on-board bill of lading."},
+ {c:"CPT",n:"Carriage Paid To",m:"any",risk:"When you hand the goods to the first carrier, even though you pay freight to the destination",ex:"S",fr:"S",ins:"B",im:"B",note:"Risk passes early but you pay freight far on: agree a clear delivery point and watch for freight cost changes."},
+ {c:"CIP",n:"Carriage and Insurance Paid To",m:"any",risk:"When you hand the goods to the first carrier",ex:"S",fr:"S",ins:"S",im:"B",note:"Like CPT plus you buy all-risks insurance (Institute Cargo Clauses A) for at least 110% of the invoice value."},
+ {c:"DAP",n:"Delivered At Place",m:"any",risk:"At the named destination, on the arriving vehicle, ready to unload",ex:"S",fr:"S",ins:"N",im:"B",note:"You carry the risk to the buyer's door. Quote only if you know the destination costs and your forwarder can deliver there."},
+ {c:"DPU",n:"Delivered at Place Unloaded",m:"any",risk:"At the named destination, once unloaded from the arriving vehicle",ex:"S",fr:"S",ins:"N",im:"B",note:"New name in 2020 for DAT. The only term where you must unload at destination, so choose a place where you can arrange that."},
+ {c:"DDP",n:"Delivered Duty Paid",m:"any",risk:"At the named destination, ready to unload, import cleared",ex:"S",fr:"S",ins:"N",im:"S",note:"Maximum obligation for you, including import duty and taxes. Needs a local importer or agent; check this is allowed before you agree."},
+ {c:"FAS",n:"Free Alongside Ship",m:"sea",risk:"When the goods are placed alongside the ship at the port of loading (on the quay or a barge)",ex:"S",fr:"B",ins:"B",im:"B",note:"Mostly used for bulk and heavy cargo. Not for containers."},
+ {c:"FOB",n:"Free On Board",m:"sea",risk:"When the goods are on board the ship at the port of loading",ex:"S",fr:"B",ins:"B",im:"B",note:"Most common term for bulk and breakbulk exports. Not recommended for containers: use FCA."},
+ {c:"CFR",n:"Cost and Freight",m:"sea",risk:"When the goods are on board the ship at the port of loading",ex:"S",fr:"S",ins:"B",im:"B",note:"You pay sea freight to the destination port but the buyer carries the risk from loading, so the buyer should insure."},
+ {c:"CIF",n:"Cost, Insurance and Freight",m:"sea",risk:"When the goods are on board the ship at the port of loading",ex:"S",fr:"S",ins:"S",im:"B",note:"Like CFR plus you buy minimum cover (Institute Cargo Clauses C) for at least 110% of the invoice value. Many buyers ask for wider cover, which you can agree and charge."}
+];
+const INCO_WHO={S:["Seller","incoS"],B:["Buyer","incoB"],N:["Not required","incoN"]};
+const INCO_ASK=[
+ ["","Choose a situation"],
+ ["fac","To collect everything from my factory or warehouse"],
+ ["term","To arrange the shipping, with me delivering to the port or terminal"],
+ ["frt","Me to pay the freight, and the buyer to insure"],
+ ["cif","Me to pay freight and insurance"],
+ ["door","Delivery to their door, they clear import themselves"],
+ ["ddp","Delivery with all import duty and taxes paid by me"]
+];
+const INCO_REPLY={
+ fac:"<b>EXW</b> fits on paper, but the buyer must handle export clearance, which is difficult for most foreign buyers. <b>FCA</b> (named place in India) gives the buyer the same control while you clear the export.",
+ term:"For containers or any transport use <b>FCA</b> (named terminal or CFS). For bulk cargo by sea use <b>FOB</b> (named port of loading).",
+ frt:"For any transport use <b>CPT</b>; by sea use <b>CFR</b>. Risk passes at loading, so tell the buyer to insure and keep their cover confirmation.",
+ cif:"For any transport use <b>CIP</b> (all-risks cover); by sea use <b>CIF</b> (minimum cover unless you agree more). Keep the insurance certificate for the documents.",
+ door:"Use <b>DAP</b>, or <b>DPU</b> if you also have to unload. Check destination charges with your forwarder before quoting.",
+ ddp:"<b>DDP</b> puts import clearance, duty and taxes on you. Only quote it if you have a reliable local importer or agent, and keep it out of first orders with new buyers."
+};
+let incoFilter="all";
+function renderInco(){
+  const sel=$("incoAsk");if(!sel.options.length){sel.innerHTML=INCO_ASK.map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join("")}
+  $("incoAnswer").innerHTML=INCO_REPLY[sel.value]||"Pick what the buyer is asking for and the closest term shows here.";
+  document.querySelectorAll("#view-inco [data-inco]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.inco===incoFilter)));
+  const chip=k=>`<span class="${INCO_WHO[k][1]}">${INCO_WHO[k][0]}</span>`;
+  $("incoRows").innerHTML=INCO_DATA.filter(x=>incoFilter==="all"||x.m===incoFilter).map(x=>`<tr><td><b>${x.c}</b><div class="sub">${esc(x.n)}</div></td><td>${x.m==="sea"?"Sea and inland waterway":"Any transport"}</td><td>${esc(x.risk)}</td><td>${chip(x.ex)}</td><td>${chip(x.fr)}</td><td>${chip(x.ins)}</td><td>${chip(x.im)}</td><td>${esc(x.note)}</td></tr>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("#view-inco [data-inco]");if(b){incoFilter=b.dataset.inco;renderInco()}});
+$("incoAsk").addEventListener("change",renderInco);
+
+const HS_CH={"01":"Live animals","02":"Meat and edible offal","03":"Fish and seafood","04":"Dairy, eggs, honey","05":"Other animal products","06":"Live plants and flowers","07":"Vegetables","08":"Fruit and nuts","09":"Coffee, tea and spices","10":"Cereals (including rice)","11":"Milling products, malt, starch","12":"Oil seeds and grains","13":"Lac, gums, resins","14":"Vegetable plaiting materials","15":"Fats and oils","16":"Meat and fish preparations","17":"Sugars and confectionery","18":"Cocoa and chocolate","19":"Cereal, flour and pastry preparations","20":"Vegetable and fruit preparations","21":"Miscellaneous edible preparations","22":"Beverages, spirits, vinegar","23":"Food industry residues, animal feed","24":"Tobacco","25":"Salt, stone, cement","26":"Ores, slag, ash","27":"Mineral fuels and oils","28":"Inorganic chemicals","29":"Organic chemicals","30":"Pharmaceutical products","31":"Fertilisers","32":"Dyes, paints, inks","33":"Essential oils, perfumery, cosmetics","34":"Soap, waxes, candles","35":"Albumins, glues, enzymes","36":"Explosives, matches","37":"Photographic goods","38":"Miscellaneous chemical products","39":"Plastics","40":"Rubber","41":"Raw hides and leather","42":"Leather articles, handbags","43":"Furskins","44":"Wood and wood articles","45":"Cork","46":"Basketware and wickerwork","47":"Pulp","48":"Paper and paperboard","49":"Printed books and newspapers","50":"Silk","51":"Wool and animal hair","52":"Cotton","53":"Other vegetable fibres (jute)","54":"Man-made filaments","55":"Man-made staple fibres","56":"Wadding, felt, rope","57":"Carpets and floor coverings","58":"Special woven fabrics, lace","59":"Coated or laminated fabrics","60":"Knitted fabrics","61":"Apparel, knitted","62":"Apparel, not knitted","63":"Other made-up textiles, home textiles","64":"Footwear","65":"Headgear","66":"Umbrellas, walking sticks","67":"Feathers, artificial flowers, human hair articles","68":"Stone, plaster, cement articles","69":"Ceramic products","70":"Glass and glassware","71":"Pearls, gems, precious metals, jewellery","72":"Iron and steel","73":"Iron and steel articles","74":"Copper","75":"Nickel","76":"Aluminium","78":"Lead","79":"Zinc","80":"Tin","81":"Other base metals","82":"Tools, cutlery","83":"Miscellaneous base metal articles","84":"Machinery and mechanical appliances","85":"Electrical machinery and electronics","86":"Railway equipment","87":"Vehicles","88":"Aircraft","89":"Ships and boats","90":"Optical, medical and measuring instruments","91":"Clocks and watches","92":"Musical instruments","93":"Arms and ammunition","94":"Furniture, bedding, lamps","95":"Toys, games, sports goods","96":"Miscellaneous manufactured articles","97":"Works of art and antiques"};
+function hsPool(){const out=[],seen=new Set();
+  const add=(code,desc,src)=>{code=String(code||"").replace(/\D/g,"");if(!code||!desc)return;const k=code+"|"+desc.toLowerCase();if(seen.has(k))return;seen.add(k);out.push({code,desc,src})};
+  L("products").forEach(p=>add(p.hs,prodName(p),"Your product list"));
+  Object.keys(TRADE.p||{}).forEach(k=>add(TRADE.p[k].hs,TRADE.p[k].label,"Map data"));
+  return out}
+function hsFmt(c){return c.length>6?c.slice(0,4)+" "+c.slice(4,6)+" "+c.slice(6):c.length>4?c.slice(0,4)+" "+c.slice(4):c}
+function renderHs(){
+  const q=($("hsQ").value||"").trim().toLowerCase(),qd=q.replace(/\D/g,"");let rows=[];
+  const chap=c=>{const n=c.slice(0,2);return n+" "+(HS_CH[n]||"")};
+  if(!q){rows=hsPool().sort((a,b)=>a.code.localeCompare(b.code)).map(x=>({code:x.code,desc:x.desc,ch:chap(x.code),src:x.src}))}
+  else{
+    const chq=q.match(/^(?:chapter|ch)?\s*(\d{1,2})$/);
+    hsPool().forEach(x=>{if(x.desc.toLowerCase().includes(q)||(qd&&qd.length>=2&&x.code.startsWith(qd)))rows.push({code:x.code,desc:x.desc,ch:chap(x.code),src:x.src})});
+    Object.keys(HS_CH).forEach(n=>{if(HS_CH[n].toLowerCase().includes(q)||(chq&&n===chq[1].padStart(2,"0")))rows.push({code:n,desc:HS_CH[n],ch:n+" "+HS_CH[n],src:"HS chapter"})});
+  }
+  rows=rows.slice(0,60);
+  $("hsRows").innerHTML=rows.map(r=>`<tr><td><b>${esc(hsFmt(r.code))}</b></td><td>${esc(r.desc)}</td><td>${esc(r.ch)}</td><td class="sub">${esc(r.src)}</td></tr>`).join("");
+  $("hsEmpty").hidden=rows.length>0;
+  $("hsLinks").innerHTML=["tradestat","trademap","macmap","itp","uk","us","eu"].map(i=>portalA(i)).join(" · ")}
+$("hsQ").addEventListener("input",renderHs);
 
 function openPanel(d){
   if(!canWrite&&!d)return;

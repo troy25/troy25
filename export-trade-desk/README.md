@@ -17,6 +17,8 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | EXIM licences | Tracks licences beyond the core registrations (RCMC, commodity boards, FSSAI, import authorisation, quarantine, product approvals, ECGC, AEO, DSC) with status, number, validity and certificate, and warns before expiry |
 | Document locker | Shared folders for licences, certificates, contracts, shipping and bank papers, with search, links to companies and expiry warnings |
 | Email templates | Twelve ready emails (introduction, follow-up, quotation, sample, terms confirmation, advance, shipment, documents, reminder, thanks, supplier enquiry) that fill from a deal or company |
+| Incoterms 2020 | All eleven terms side by side (risk transfer, who clears export, pays freight, insures and clears import), a sea-only or any-transport filter, and a "which term fits this deal?" helper |
+| HS code finder | Search by product, code or chapter across your product list, the map products and the HS chapters, with links to tariff sites to confirm duty |
 | Company profile | Admin-only page for the legal name, address, GSTIN, IEC, AD code, bank details, signatory, logo and standard contract clauses that print on every document and catalog |
 | Team | Admins see each person's leads, quotes, deals won, sales value, unpaid amounts and progress against a monthly target they set, with a leaderboard. Employees see only their own numbers and target |
 | Directory | Buyers and sellers with demand and supply in tonnes, verification checklist, requirements, deal history, repeat-buyer badge, assigned team member, filters |
@@ -25,7 +27,7 @@ It is a single page (`trade-desk.html`) built as a [claude.ai Artifact](https://
 | Deals & targets | Quotes and deals with margin, payment terms and risk, a yearly target with pace line, weekly numbers |
 | Documents | Each deal is a sequence of steps from inquiry to refund. The papers at each step depend on the Incoterm, payment terms, transport mode and product. Hold reasons, LC deadlines, refund match check |
 | Compliance | IEC, GST, LUT, AD code, ICEGATE, RCMC, FSSAI with expiry reminders |
-| Portals | Official government and trade sites for each step, linked from the steps they relate to |
+| Portals | Official government and trade sites for each step, linked from the steps they relate to, plus a clearly labelled group of paid or freemium tools (Volza, Export Genius, Kompass, Freightos, Apollo.io) |
 | Lists | Admin-managed dropdown lists: products with HS codes, ports, roles, countries, hold reasons, error codes |
 
 Two views: **Admin** (people with Editor access in the claude.ai Share menu) and **Team member** (Contributor). Costs and margins are stored in a separate collection that only admins can read. Team targets and roles are stored in `plan/team`, which only admins can write.
