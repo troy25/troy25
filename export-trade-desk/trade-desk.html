@@ -309,6 +309,10 @@ body.notips .helpline{display:none}
  .flash{animation:glow .9s ease-out 1}
 }
 .themebox{display:flex;gap:6px;align-items:center;width:100%;margin-bottom:8px}.themebox label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.7}.themebox select{flex:1;min-width:0;font:inherit;font-size:.8rem;padding:4px 6px;border-radius:6px;border:1px solid var(--side-line);background:var(--side-hover);color:var(--side-hi)}
+.tdbar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}.tdbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.tdlist{display:flex;flex-direction:column;gap:8px}.tdcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.tdrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.tdmain{min-width:0;flex:1 1 220px}.tdact{display:flex;gap:6px;flex-wrap:wrap}
+.tdmail{display:flex;flex-direction:column;gap:8px}.tdmail input,.tdmail textarea,#tdIn{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .cprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .slide{position:relative;aspect-ratio:16/9;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .slide>*{position:absolute;overflow:hidden;line-height:1.25;white-space:pre-wrap;margin:0;font-style:normal}
@@ -326,6 +330,7 @@ body.notips .helpline{display:none}
   </div>
   <nav class="sidenav" role="tablist" aria-label="Sections">
     <div class="navgroup">Overview</div>
+    <button role="tab" type="button" id="tab-today" data-view="today" data-icon="list" aria-selected="false">Today</button>
     <button role="tab" type="button" id="tab-kpis" data-view="kpis" data-icon="grid" aria-selected="false">Dashboard</button>
     <button role="tab" type="button" id="tab-loc" data-view="loc" data-icon="pin" aria-selected="false">Trade profile</button>
     <div class="navgroup">Sales</div>
@@ -522,7 +527,7 @@ body.notips .helpline{display:none}
       </div>
     </div>
 
-    <div class="note team-only" id="quoteTeamNote">Pricing is handled by an admin. Use <b>Build quote</b> on a match to note the buyer and supplier, then ask an admin to price it.</div>
+    <div class="note team-only" id="quoteTeamNote">Pricing is handled by an admin. To log a quote you have agreed, use <b>Deals &amp; targets</b> and <b>+ Add deal</b>; an admin adds the supplier cost.</div>
     <div class="kgroup admin-only" id="quoteBox">
       <h2>Quote builder <span class="note">costs build up by Incoterm; price is set from your margin on the selling price</span></h2>
       <div class="qgrid">
@@ -876,6 +881,29 @@ body.notips .helpline{display:none}
     </div>
   </section>
 
+  <!-- TODAY -->
+  <section class="view" id="view-today" role="tabpanel" aria-labelledby="tab-today" hidden>
+    <div class="tiles" id="tdTiles"></div>
+    <div id="tdBar" class="tdbar" aria-hidden="true"><i></i></div>
+    <div class="checkbox-card" id="tdAdd">
+      <b>Quick add leads</b>
+      <div class="sub">One lead per line: Company, Country, Product, Email. Only the first two are needed. Paste many lines to add many at once.</div>
+      <textarea id="tdIn" rows="3" maxlength="8000" placeholder="Al Noor Foods, UAE, basmati rice, buyer@alnoor.com"></textarea>
+      <div class="bar">
+        <div class="sw" role="group" aria-label="Lead type"><button type="button" data-tdtype="buyer" aria-pressed="true">Buyers</button><button type="button" data-tdtype="seller" aria-pressed="false">Sellers</button></div>
+        <button type="button" class="primary" id="tdAddBtn">Add leads</button>
+        <span class="sub" id="tdAddMsg" role="status"></span>
+      </div>
+    </div>
+    <div class="bar">
+      <b>Your queue</b>
+      <div class="sw" role="group" aria-label="Whose leads"><button type="button" data-tdscope="mine" aria-pressed="true">Mine and unassigned</button><button type="button" data-tdscope="all" aria-pressed="false">Everyone</button></div>
+      <label class="sub" for="tdTarget">Daily target</label><input id="tdTarget" type="number" min="1" max="200" style="width:70px">
+    </div>
+    <div id="tdList" class="tdlist"></div>
+    <div id="tdTeam" class="admin-only"></div>
+  </section>
+
   <!-- TRADE PROFILE -->
   <section class="view" id="view-loc" role="tabpanel" aria-labelledby="tab-loc" hidden>
     <div class="goal">
@@ -934,6 +962,7 @@ body.notips .helpline{display:none}
       <div id="tmLog" class="sub"></div>
       <div class="lbl" style="margin-top:6px">Download documents (PDF)</div>
       <div class="bar" id="tmGen">
+        <button type="button" class="small primary" id="tmGenAll">Download all documents</button>
         <button type="button" class="small" data-gen="proforma">Proforma invoice</button>
         <button type="button" class="small" data-gen="contract">Sales contract</button>
         <button type="button" class="small" data-gen="invoice">Commercial invoice</button>
@@ -1031,6 +1060,7 @@ body.notips .helpline{display:none}
   </form>
   <div class="foot">
     <button type="button" id="jDel" class="danger admin-only" hidden>Delete</button>
+    <button type="button" id="jClone" hidden>Duplicate</button>
     <div class="r"><button type="button" id="jCancel">Cancel</button><button type="button" id="jSave" class="primary">Save</button></div>
   </div>
 </aside>
@@ -1099,6 +1129,7 @@ body.notips .helpline{display:none}
   </form>
   <div class="foot">
     <button type="button" id="delBtn" class="danger admin-only" hidden>Delete</button>
+    <button type="button" id="makeQuote" hidden>Make a quote</button>
     <div class="r"><button type="button" id="cancelBtn">Cancel</button><button type="button" id="saveBtn" class="primary">Save</button></div>
   </div>
 </aside>
@@ -1158,11 +1189,11 @@ function qtyLabels(){const s=$("type").value==="seller";$("qtyLabel").textConten
   $("qtyHint").textContent=s?"How much this supplier can export.":"How much this buyer wants to import."}
 
 /* ---------- tabs ---------- */
-const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email","inco","hs"];
+const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email","inco","hs","today"];
 function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="directory";
   VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   {const tb=$("tab-"+v);$("pageTitle").textContent=(tb.dataset.label||tb.textContent).trim();document.title="Export Trade Desk"; if(typeof closeMenu==="function")closeMenu()}
-  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();if(typeof decorateView==="function")decorateView(v);}
+  if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();if(v==="today"&&typeof renderToday==="function")renderToday();if(typeof decorateView==="function")decorateView(v);}
 const ICONS={pin:"<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>",grid:"<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>",users:"<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5'/><circle cx='17.5' cy='9' r='2.5'/><path d='M17 14.2c2.5.2 4.2 1.9 4.5 4.8'/>",search:"<circle cx='11' cy='11' r='6.5'/><path d='M16 16l5 5'/>",link:"<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/>",brief:"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/>",file:"<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5M9 13h6M9 17h6'/>",shield:"<path d='M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z'/><path d='M8.5 12l2.5 2.5 4.5-5'/>",globe:"<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/>",list:"<path d='M8 6h13M8 12h13M8 18h13'/><circle cx='4' cy='6' r='1'/><circle cx='4' cy='12' r='1'/><circle cx='4' cy='18' r='1'/>"};
 document.querySelectorAll(".sidenav button").forEach(b=>{const ic=document.createElement("span");ic.className="ic";ic.setAttribute("aria-hidden","true");ic.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[b.dataset.icon]||""}</svg>`;b.prepend(ic);
   const label=b.textContent.trim();b.dataset.label=label;b.onclick=()=>{location.hash=b.dataset.view;closeMenu()}});
@@ -1420,7 +1451,7 @@ $("resRows").addEventListener("click",async e=>{
 
 /* ---------- Year 1 plan ---------- */
 let jobs=[],plan={},editingJob=null,isAdmin=false,costs={};
-const costOf=j=>costs[j.id]&&costs[j.id].cost!=null&&costs[j.id].cost!==""?costs[j.id].cost:j.cost;
+const costOf=j=>!isAdmin?"":(costs[j.id]&&costs[j.id].cost!=null&&costs[j.id].cost!==""?costs[j.id].cost:j.cost);
 document.body.classList.add("role-team");
 function applyRole(){document.body.classList.toggle("role-team",!isAdmin);const b=$("roleBadge");b.hidden=false;b.className="pill "+(isAdmin?"s-active":"s-contacted");b.textContent=isAdmin?"Admin":"Team member";render()}
 // year target (default ₹2 Cr) split over quarters as a ramp: 2.5% / 15% / 27.5% / 55%
@@ -1515,7 +1546,7 @@ function openJob(j){
   $("jRevenue").value=j&&j.revenue!==""&&j.revenue!=null?j.revenue:"";{const cv=j?costOf(j):"";$("jCost").value=cv!==""&&cv!=null?cv:""}
   $("jPaid").value=j?j.paid||"unpaid":"unpaid";$("jPaidDate").value=j?j.paidDate||"":"";$("jIssue").checked=!!(j&&j.issue);$("jNotes").value=j?j.notes||"":"";
   $("jobForm").querySelectorAll("input,select,textarea").forEach(el=>el.disabled=!canWrite);
-  $("jDel").hidden=!j||!canWrite;$("jSave").hidden=!canWrite;$("jDel").textContent="Delete";$("jDel").dataset.armed="";$("jErr").textContent="";
+  $("jDel").hidden=!j||!canWrite;$("jClone").hidden=!j||!canWrite;$("jSave").hidden=!canWrite;$("jDel").textContent="Delete";$("jDel").dataset.armed="";$("jErr").textContent="";
   jobDocsState=null;$("jTerms").value=j?j.terms||"":"";renderJobExtras();
   $("jMeta").textContent=j?`Logged ${fmtDate(j.createdAt)}${j.createdBy&&names[j.createdBy]?" by "+names[j.createdBy]:""}`:"";
   $("jobPanel").hidden=false;$("scrim").hidden=false;setTimeout(()=>$("jClient").focus(),30);
@@ -1541,7 +1572,7 @@ async function saveJob(){
   finally{$("jSave").disabled=false}
 }
 async function delJob(){const b=$("jDel");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Click again to delete";return}
-  try{await db.collection("jobs").doc(editingJob.id).delete();closeJob();toast("Deleted")}catch(e){$("jErr").textContent="Couldn't delete. Try again."}}
+  try{const jid=editingJob.id;await db.collection("jobs").doc(jid).delete();if(isAdmin)db.collection("costs").doc(jid).delete().catch(()=>{});closeJob();toast("Deleted")}catch(e){$("jErr").textContent="Couldn't delete. Try again."}}
 let planWriting=Promise.resolve();
 function savePlan(patch){if(!db||!canWrite)return;const next=Object.assign({},plan,patch);plan=next;renderPlan();
   planWriting=planWriting.then(()=>db.doc("plan/year1").set(next)).catch(()=>toast("Couldn't save the plan setting."))}
@@ -1586,7 +1617,7 @@ function renderDeals(){
     <td><div class="co">${esc(x.b.company)}</div><div>${contactBadges(x.b)}</div><div class="sub">${esc(x.b.country)}${qty(x.b)?" · "+esc(volText(x.b)):""}</div></td>
     <td><div class="co">${esc(x.s.company)}</div><div>${contactBadges(x.s)}</div><div class="sub">${esc(x.s.country)}${qty(x.s)?" · "+esc(volText(x.s)):""}</div></td>
     <td class="num">${x.m?fmtNum2(x.m)+" MT":'<span class="sub">add quantities</span>'}</td>
-    <td><button type="button" class="small" data-quote="${i}">Build quote</button></td></tr>`).join("");
+    <td><button type="button" class="small admin-only" data-quote="${i}">Build quote</button></td></tr>`).join("");
   $("matchEmpty").innerHTML=matches.length?"":$("mTrusted").checked?`<div class="empty"><h2>No verified matches</h2><p>No pair where both buyer and seller are verified and have past deals. Untick the filter to see all matches.</p></div>`:`<div class="empty"><h2>No matches yet</h2><p>Add buyers and sellers with the same product (for example “Basmati rice”) in the Directory. Matches appear here with the tonnage that fits both sides.</p></div>`;
   $("buyerList").innerHTML=[...new Set(docs.filter(d=>d.type!=="seller").map(d=>d.company))].map(n=>`<option value="${esc(n)}"></option>`).join("");
   $("sellerList").innerHTML=[...new Set(docs.filter(d=>d.type==="seller").map(d=>d.company))].map(n=>`<option value="${esc(n)}"></option>`).join("");
@@ -1598,19 +1629,19 @@ $("matchRows").addEventListener("click",e=>{const b=e.target.closest("[data-quot
   if(x.m)$("qQty").value=Math.round(x.m*100)/100;if(x.b.incoterm)$("qInco").value=x.b.incoterm;calcQuote();$("quoteBox").scrollIntoView({behavior:"smooth",block:"start"});$("qCost").focus()});
 let lastQuote=null;
 function calcQuote(){
-  const v=id=>num($(id).value),q=v("qQty"),c=v("qCost"),inco=$("qInco").value,i=["EXW","FCA","FOB","CFR","CIF","DAP","DDP"].indexOf(inco);
+  const v=id=>num($(id).value),q=v("qQty"),c=v("qCost"),inco=$("qInco").value,xp=inco!=="EXW",fr0=INC_FRT.has(inco),ins0=INC_INS.has(inco),del0=INC_DEL.has(inco);
   const cur=$("qCur").value,fx=cur==="INR"?1:v("qFx"),sym=CUR[cur]||"";$("qFx").disabled=cur==="INR";
   const t=TERM[$("qTerms").value];$("qRisk").innerHTML=t?`${riskPill(t[0])} ${esc(RISK_WHY[t[2]])}`:"";
   if(!(q>0&&c>0&&fx>0)){lastQuote=null;$("qPrice").textContent="–";$("qPriceSub").textContent=!(fx>0)?"Enter the exchange rate.":"Enter quantity and supplier price to start.";$("qBreak").innerHTML="";return}
-  const goods=c*q,inland=i>=1?v("qInland"):0,cha=i>=1?v("qCha"):0,fr=i>=3?v("qFreight"):0,ins=i>=4?(goods+fr)*v("qIns")/100:0,dest=i>=5?v("qDest"):0;
+  const goods=c*q,inland=xp?v("qInland"):0,cha=xp?v("qCha"):0,fr=fr0?v("qFreight"):0,ins=ins0?(goods+fr)*1.1*v("qIns")/100:0,dest=del0?v("qDest"):0;
   const cost=goods+inland+cha+fr+ins+dest,m=Math.min(90,Math.max(0,v("qMargin")))/100,price=cost/(1-m),gp=price-cost;
   const perMT=price/q/fx,total=price/fx,f2=n=>n.toLocaleString(cur==="INR"?"en-IN":"en-US",{maximumFractionDigits:2});
   $("qPrice").textContent=`${sym}${f2(perMT)} / MT`;
   $("qPriceSub").textContent=`${inco} · total ${sym}${f2(total)} for ${fmtNum2(q)} MT · profit ${inr(gp)} (${(m*100).toFixed(1)}% margin)`;
-  const rows=[["Goods ("+fmtNum2(q)+" MT × "+inr(c)+")",goods,true],["Inland transport",inland,i>=1],["CHA, port & documents",cha,i>=1],["Freight",fr,i>=3],["Insurance",ins,i>=4],["Destination charges & duty",dest,i>=5]];
+  const rows=[["Goods ("+fmtNum2(q)+" MT × "+inr(c)+")",goods,true],["Inland transport",inland,xp],["CHA, port & documents",cha,xp],["Freight",fr,fr0],["Insurance (110% of value)",ins,ins0],[inco==="DDP"?"Destination charges and import duty":"Destination charges (buyer pays import duty)",dest,del0]];
   $("qBreak").innerHTML=rows.filter(r=>r[2]).map(([l,n])=>`<tr><td>${esc(l)}</td><td>${inr(n)}</td></tr>`).join("")+
     `<tr class="tot"><td>Your total cost</td><td>${inr(cost)}</td></tr><tr><td>Your margin</td><td>${inr(gp)}</td></tr><tr class="tot"><td>Price to buyer</td><td>${inr(price)}</td></tr>`+
-    (i<1?'<tr><td colspan="2" class="sub">EXW: buyer collects from the factory and pays all transport.</td></tr>':i<3?'<tr><td colspan="2" class="sub">'+inco+': buyer pays main freight and insurance.</td></tr>':"");
+    (!xp?'<tr><td colspan="2" class="sub">EXW: buyer collects from the factory and pays all transport.</td></tr>':!fr0?'<tr><td colspan="2" class="sub">'+inco+': buyer pays main freight and insurance.</td></tr>':"");
   lastQuote={q,inco,cur,sym,perMT,total,cost,price,f2,terms:t?t[1]:""};
 }
 ["qQty","qInco","qCost","qInland","qCha","qFreight","qIns","qDest","qMargin","qCur","qFx","qTerms","qProduct"].forEach(id=>$(id).addEventListener("input",calcQuote));
@@ -1646,13 +1677,18 @@ $("jRemindCopy").onclick=()=>copyText($("jRemind").value);
 /* ---------- Deal process tracking: steps and their documents, driven by the deal's terms ---------- */
 let assets=null,docDealId=null,docWrite=Promise.resolve(),uploadKey=null,undoArm=null;
 let comp={};
-const INCOS=["EXW","FCA","FOB","CFR","CIF","CPT","CIP","DAP","DDP"];
+const INCOS=["EXW","FCA","FAS","FOB","CFR","CIF","CPT","CIP","DAP","DPU","DDP"];
+const INC_FRT=new Set(["CFR","CIF","CPT","CIP","DAP","DPU","DDP"]),INC_INS=new Set(["CIF","CIP","DAP","DPU","DDP"]),INC_DEL=new Set(["DAP","DPU","DDP"]),INC_LOAD=new Set(["EXW","FCA","FAS","FOB"]);
+$("qInco").innerHTML=INCOS.map(c=>"<option"+(c==="FOB"?" selected":"")+">"+c+"</option>").join("");
+$("dpInco").innerHTML='<option value="">Choose…</option>'+INCOS.map(c=>"<option>"+c+"</option>").join("");
+$("incoterm").innerHTML='<option value="">—</option>'+INCOS.map(c=>"<option>"+c+"</option>").join("");
+function incoExplicit(j){const dt=j.docTrack||{};if(INCOS.includes(dt.incoterm))return dt.incoterm;const m=String(j.route||"").match(/\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b/);return m?m[1]:""}
 const DSTAT=[["needed","Not started"],["drafted","Drafted"],["checked","Checked"],["sent","Sent / submitted"],["accepted","Accepted"],["discrepancy","Discrepancy"]];
 const DONE=new Set(["sent","accepted","checked"]);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
-function dealInco(j){const dt=j.docTrack||{};if(INCOS.includes(dt.incoterm))return dt.incoterm;const m=String(j.route||"").match(/\b(EXW|FCA|FOB|CFR|CIF|CPT|CIP|DAP|DDP)\b/);return m?m[1]:"FOB"}
+function dealInco(j){const dt=j.docTrack||{};if(INCOS.includes(dt.incoterm))return dt.incoterm;const m=String(j.route||"").match(/\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b/);return m?m[1]:"FOB"}
 function processSteps(j){
-  const dt=j.docTrack||{},inco=dealInco(j),i=INCOS.indexOf(inco),t=j.terms||"",mode=dt.mode||"sea",p=(j.product||dealProduct(j)).toLowerCase(),S=[];
+  const dt=j.docTrack||{},inco=dealInco(j),fr=INC_FRT.has(inco),exp=inco!=="EXW",t=j.terms||"",mode=dt.mode||"sea",p=(j.product||dealProduct(j)).toLowerCase(),S=[];
   const food=/rice|wheat|spice|pepper|chilli|turmeric|tea|coffee|sugar|fruit|vegetable|onion|grain|pulse|seed|food/.test(p);
   const perf=/perfume|fragrance|attar|deo|cosmetic|alcohol/.test(p),jewel=/jewel|gold|silver|diamond|gem|ornament/.test(p);
   const step=(key,name,who,docs)=>S.push({key,name,who,docs:docs.filter(Boolean).map(([n,w])=>({key:slug(n),name:n,who:w}))});
@@ -1665,10 +1701,10 @@ function processSteps(j){
   else step("secure","Payment terms secured","You",[["Payment terms agreed in contract","You"],(t==="da"||t==="open")&&["Export credit insurance cover (ECGC)","Insurer"]]);
   step("production","Production and quality check","Supplier",[["Quality / inspection report","Supplier or inspector"],food&&["Quality / lab test report","Lab"],perf&&["Material safety data sheet (MSDS)","Manufacturer"]]);
   step("packing","Packing, labels and CBM","You / supplier",[["Packing list","You"],mode!=="road"&&["Heat-treated pallets (ISPM-15) or no wood packing","Packer"],jewel&&["Valuation and transit insurance for high-value goods","You / insurer"]]);
-  step("booking",i>=3?"Freight booked":"Buyer's forwarder booking confirmed",i>=3?"You / forwarder":"Buyer's forwarder",[["CIF","CIP","DAP","DDP"].includes(inco)&&["Insurance certificate","Insurer"],perf&&["Dangerous goods declaration","You / forwarder"],food&&["Fumigation certificate","Fumigation agency"]]);
+  step("booking",fr?"Freight booked":"Buyer's forwarder booking confirmed",fr?"You / forwarder":"Buyer's forwarder",[INC_INS.has(inco)&&["Insurance certificate","Insurer"],perf&&["Dangerous goods declaration","You / forwarder"],food&&["Fumigation certificate","Fumigation agency"]]);
   step("invoice","Commercial invoice final","You",[["Commercial invoice","You"],food&&["Phytosanitary certificate","Plant quarantine"]]);
   if(mode==="sea")step("stuffing","Container stuffed and sealed","You / CFS",[["Stuffing photos and container seal number","You"]]);
-  if(i>=1){step("sb","Shipping bill filed","Customs broker",[["Shipping bill (export declaration)","Customs broker"]]);
+  if(exp){step("sb","Shipping bill filed","Customs broker",[["Shipping bill (export declaration)","Customs broker"]]);
     step("leo","Customs check and Let Export Order","Customs",[["Let Export Order (LEO)","Customs"]])}
   step("loaded",mode==="sea"?"Loaded on vessel":mode==="air"?"Loaded on flight":"Truck dispatched","Carrier",[mode==="sea"&&["EGM filed","Shipping line / agent"]]);
   step("bl",mode==="air"?"Airway bill issued":mode==="road"?"Lorry receipt / CMR issued":"Bill of lading issued","Carrier",[[mode==="air"?"Airway bill":mode==="road"?"Lorry receipt / CMR":"Bill of lading","Carrier"],["CFR","CIF","CPT","CIP"].includes(inco)&&["Freight paid confirmation","Carrier / forwarder"],["Certificate of origin","Chamber / export council"]]);
@@ -1676,7 +1712,7 @@ function processSteps(j){
   else if(t==="cad")step("docs","Documents sent through bank (D/P)","You",[["Bill of exchange (sight draft)","You"],["Collection instruction to bank","You"]]);
   else if(t==="da")step("docs","Documents sent, buyer accepts draft","You / buyer's bank",[["Bill of exchange (usance draft)","You"],["Collection instruction to bank","You"],["Buyer's acceptance of draft","Buyer's bank"]]);
   else step("docs","Documents sent to buyer","You",[["Document set sent to buyer","You"]]);
-  if(i>=7)step("delivered","Delivered at destination","Destination agent",[inco==="DDP"&&["Import clearance at destination","Destination agent"]]);
+  if(INC_DEL.has(inco))step("delivered","Delivered at destination","Destination agent",[inco==="DDP"&&["Import clearance at destination","Destination agent"]]);
   step("paid","Payment received","Buyer",[["Payment received (FIRC / bank advice)","Your bank"]]);
   step("ebrc","e-BRC generated","You / DGFT",[["e-BRC (bank realisation certificate)","Your bank / DGFT"]]);
   step("refund","IGST refund and RoDTEP received","Customs / GST",[]);
@@ -1757,7 +1793,7 @@ function renderDocPanel(fill){
   const j=jobs.find(x=>x.id===docDealId);if(!j){closeDocs();return}
   const dt=j.docTrack||{},ro=!(db&&canWrite),m=dt.match||{},r=dt.refund||{};
   $("dpTitle").textContent=`${j.client} · ${dealProduct(j)}`;
-  if(fill){$("dpInco").value=dealInco(j);$("dpTerms").value=j.terms||"";$("dpShip").value=dt.shipDate||"";$("dpMode").value=dt.mode||"sea";
+  if(fill){$("dpInco").value=incoExplicit(j);$("dpTerms").value=j.terms||"";$("dpShip").value=dt.shipDate||"";$("dpMode").value=dt.mode||"sea";
     $("dpLcNo").value=dt.lcNo||"";$("dpLcShip").value=dt.lcShip||"";$("dpLcExp").value=dt.lcExpiry||"";$("dpLcDays").value=dt.lcDays||"";$("dpAccept").value=dt.acceptDate||"";$("dpTenor").value=dt.tenor||"";
     Object.entries(MATCH_FIELDS).forEach(([id,k])=>$(id).value=m[k]||"");
     $("rRoute").value=r.route||"";$("rStatus").value=r.status||"";$("rRodtep").checked=!!r.rodtep;$("rDbk").checked=!!r.dbk;$("rErr").value=r.err||""}
@@ -2509,7 +2545,7 @@ function renderTermsBox(fill){
     if(fill||document.activeElement!==el){const v=t[k];el.value=v!=null?v:(el.tagName==="SELECT"&&k==="cur"?T.cur:"")}
     if(el.tagName!=="SELECT"&&dflt[k]!=null&&dflt[k]!=="")el.placeholder=String(dflt[k]);
     el.disabled=ro||(locked&&el.dataset.g==="t")});
-  const miss=tmMissing(j);
+  const miss=tmMissing(j);{const lk=!!t.locked&&!isAdmin;$("dpInco").disabled=lk||ro;$("dpTerms").disabled=lk||ro}
   $("tmSum").textContent=locked?`· agreed ${fmtDate(t.agreedAt)}${t.agreedBy&&names[t.agreedBy]?" by "+names[t.agreedBy]:""}`:miss.length?`· draft, ${miss.length} missing`:"· ready to agree";
   $("tmActions").innerHTML=ro?"":locked?(isAdmin?'<button type="button" class="small" id="tmAmend">Amend agreed terms</button>':'<span class="sub">Terms are locked. Ask an admin to amend them.</span>'):'<button type="button" class="primary small" id="tmAgree">Mark terms as agreed</button>'+(miss.length?`<span class="sub">Still needed: ${esc(miss.join(", "))}</span>`:"");
   if(!locked)$("tmAmendWrap").hidden=true;
@@ -2518,12 +2554,12 @@ function renderTermsBox(fill){
   const gen=t.gen||{};
   $("tmGenNote").textContent=Object.keys(gen).length?"Last downloaded: "+Object.entries(gen).map(([k,v])=>({proforma:"proforma",contract:"contract",invoice:"invoice",packing:"packing list",terms:"terms sheet"}[k]||k)+" "+fmtDate(v)).join(", ")+".":"Documents carry a DRAFT mark until the terms are marked as agreed.";
 }
-function tmMissing(j){const T=termsOf(j),m=[];if(!T.prod)m.push("product");if(!T.q)m.push("quantity");if(!T.price)m.push("price");if(!T.pod)m.push("port of discharge");if(!j.terms)m.push("payment terms");if(!T.baddr)m.push("buyer address");return m}
+function tmMissing(j){const T=termsOf(j),m=[];if(!T.prod)m.push("product");if(!T.q)m.push("quantity");if(!T.price)m.push("price");if(!T.pod)m.push("port of discharge");if(!j.terms)m.push("payment terms");if(!T.baddr)m.push("buyer address");if(!incoExplicit(j))m.push("Incoterm");else if(INC_LOAD.has(T.inco)&&!T.pol)m.push("port of loading");return m}
 $("tmGrid").addEventListener("change",e=>{const k=e.target.dataset.tk;if(!k||!docDealId)return;let v=e.target.value.trim();if(TM_NUM.has(k))v=v===""?"":Math.max(0,num(v));
   saveDoc({terms:{[k]:v}});if(k==="inv")saveDoc({match:{inv:String(v)}});renderDocPanel(k==="inv");renderDocs()});
 $("tmActions").addEventListener("click",e=>{const j=jobs.find(x=>x.id===docDealId);if(!j)return;
   if(e.target.id==="tmAgree"){const miss=tmMissing(j);if(miss.length){toast("Still needed: "+miss.join(", "));return}
-    saveDoc({terms:{locked:true,agreedAt:Date.now(),agreedBy:me||"",agreedOn:(j.docTrack.terms||{}).agreedOn||todayStr()}});toast("Terms marked as agreed");renderDocPanel(true);renderDocs()}
+    saveDoc({terms:{locked:true,agreedAt:Date.now(),agreedBy:me||"",agreedOn:((j.docTrack||{}).terms||{}).agreedOn||todayStr()}});{const T=termsOf(j),tt=(j.docTrack||{}).terms||{},fz={};[["qty",T.q],["price",T.price],["cur",T.cur],["prod",T.prod],["hs",T.hs],["spec",T.spec],["pack",T.pack],["certs",T.certs],["baddr",T.baddr],["pod",T.pod],["pay",T.pay]].forEach(([k,v])=>{if((tt[k]===undefined||tt[k]===""||tt[k]===null)&&v)fz[k]=v});saveDoc({incoterm:T.inco,terms:fz})}toast("Terms marked as agreed");renderDocPanel(true);renderDocs()}
   if(e.target.id==="tmAmend"){$("tmAmendWrap").hidden=false;$("tmAmendNote").focus()}});
 $("tmAmendOk").onclick=()=>{const j=jobs.find(x=>x.id===docDealId);if(!j)return;const note=$("tmAmendNote").value.trim();if(!note){toast("Say what changed first");return}
   const T=termsOf(j),log=(T.t.log||[]).concat([{at:Date.now(),by:me||"",note:note.slice(0,200),price:T.price,qty:T.q,cur:T.cur}]);
@@ -2539,7 +2575,8 @@ const CURW={USD:"US Dollars",EUR:"Euros",GBP:"Pounds Sterling",AED:"UAE Dirhams"
 function words(n){const a="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),b="x x twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
   const sub=n=>n<20?a[n]:n<100?b[Math.floor(n/10)]+(n%10?"-"+a[n%10]:""):a[Math.floor(n/100)]+" hundred"+(n%100?" "+sub(n%100):"");
   if(n===0)return"zero";let o="";[[1e9,"billion"],[1e6,"million"],[1e3,"thousand"]].forEach(([v,l])=>{if(n>=v){o+=sub(Math.floor(n/v))+" "+l+" ";n%=v}});if(n>0)o+=sub(n);return o.trim()}
-function amountWords(v,cur){const w=Math.floor(v+1e-9),c=Math.round((v-w)*100);return ((CURW[cur]||cur)+" "+words(w)+(c?" and "+words(c)+" cents":"")+" only").replace(/\b\w/g,x=>x.toUpperCase())}
+const MINOR={INR:"paise",GBP:"pence",AED:"fils",SAR:"halalas"};
+function amountWords(v,cur){const r=Math.round(v*100)/100,w=Math.floor(r+1e-9),c=Math.round((r-w)*100);return ((CURW[cur]||cur)+" "+words(w)+(c?" and "+words(c)+" "+(MINOR[cur]||"cents"):"")+" only").replace(/\b\w/g,x=>x.toUpperCase())}
 async function newPdf(o){
   await ensurePdf();const J=window.jspdf.jsPDF,d=new J({unit:"mm",format:"a4",compress:true}),W=210,H=297,M=15;
   const P={d,y:M,cw:W-2*M},co=company||{};
@@ -2569,7 +2606,7 @@ async function newPdf(o){
 function bankRows(){const c=company||{};return [["Bank",[c.bankName,c.bankBranch].filter(Boolean).join(", ")],["Account name",c.acctName||c.name],["Account number",c.acct],["IFSC",c.ifsc],["SWIFT",c.swift]]}
 function partyBlock(P,T,co,withCons){P.h("Parties");P.kv([["Seller",[co.name,co.addr,co.country].filter(Boolean).join(", ")],["Seller registrations",[co.gstin?"GSTIN "+co.gstin:"",co.iec?"IEC "+co.iec:""].filter(Boolean).join(", ")],["Buyer",T.buyer],["Buyer address",T.baddr],["Buyer tax / reg. no.",T.btax]]);
   if(withCons)P.kv([["Consignee",T.cons||"Same as buyer"],["Notify party",T.notify||"Same as consignee"]])}
-function incoPlace(T){return T.inco+" "+((["FOB","FCA","EXW"].includes(T.inco)?T.pol:T.pod)||"[named place to be agreed]")}
+function incoPlace(T){return T.inco+" "+((INC_LOAD.has(T.inco)?T.pol:T.pod)||"[named place to be agreed]")}
 function goodsRows(T){return [[T.prod||"[to be agreed]",T.hs,T.q?money(T.q)+" MT":"",T.price?T.cur+" "+money(T.price):"",T.total?T.cur+" "+money(T.total):""]]}
 const GCOLS=[{h:"Description of goods",w:66},{h:"HS code",w:22},{h:"Quantity",w:28,r:1},{h:"Unit price / MT",w:32,r:1},{h:"Amount",w:32,r:1}];
 async function buildDoc(kind,j){
@@ -2594,7 +2631,7 @@ async function buildDoc(kind,j){
       ["Shipment",[T.shipBy||"Shipment period [to be agreed]","From "+(T.pol||"[port of loading]")+" to "+(T.pod||"[port of discharge]")+" by "+T.mode.toLowerCase()+".","Partial shipments: "+(T.partial||"[to be agreed]")+". Transhipment: "+(T.trans||"[to be agreed]")+"."].join(" ")],
       ["Packing and marking",T.pack||"[to be agreed]"],
       ["Inspection and certificates",[T.insp?"Inspection: "+T.insp+".":"",T.certs?"Certificates: "+T.certs+".":"","Shipping documents: commercial invoice, packing list, bill of lading or airway bill, and the certificates above."].filter(Boolean).join(" ")],
-      ["Insurance",T.ins||(["CIF","CIP","DDP"].includes(T.inco)?"Seller insures at 110% of invoice value.":"Buyer arranges insurance unless the Incoterm says otherwise.")],
+      ["Insurance",T.ins||(T.inco==="CIF"?"Seller insures at 110% of invoice value, Institute Cargo Clauses (C) minimum.":T.inco==="CIP"?"Seller insures at 110% of invoice value, Institute Cargo Clauses (A).":INC_DEL.has(T.inco)?"Seller bears the risk of loss or damage until delivery at the named place.":"Buyer arranges and pays for cargo insurance.")],
       ["Quality claims","Any claim on quality or quantity must be made in writing, with supporting evidence, within "+(num(co.claimDays)||30)+" days of arrival at the port of discharge. The seller's liability is limited to the invoice value of the goods affected."],
       ["Force majeure",co.fm||"Neither party is liable for delay or failure caused by events beyond its reasonable control, including war, natural disaster, government action, port closure or strike, provided it notifies the other party promptly. If the event lasts more than 60 days either party may cancel the undelivered part."],
       ["Governing law and disputes",(co.law||"The laws of India")+" govern this contract. "+(co.dispute||"Disputes will first be settled by discussion; failing that, by arbitration in India.")],
@@ -2617,11 +2654,11 @@ async function buildDoc(kind,j){
     P.h("Packing details");P.table([{h:"Marks",w:34},{h:"Description",w:62},{h:"Packages",w:26,r:1},{h:"Net weight kg",w:29,r:1},{h:"Gross weight kg",w:29,r:1}],
       [[t.marks,[T.prod,T.pack].filter(Boolean).join(", "),t.pkgs?String(t.pkgs):"",t.net?money(t.net):"",t.gross?money(t.gross):""]],["Total","",t.pkgs?String(t.pkgs):"",t.net?money(t.net):"",t.gross?money(t.gross):""]);
     P.para("Quantity under the contract: "+(T.q?money(T.q)+" MT":"[to be agreed]")+".",{gap:2});P.sign("For "+(co.name||"the seller"));return P.finish()}
-  if(kind==="shipping"){const P=await newPdf({title:"SHIPPING INSTRUCTION",no:t.bookno?"Booking "+t.bookno:"",date:today,draft:false});
+  if(kind==="shipping"){const P=await newPdf({title:"SHIPPING INSTRUCTION",no:t.bookno?"Booking "+t.bookno:"",date:today,draft:!t.locked});
     P.h("To");P.kv([["Forwarder / line",t.fwd],["Booking number",t.bookno]]);
     P.h("Parties");P.kv([["Shipper",[co.name,co.addr,co.country].filter(Boolean).join(", ")],["Consignee",T.cons||[T.buyer,T.baddr].filter(Boolean).join(", ")],["Notify party",T.notify||"Same as consignee"]]);
     P.h("Cargo");P.kv([["Description",[T.prod,T.hs?"HS "+T.hs:""].filter(Boolean).join(", ")],["Packing",T.pack],["Packages",t.pkgs?String(t.pkgs):""],["Net weight",t.net?money(t.net)+" kg":""],["Gross weight",t.gross?money(t.gross)+" kg":""],["Marks",t.marks],["Container / vehicle",t.cont]]);
-    P.h("Routing");P.kv([["Port of loading",T.pol],["Port of discharge",T.pod],["Freight",["CFR","CIF","CPT","CIP","DAP","DDP"].includes(T.inco)?"Freight prepaid":"Freight collect"],["Incoterm",incoLine],["Invoice number",t.inv||(dt.match||{}).inv]]);
+    P.h("Routing");P.kv([["Port of loading",T.pol],["Port of discharge",T.pod],["Freight",INC_FRT.has(T.inco)?"Freight prepaid":"Freight collect"],["Incoterm",incoLine],["Invoice number",t.inv||(dt.match||{}).inv]]);
     P.h("Bill of lading");P.kv([["Clean on board","Please issue the bill of lading as per the details above and send a draft for approval before release."],["Originals","[number of originals]"]]);
     P.sign("For "+(co.name||"the shipper"));return P.finish()}
   const P=await newPdf({title:"AGREED TERMS",no:t.contract||"SC-"+sid,date:today,draft});
@@ -3081,6 +3118,7 @@ const VIEW_HELP={
  locker:["Shared document folder.","Add certificates and contracts so anyone on the team can find them."],
  email:["Ready-made emails.","Pick a template and a deal, edit, then copy it into your email."],
  inco:["Incoterms in plain words.","Use the dropdown for a quick answer, or read the table for the full picture."],
+ today:["Your day in one list.","Work the list from the top: email, mark it, move on. The bar shows progress to your daily target."],
  hs:["Find a product code.","Type a product name. Always confirm the code with the tariff site before filing."]
 };
 const NUM_RE=/^([^0-9-]*)(-?[0-9][0-9,]*)(\.[0-9]+)?(.*)$/;
@@ -3109,6 +3147,112 @@ $("palSel").addEventListener("change",()=>{try{localStorage.setItem("etd-palette
 $("modeSel").addEventListener("change",()=>{try{localStorage.setItem("etd-mode",$("modeSel").value)}catch(e){}applyTheme()});
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
 applyTheme();
+/* ---------- Speed pack: Today's list, quick add, one-click email, quote from lead, duplicate deal, all documents ---------- */
+const tdStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const tdYmd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const tdDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return tdYmd(d)};
+let tdScope="mine",tdType="buyer",tdOpen="";
+const tdTarget=()=>{let n=20;try{n=parseInt(localStorage.getItem("etd-daily"),10)||20}catch(e){}return Math.max(1,Math.min(200,n))};
+const tdMine=d=>tdScope==="all"||!d.assignedTo||d.assignedTo===(me||"");
+const tdWorked=d=>(d.lastTouch||0)>=tdStart();
+const tdMe=d=>(d.touchBy||"")===(me||"");
+function tdQueue(){const t=todayStr();
+  return docs.filter(d=>d.status!=="inactive"&&tdMine(d)&&!tdWorked(d)&&((d.status==="new"&&!d.lastTouch)||(d.nextFollowUp&&d.nextFollowUp<=t)))
+    .sort((a,b)=>(a.nextFollowUp||"9999").localeCompare(b.nextFollowUp||"9999")||(a.createdAt||0)-(b.createdAt||0))}
+async function tdUpdate(d,patch,msg){
+  if(!db||!canWrite){toast("Open this page on claude.ai to save changes");return false}
+  const now=Date.now(),body=Object.assign({lastTouch:now,touchBy:me||"",updatedAt:now},patch);if(me)body.updatedBy=me;
+  const prev={};Object.keys(body).forEach(k=>prev[k]=d[k]);Object.assign(d,body);renderToday();
+  try{await db.collection("contacts").doc(d.id).update(body);if(msg)toast(msg);return true}
+  catch(e){Object.assign(d,prev);renderToday();toast("Couldn't save. Try again.");return false}}
+function tdEmail(d){const co=company||{},isSell=d.type==="seller";
+  const c={company:co.name||"",sign:co.signName||"",contact:d.contactName||"",product:String(d.products||"").split(/[,;]/)[0].trim(),qty:num(d.quantity)?volText(d):"",inco:d.incoterm||"",port:d.reqPort||"",pay:(TERM[d.reqTerms]||[])[1]||""};
+  const key=isSell?"supplier":(d.status==="new"&&!d.lastTouch?"intro":"follow"),t=EMAILS.find(x=>x[0]===key);
+  return{subject:fillEmail(t[3],c),body:fillEmail(t[4],c),key}}
+function tdCard(d){
+  const due=d.nextFollowUp&&d.nextFollowUp<todayStr(),open=tdOpen===d.id,tch=d.touches||0;
+  let h=`<div class="tdcard" data-id="${esc(d.id)}"><div class="tdrow"><div class="tdmain"><b>${esc(d.company)}</b> <span class="pill s-${esc(d.status||"new")}">${esc(STAGE_LABEL[d.status||"new"]||"")}</span>${due?' <span class="pill due">Overdue</span>':""}<div class="sub">${esc([d.country,d.products,d.type==="seller"?"Seller":"Buyer",d.email].filter(Boolean).join(" · "))}${tch>=4?' · <b>Contacted '+tch+' times, no reply. Consider closing.</b>':tch?" · contacted "+tch+"×":""}</div></div>
+    <div class="tdact"><button type="button" class="small primary" data-act="email">${open?"Hide email":"Email"}</button><button type="button" class="small" data-act="replied">Replied</button><button type="button" class="small" data-act="quote">Quote</button><button type="button" class="small" data-act="snooze">+3 days</button><button type="button" class="small" data-act="dead">Not interested</button><button type="button" class="small" data-act="open">Open</button></div></div>`;
+  if(open){const e=tdEmail(d);h+=`<div class="tdmail"><input class="tdsub" value="${esc(e.subject)}" aria-label="Subject"><textarea class="tdbody" rows="9" aria-label="Message">${esc(e.body)}</textarea><div class="bar"><button type="button" class="small" data-act="copy">Copy message</button>${d.email?'<button type="button" class="small" data-act="mailto">Open in email app</button>':'<span class="sub">No email address saved. Add one with Open.</span>'}<button type="button" class="small primary" data-act="sent">I sent it</button></div></div>`}
+  return h+"</div>"}
+function renderToday(){
+  if(!$("tdList"))return;
+  const q=tdQueue(),done=docs.filter(d=>tdWorked(d)&&tdMe(d)).length,added=docs.filter(d=>(d.createdAt||0)>=tdStart()&&(d.createdBy||"")===(me||"")).length,tg=tdTarget();
+  $("tdTiles").innerHTML=[["Worked today",done+" / "+tg,done>=tg?"Target reached":(tg-done)+" to go"],["In your queue",String(q.length),"Due or new"],["Added today",String(added),"New leads"]].map(([l,v,s])=>`<div class="tile"><span class="lbl">${esc(l)}</span><b>${esc(v)}</b><span class="sub">${esc(s)}</span></div>`).join("");
+  $("tdBar").firstElementChild.style.width=Math.min(100,done/tg*100)+"%";$("tdTarget").value=tg;
+  document.querySelectorAll("#view-today [data-tdtype]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tdtype===tdType)));
+  document.querySelectorAll("#view-today [data-tdscope]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tdscope===tdScope)));
+  const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tdmail");
+  if(!keep)$("tdList").innerHTML=q.length?q.slice(0,60).map(tdCard).join("")+(q.length>60?`<div class="note">Showing 60 of ${q.length}. Finish these first.</div>`:""):`<div class="empty"><h2>Queue clear</h2><p>No follow-ups are due and there are no untouched new leads. Add more leads above or use <a href="#find">Find buyers &amp; sellers</a>.</p></div>`;
+  const t={};docs.forEach(d=>{if(tdWorked(d)&&d.touchBy)t[d.touchBy]=(t[d.touchBy]||0)+1});
+  const ids=Object.keys(t).sort((a,b)=>t[b]-t[a]);
+  $("tdTeam").innerHTML=ids.length?`<div class="tablebox"><table><thead><tr><th>Team member</th><th class="num">Leads worked today</th></tr></thead><tbody>${ids.map(i=>`<tr><td>${esc(names[i]||(i===me?"You":"Team member"))}</td><td class="num">${t[i]}</td></tr>`).join("")}</tbody></table></div>`:""}
+function tdParse(line){const parts=line.split(/\t|\||,|;/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return null;const o={company:parts[0].slice(0,160)};
+  parts.slice(1).forEach(p=>{if(/@/.test(p)){if(!o.email)o.email=p.slice(0,120)}else if(/^(https?:\/\/|www\.)/i.test(p)){if(!o.website)o.website=p.slice(0,200)}else if(!o.country)o.country=p.slice(0,80);else if(!o.products)o.products=p.slice(0,240);else if(!o.contactName)o.contactName=p.slice(0,120)});return o}
+async function tdAddLines(){
+  if(!db||!canWrite){$("tdAddMsg").textContent="Open this page on claude.ai to add leads.";return}
+  const lines=$("tdIn").value.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,100);if(!lines.length){$("tdAddMsg").textContent="Type or paste at least one lead.";return}
+  const seen=new Set(docs.map(d=>norm(d.company))),now=Date.now();let ok=0,dup=0,bad=0,jobsP=[];
+  $("tdAddBtn").disabled=true;
+  for(const ln of lines){const o=tdParse(ln);if(!o||!o.company||!o.country){bad++;continue}
+    const k=norm(o.company);if(seen.has(k)){dup++;continue}seen.add(k);
+    const body={type:tdType,company:o.company,country:o.country,city:"",products:o.products||"",website:(o.website||"").replace(/^http:\/\//i,"https://").replace(/^www\./i,"https://www."),email:o.email||"",contactName:o.contactName||"",phone:"",role:"",status:"new",source:"manual",notes:"",quantity:"",qtyUnit:"MT",qtyFreq:"month",hsCode:"",incoterm:"",nextFollowUp:todayStr(),assignedTo:me||"",createdAt:now,updatedAt:now};
+    if(me){body.createdBy=me;body.updatedBy=me}
+    jobsP.push(db.collection("contacts").add(body).then(()=>{ok++}).catch(()=>{bad++}))}
+  await Promise.all(jobsP);$("tdAddBtn").disabled=false;
+  if(ok)$("tdIn").value="";
+  $("tdAddMsg").textContent=[ok?ok+" added":"",dup?dup+" already in your list":"",bad?bad+" skipped (a company and a country are needed)":""].filter(Boolean).join(" · ");
+  if(ok)toast(ok+" lead"+(ok>1?"s":"")+" added")}
+$("tdAddBtn").onclick=tdAddLines;
+$("tdIn").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")tdAddLines()});
+$("tdTarget").addEventListener("change",()=>{const n=parseInt($("tdTarget").value,10);if(n>0){try{localStorage.setItem("etd-daily",String(Math.min(200,n)))}catch(e){}}renderToday()});
+document.addEventListener("click",e=>{
+  const ty=e.target.closest("#view-today [data-tdtype]");if(ty){tdType=ty.dataset.tdtype;renderToday();return}
+  const sc=e.target.closest("#view-today [data-tdscope]");if(sc){tdScope=sc.dataset.tdscope;renderToday();return}
+  const b=e.target.closest("#tdList [data-act]");if(!b)return;const card=b.closest(".tdcard"),d=docs.find(x=>x.id===card.dataset.id);if(!d)return;
+  const a=b.dataset.act;
+  if(a==="email"){tdOpen=tdOpen===d.id?"":d.id;renderToday();if(tdOpen){const e2=tdEmail(d);copyText(e2.body,"Message copied. Paste it into your email.")}}
+  else if(a==="copy"){const m=card.querySelector(".tdbody").value;copyText(m,"Message copied")}
+  else if(a==="mailto"){const s=card.querySelector(".tdsub").value,m=card.querySelector(".tdbody").value;window.open("mailto:"+encodeURIComponent(d.email)+"?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(m),"_blank","noopener")}
+  else if(a==="sent"){tdOpen="";tdUpdate(d,{status:d.status==="new"?"contacted":d.status,nextFollowUp:tdDays(3),touches:(d.touches||0)+1},"Marked as sent. Next follow-up in 3 days.")}
+  else if(a==="replied"){tdUpdate(d,{status:(d.status==="new"||d.status==="contacted")?"negotiating":d.status,nextFollowUp:tdDays(2)},"Marked as replied. Follow up in 2 days.")}
+  else if(a==="snooze"){tdUpdate(d,{nextFollowUp:tdDays(3)},"Moved to "+fmtDate(tdDays(3)+"T12:00"))}
+  else if(a==="dead"){tdUpdate(d,{status:"inactive",nextFollowUp:""},"Marked not interested")}
+  else if(a==="open")openPanel(d);
+  else if(a==="quote")quoteFromLead(d)});
+/* quote from a lead */
+function quoteFromLead(d){
+  if(!canWrite)return;if($("panel")&&!$("panel").hidden)closePanel();
+  openJob();$("jClient").value=d.company||"";$("jProduct").value=String(d.products||"").split(/[,;]/)[0].trim();
+  if(num(d.quantity)&&(d.qtyUnit||"MT")==="MT")$("jQty").value=num(d.quantity);
+  if(d.reqTerms&&$("jTerms").querySelector('[value="'+String(d.reqTerms).replace(/"/g,"")+'"]'))$("jTerms").value=d.reqTerms;
+  if(db&&(d.status==="new"||d.status==="contacted"))db.collection("contacts").doc(d.id).update({status:"negotiating",updatedAt:Date.now()}).catch(()=>{});
+  $("jRevenue").focus()}
+$("makeQuote").onclick=()=>{if(editing)quoteFromLead(editing)};
+/* duplicate a deal */
+const CLONE_DROP=["locked","agreedAt","agreedBy","log","gen","inv","bookno","cont","pkgs","net","gross","marks","fwd"];
+$("jClone").onclick=async()=>{
+  const j=editingJob;if(!j||!db||!canWrite)return;const b=$("jClone");b.disabled=true;
+  const dt=j.docTrack||{},terms=Object.assign({},dt.terms||{});CLONE_DROP.forEach(k=>delete terms[k]);
+  const now=Date.now(),body={date:todayStr(),stage:"quoted",client:j.client||"",service:j.service||"Trading (buy & sell)",supplier:j.supplier||"",product:j.product||"",qty:j.qty===undefined?"":j.qty,revenue:j.revenue===undefined?"":j.revenue,paid:"unpaid",paidDate:"",issue:false,notes:"",terms:j.terms||"",docs:{},docTrack:{incoterm:dt.incoterm||"",mode:dt.mode||"",terms},createdAt:now,updatedAt:now};
+  if(!body.docTrack.incoterm)delete body.docTrack.incoterm;if(!body.docTrack.mode)delete body.docTrack.mode;
+  if(me){body.createdBy=me;body.updatedBy=me}
+  try{const ref=await db.collection("jobs").add(body);
+    if(isAdmin){const cv=costOf(j);if(cv!==""&&cv!=null)await db.collection("costs").doc(ref.id).set({cost:cv,updatedAt:now})}
+    closeJob();toast("Duplicated. Update the quantity and price.");
+    for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,250));const nj=jobs.find(x=>x.id===ref.id);if(nj){openJob(nj);break}}}
+  catch(e){toast("Couldn't duplicate the deal")}finally{b.disabled=false}};
+/* all documents in one click */
+$("tmGenAll").onclick=async()=>{const j=jobs.find(x=>x.id===docDealId);if(!j)return;
+  if(!(company&&company.name)){toast("Add your company details first (Settings, Company profile)");return}
+  if(!downloads){toast("Downloads are not available here");return}
+  const T=termsOf(j),hasInv=!!((T.t&&T.t.inv)||((j.docTrack||{}).match||{}).inv),kinds=["proforma","contract"].concat(hasInv?["invoice"]:[],["packing","terms"]),b=$("tmGenAll"),old=b.textContent;b.disabled=true;let n=0;
+  try{for(const k of kinds){b.textContent="Preparing "+(n+1)+" of "+kinds.length+"…";const blob=await buildDoc(k,j);
+      await downloads.save({filename:GENNAME[k]+"-"+String(j.client||"deal").replace(/[^A-Za-z0-9]+/g,"-").slice(0,30)+"-"+todayStr()+".pdf",data:blob});n++;if(canWrite)saveDoc({terms:{gen:{[k]:Date.now()}}})}
+    renderTermsBox();toast(n+" documents downloaded"+(hasInv?"":". Enter the invoice number to include the commercial invoice."))}
+  catch(err){toast(err&&err.message==="lib"?"Couldn't load the PDF tool. Check your connection.":"Couldn't create all the PDFs ("+n+" done)")}
+  finally{b.disabled=false;b.textContent=old}};
+
 function openPanel(d){
   if(!canWrite&&!d)return;
   editing=d||null;
@@ -3119,7 +3263,7 @@ function openPanel(d){
   if(!$("qtyFreq").value)$("qtyFreq").value="month";
   qtyLabels();
   $("statusSel").value=d?(d.status||"new"):"new";
-  $("delBtn").hidden=!d||!canWrite; $("saveBtn").hidden=!canWrite;
+  $("delBtn").hidden=!d||!canWrite; $("saveBtn").hidden=!canWrite;$("makeQuote").hidden=!d||!canWrite;
   $("form").querySelectorAll("input,select,textarea").forEach(el=>el.disabled=!canWrite);
   $("meta").textContent=d?`Added ${fmtDate(d.createdAt)}${d.createdBy&&names[d.createdBy]?" by "+names[d.createdBy]:""}${d.source&&SOURCES[d.source]&&d.source!=="manual"?" from "+SOURCES[d.source]:""} · Updated ${fmtDate(d.updatedAt)}${d.updatedBy&&names[d.updatedBy]?" by "+names[d.updatedBy]:""}`:"";
   if(!$("reqCur").value)$("reqCur").value="USD";fillAssignee(d||null);$("dmBox").hidden=true;$("dmList").innerHTML="";renderContactExtras(d||null);$("aiBox").hidden=!(d&&sample);$("aiOut").value="";$("aiCopy").hidden=true;$("aiNote").textContent="";if(aiAbort){aiAbort.abort();aiAbort=null}
@@ -3130,6 +3274,7 @@ function closePanel(){$("panel").hidden=true;$("scrim").hidden=true;editing=null
 async function save(){
   const body={};FIELDS.forEach(f=>body[f]=$(f).value.trim());body.status=$("statusSel").value;
   if(!body.company||!body.country){$("formErr").textContent="Company name and country are required.";return}
+  if(!editing&&docs.some(x=>norm(x.company)===norm(body.company))){$("formErr").textContent="This company is already in your list. Search for it and open that record instead.";return}
   if(body.quantity!==""){const n=parseFloat(body.quantity);if(!isFinite(n)||n<0){$("formErr").textContent="Quantity must be a number, for example 500.";return}body.quantity=n}
   if(body.website&&!/^https:\/\//i.test(body.website))body.website="https://"+body.website.replace(/^http:\/\//i,"");
   const now=Date.now();body.updatedAt=now;if(me)body.updatedBy=me;
@@ -3185,7 +3330,7 @@ showView(location.hash.slice(1));
   db.collection("contacts").onSnapshot(snap=>{
     docs=snap.docs.map(s=>Object.assign({id:s.id},s.data()));
     if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(canWrite?"":"You have view-only access to this list.")}
-    render();
+    render();if(typeof renderToday==="function"&&!$("view-today").hidden)renderToday();
   },err=>{clearTimeout(timer);setStatus(err.code==="revoked"?"":"The shared list stopped updating. Reload the page to reconnect.")});
   db.collection("jobs").onSnapshot(snap=>{jobs=snap.docs.map(s=>Object.assign({id:s.id},s.data()));renderPlan();renderDocs();renderDirectory();renderDeals();renderStatCards();renderKpis();scheduleMap();renderTeam();if(editing&&!$("panel").hidden)renderContactExtras(editing);resolveNames()},()=>{});
   db.collection("catalogs").onSnapshot(snap=>{catalogs=snap.docs.map(s=>Object.assign({id:s.id},s.data()));renderCatalogs()},()=>{});
