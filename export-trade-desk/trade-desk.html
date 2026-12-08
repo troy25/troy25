@@ -803,9 +803,10 @@ body.notips .helpline{display:none}
 
   <!-- PROCESS GUIDE -->
   <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-    <div class="sw" role="group" aria-label="Process"><button type="button" data-guide="export" aria-pressed="true">Export process</button><button type="button" data-guide="import" aria-pressed="false">Import process</button><button type="button" data-guide="trade" aria-pressed="false">Export-import (our trading flow)</button></div>
+    <div class="sw" role="group" aria-label="Process"><button type="button" data-guide="flow" aria-pressed="true">Our deal flow (who does what)</button><button type="button" data-guide="export" aria-pressed="false">Export process</button><button type="button" data-guide="import" aria-pressed="false">Import process</button><button type="button" data-guide="trade" aria-pressed="false">Export-import (our trading flow)</button></div>
     <div class="note" id="guideIntro"></div>
-    <div class="tablebox"><table><thead><tr><th>#</th><th>Step</th><th>What to do</th><th>Papers</th><th>Where</th></tr></thead><tbody id="guideRows"></tbody></table></div>
+    <div class="tablebox" id="flowBox"><table><thead><tr><th>#</th><th>Step</th><th>Who</th><th>Form or page</th><th class="num">App time</th></tr></thead><tbody id="flowRows"></tbody></table></div>
+    <div class="tablebox" id="guideBox"><table><thead><tr><th>#</th><th>Step</th><th>What to do</th><th>Papers</th><th>Where</th></tr></thead><tbody id="guideRows"></tbody></table></div>
     <div class="note" id="guideNote"></div>
   </section>
 
@@ -1190,7 +1191,7 @@ function qtyLabels(){const s=$("type").value==="seller";$("qtyLabel").textConten
 
 /* ---------- tabs ---------- */
 const VIEWS=["directory","kpis","find","deals","plan","docs","comp","portals","lists","loc","team","company","catalog","calc","guide","licences","locker","email","inco","hs","today"];
-function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="directory";
+function showView(v){if(typeof closeCombo==="function")closeCombo();if(!VIEWS.includes(v))v="today";
   VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   {const tb=$("tab-"+v);$("pageTitle").textContent=(tb.dataset.label||tb.textContent).trim();document.title="Export Trade Desk"; if(typeof closeMenu==="function")closeMenu()}
   if(v==="kpis"){startHubspot();scheduleMap()}if(v==="loc"&&typeof renderLocation==="function")renderLocation();if(v==="team"&&typeof renderTeam==="function")renderTeam();if(v==="company"&&typeof renderCompany==="function")renderCompany();if(v==="catalog"&&typeof renderCatalogs==="function")renderCatalogs();if(v==="licences"&&typeof renderLicences==="function")renderLicences();if(v==="locker"&&typeof renderLocker==="function")renderLocker();if(v==="email"&&typeof renderEmailView==="function")renderEmailView();if(v==="inco"&&typeof renderInco==="function")renderInco();if(v==="hs"&&typeof renderHs==="function")renderHs();if(v==="today"&&typeof renderToday==="function")renderToday();if(typeof decorateView==="function")decorateView(v);}
@@ -2936,8 +2937,37 @@ const GUIDE={
     ["Export documents","Issue the commercial invoice and packing list in your name. File the shipping bill as the exporter.","Invoice, packing list, shipping bill","Trade Desk, web"],
     ["Collect and settle","Send the documents, receive the buyer's payment, clear the seller's balance.","Bank advice","Bank, Trade Desk"],
     ["Refunds and records","Claim GST refund and incentives. Save everything in the locker and mark the deal Complete.","Refund records","Web, Trade Desk"]]}};
-let guideKey="export";
-function renderGuide(){const g=GUIDE[guideKey];$("guideIntro").textContent=g.intro;$("guideNote").textContent=g.note;
+const FLOW=[
+ ["Find a lead","T","Today (Quick add) or Find buyers & sellers","today",1],
+ ["Add the buyer","T","Directory, contact form","directory",1],
+ ["Send first email","T","Today, Email (Introduction template)","today",1],
+ ["No reply? Follow up in 3 days, up to 4 times, then Not interested","T","Today queue","today",0],
+ ["Check the buyer (light)","T","Directory, verification checklist","directory",5],
+ ["Capture requirements","T","Contact form: quantity, spec, packing, certificates, price, payment","directory",5],
+ ["Match a supplier","T","Deal room; Email: Supplier enquiry","deals",3],
+ ["Price and approve the quote","A","Deal room quote builder and Price calculator (cost and margin are admin-only)","calc",5],
+ ["Send quotation and catalog","T","Catalogs; Email: Quotation","catalog",5],
+ ["Not accepted? Reprice (back to the price step) or set the deal to Lost","T","Deals & targets","plan",0],
+ ["Sample, if needed","T","Documents step; Email: Sample","docs",3],
+ ["Fill the Agreed terms sheet","T","Documents, Agreed terms","docs",10],
+ ["Verify and lock the terms","A","Full buyer check, then Mark terms as agreed","docs",5],
+ ["Proforma invoice and contract","T","Documents, Download all documents; Email: Advance","docs",3],
+ ["Confirm payment is secured (gate before production)","A","Advance received or LC checked","docs",2],
+ ["Source and pack","T","Documents steps: production, quality check, packing","docs",5],
+ ["Inspection and certificates","T","Document locker, EXIM licences","locker",3],
+ ["Book the shipment","T","Documents: shipping details and Shipping instruction","docs",5],
+ ["Commercial invoice and packing list","T","Documents, Commercial invoice and Packing list","docs",5],
+ ["Send the documents","T","Email: Shipping documents","email",3],
+ ["Record payment received","T","Documents, payment received and e-BRC","docs",3],
+ ["Close the deal and claim refunds","A","Documents refund tracking; margin review in Deals & targets","plan",5],
+ ["Thank the buyer, plan the repeat order","T","Email: Thank you; Duplicate deal","email",2]];
+const FLOW_NAV={today:"Today",directory:"Directory",deals:"Deal room",calc:"Price calculator",catalog:"Catalogs",plan:"Deals & targets",docs:"Documents",locker:"Document locker",email:"Email templates"};
+let guideKey="flow";
+function renderGuide(){const fl=guideKey==="flow";$("flowBox").hidden=!fl;$("guideBox").hidden=fl;
+  if(fl){$("guideIntro").textContent="One deal from first contact to repeat order. Team members do the yellow steps; the Admin does the four gated steps (price, lock terms, payment secured, close). Times are rough minutes in the app, not waiting time.";$("guideNote").textContent="Waiting on production, shipping, customs and the buyer's bank is not counted. Buyer, supplier, bank and CHA actions happen outside the app.";
+    $("flowRows").innerHTML=FLOW.map((s,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(s[0])}</b></td><td>${s[1]==="A"?'<span class="pill s-negotiating">Admin</span>':'<span class="pill s-contacted">Team member</span>'}</td><td><a href="#${s[3]}">${esc(s[2])}</a></td><td class="num">${s[4]?"~"+s[4]+" min":""}</td></tr>`).join("")+`<tr><td></td><td colspan="3"><b>About ${FLOW.reduce((a,s)=>a+s[4],0)} minutes in the app per new-buyer deal (estimate)</b></td><td></td></tr>`;
+    document.querySelectorAll("[data-guide]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.guide===guideKey));return}
+  const g=GUIDE[guideKey];$("guideIntro").textContent=g.intro;$("guideNote").textContent=g.note;
   $("guideRows").innerHTML=g.steps.map((s,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td class="sub">${esc(s[2])}</td><td class="sub">${esc(s[3])}</td></tr>`).join("");
   document.querySelectorAll("[data-guide]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.guide===guideKey))}
 document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{guideKey=b.dataset.guide;renderGuide()});
